@@ -153,12 +153,38 @@ impl RoomShape {
     }
 
     /// First and last point of a wall.
-    pub(crate) fn wall(&self, index: usize) -> (DVec2, DVec2) {
+    pub fn wall(&self, index: usize) -> (DVec2, DVec2) {
         let next = (index + 1) % self.corners.len();
         (self.corners[index], self.corners[next])
     }
 
-    fn wall_length(&self, index: usize) -> f64 {
+    /// Direction into the room, at right angles to a wall.
+    pub fn wall_inwards(&self, index: usize) -> DVec2 {
+        let (a, b) = self.wall(index);
+        (b - a).normalize_or_zero().perp()
+    }
+
+    /// Is the point on the floor of the room?
+    pub fn contains(&self, p: DVec2) -> bool {
+        let crossings = (0..self.corners.len())
+            .filter(|&i| {
+                let (a, b) = self.wall(i);
+                (a.y > p.y) != (b.y > p.y) && p.x < a.x + (b.x - a.x) * (p.y - a.y) / (b.y - a.y)
+            })
+            .count();
+        crossings % 2 == 1
+    }
+
+    /// The wall closest to a point, and how far away it is.
+    pub fn nearest_wall(&self, p: DVec2) -> (usize, f64) {
+        (0..self.corners.len())
+            .map(|i| (i, point_segment_distance(p, self.wall(i))))
+            .min_by(|a, b| a.1.total_cmp(&b.1))
+            .unwrap_or((0, f64::INFINITY))
+    }
+
+    /// Length of a wall in metres.
+    pub fn wall_length(&self, index: usize) -> f64 {
         let (a, b) = self.wall(index);
         a.distance(b)
     }

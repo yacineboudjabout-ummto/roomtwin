@@ -33,6 +33,33 @@ impl Mesh {
             .extend(triangles.iter().flatten().map(|i| first + i));
     }
 
+    /// Adds a flat convex face, turned so that it faces `towards`.
+    pub fn face(&mut self, points: &[DVec3], towards: DVec3) {
+        let normal = towards.normalize();
+        self.smooth(
+            &points.iter().map(|&p| (p, normal)).collect::<Vec<_>>(),
+            &(1..points.len() as u32 - 1)
+                .map(|i| [0, i, i + 1])
+                .collect::<Vec<_>>(),
+        );
+    }
+
+    /// Adds triangles over points that each have their own normal. Turns every
+    /// triangle to face the way its normals point.
+    pub fn smooth(&mut self, points: &[(DVec3, DVec3)], triangles: &[[u32; 3]]) {
+        let first = (self.positions.len() / 3) as u32;
+        for (p, n) in points {
+            self.positions.extend(p.as_vec3().to_array());
+            self.normals.extend(n.as_vec3().to_array());
+        }
+        for &[a, b, c] in triangles {
+            let [(pa, na), (pb, nb), (pc, nc)] = [a, b, c].map(|i| points[i as usize]);
+            let faces = (pb - pa).cross(pc - pa).dot(na + nb + nc) >= 0.0;
+            let turned = if faces { [a, b, c] } else { [a, c, b] };
+            self.indices.extend(turned.map(|i| first + i));
+        }
+    }
+
     /// Adds a piece of floor between two cuts across a wall, unless it is empty.
     fn strip(&mut self, from: (DVec2, DVec2), to: (DVec2, DVec2)) {
         let area = (to.0 - from.0).perp_dot(from.1 - from.0).abs()

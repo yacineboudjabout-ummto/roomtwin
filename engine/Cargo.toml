@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["geometry", "reconstruct", "layout", "sun", "ffi"]
+members = ["geometry", "furniture", "reconstruct", "layout", "sun", "ffi"]
 
 [workspace.package]
 edition = "2024"
@@ -10,6 +10,7 @@ publish = false
 
 [workspace.dependencies]
 geometry = { path = "geometry" }
+furniture = { path = "furniture" }
 glam = "=0.34.4"
 proptest = "=1.12.0"
 

@@ -44,4 +44,5 @@ enum EngineProblem {
   openingsOverlap,
   cornerHoldsOpening,
   noSuchPart,
+  itemSizeOutOfRange,
 }

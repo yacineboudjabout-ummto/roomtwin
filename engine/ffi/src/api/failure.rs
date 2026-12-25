@@ -18,6 +18,7 @@ pub enum EngineProblem {
     OpeningsOverlap,
     CornerHoldsOpening,
     NoSuchPart,
+    ItemSizeOutOfRange,
 }
 
 /// The problem, and an English detail for logs.

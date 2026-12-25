@@ -9,6 +9,7 @@ publish.workspace = true
 crate-type = ["cdylib", "staticlib"]
 
 [dependencies]
+furniture.workspace = true
 geometry.workspace = true
 glam.workspace = true
 flutter_rust_bridge = "=2.13.0"
