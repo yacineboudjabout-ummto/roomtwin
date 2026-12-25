@@ -28,6 +28,9 @@ void main() {
     // 4.2 m x 3.1 m, corners good to 1 cm, measured by the Rust engine.
     expect(find.text('13 m²'), findsOneWidget);
     expect(find.text('±0.1 m²'), findsOneWidget);
+
+    await tester.tap(find.text('List'));
+    await tester.pumpAndSettle();
     expect(find.text('420 cm'), findsNWidgets(2));
     expect(find.text('310 cm'), findsNWidgets(2));
     expect(find.text('±2 cm'), findsNWidgets(4));
@@ -63,13 +66,17 @@ void main() {
     await pumpApp(tester);
     await openSample(tester);
 
-    await tester.tap(find.byTooltip('Delete room'));
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete room'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Keep it'));
     await tester.pumpAndSettle();
     expect(find.text('13 m²'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Delete room'));
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete room'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete room'));
     await tester.pumpAndSettle();
@@ -86,6 +93,8 @@ void main() {
     );
     await openSample(tester);
     expect(find.text('140 sq ft'), findsOneWidget);
+    await tester.tap(find.text('List'));
+    await tester.pumpAndSettle();
     expect(find.text('165½ in'), findsNWidgets(2));
     expect(find.text('±¾ in'), findsNWidgets(4));
   });

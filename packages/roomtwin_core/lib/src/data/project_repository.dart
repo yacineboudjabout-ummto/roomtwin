@@ -7,6 +7,11 @@ typedef ProjectSummary = ({int id, String name, bool isSample});
 
 typedef ProjectDetail = ({int id, String name, bool isSample, Room room});
 
+/// The project was deleted while it was still open.
+class ProjectGone implements Exception {
+  const ProjectGone();
+}
+
 /// Saves and loads rooms. Every write is one transaction, so a crash leaves
 /// either the old state or the new one.
 class ProjectRepository {
@@ -57,6 +62,33 @@ class ProjectRepository {
             await _insert(name: name, room: room, isSample: true);
       });
 
+  /// Replaces the room of a project. Its layouts stay.
+  Future<void> saveRoom(int projectId, Room room) => _db.transaction(() async {
+    final row = await (_db.select(
+      _db.rooms,
+    )..where((r) => r.projectId.equals(projectId))).getSingleOrNull();
+    if (row == null) throw const ProjectGone();
+    await (_db.update(
+      _db.rooms,
+    )..where((r) => r.id.equals(row.id))).write(_roomColumns(projectId, room));
+    await (_db.delete(
+      _db.roomCorners,
+    )..where((c) => c.roomId.equals(row.id))).go();
+    await (_db.delete(
+      _db.openings,
+    )..where((o) => o.roomId.equals(row.id))).go();
+    await _insertParts(row.id, room);
+    await _touch(projectId, const ProjectsCompanion());
+  });
+
+  Future<void> rename(int id, String name) =>
+      _touch(id, ProjectsCompanion(name: Value(name)));
+
+  Future<void> _touch(int id, ProjectsCompanion changes) =>
+      (_db.update(_db.projects)..where((p) => p.id.equals(id))).write(
+        changes.copyWith(updatedAt: Value(DateTime.now().toUtc())),
+      );
+
   Future<void> delete(int id) =>
       (_db.delete(_db.projects)..where((p) => p.id.equals(id))).go();
 
@@ -78,47 +110,50 @@ class ProjectRepository {
         );
     final roomId = await _db
         .into(_db.rooms)
-        .insert(
-          RoomsCompanion.insert(
-            projectId: projectId,
-            cornerUncertaintyM: room.cornerUncertainty,
-            scaleUncertainty: room.scaleUncertainty,
-            ceilingHeightM: room.ceilingHeight.value,
-            ceilingUncertaintyM: room.ceilingHeight.uncertainty,
-            ceilingSource: room.ceilingHeight.source,
-            scanTier: room.scanTier,
-            headingRad: Value(room.heading),
-            latitude: Value(room.latitude),
-            longitude: Value(room.longitude),
-          ),
-        );
-    await _db.batch((batch) {
-      batch.insertAll(_db.roomCorners, [
-        for (final (position, corner) in room.corners.indexed)
-          RoomCornersCompanion.insert(
-            roomId: roomId,
-            position: position,
-            xM: corner.x,
-            zM: corner.z,
-          ),
-      ]);
-      batch.insertAll(_db.openings, [
-        for (final o in room.openings)
-          OpeningsCompanion.insert(
-            roomId: roomId,
-            kind: o.kind,
-            wallIndex: o.wallIndex,
-            offsetM: o.offset,
-            widthM: o.width,
-            heightM: o.height,
-            sillHeightM: o.sillHeight,
-            hinge: Value(o.hinge),
-            swing: Value(o.swing),
-          ),
-      ]);
-    });
+        .insert(_roomColumns(projectId, room));
+    await _insertParts(roomId, room);
     return projectId;
   }
+
+  RoomsCompanion _roomColumns(int projectId, Room room) =>
+      RoomsCompanion.insert(
+        projectId: projectId,
+        cornerUncertaintyM: room.cornerUncertainty,
+        scaleUncertainty: room.scaleUncertainty,
+        ceilingHeightM: room.ceilingHeight.value,
+        ceilingUncertaintyM: room.ceilingHeight.uncertainty,
+        ceilingSource: room.ceilingHeight.source,
+        scanTier: room.scanTier,
+        headingRad: Value(room.heading),
+        latitude: Value(room.latitude),
+        longitude: Value(room.longitude),
+      );
+
+  Future<void> _insertParts(int roomId, Room room) => _db.batch((batch) {
+    batch.insertAll(_db.roomCorners, [
+      for (final (position, corner) in room.corners.indexed)
+        RoomCornersCompanion.insert(
+          roomId: roomId,
+          position: position,
+          xM: corner.x,
+          zM: corner.z,
+        ),
+    ]);
+    batch.insertAll(_db.openings, [
+      for (final o in room.openings)
+        OpeningsCompanion.insert(
+          roomId: roomId,
+          kind: o.kind,
+          wallIndex: o.wallIndex,
+          offsetM: o.offset,
+          widthM: o.width,
+          heightM: o.height,
+          sillHeightM: o.sillHeight,
+          hinge: Value(o.hinge),
+          swing: Value(o.swing),
+        ),
+    ]);
+  });
 
   Future<Room> _loadRoom(RoomRow row) async {
     final corners =

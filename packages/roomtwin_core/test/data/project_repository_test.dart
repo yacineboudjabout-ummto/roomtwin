@@ -137,4 +137,42 @@ void main() {
     final list = await repository.watchProjects().first;
     expect(list.single.isSample, isTrue);
   });
+
+  test('saving an edited room keeps its layouts', () async {
+    final id = await repository.create(name: 'A', room: rectangularRoom());
+    final roomId = (await db.select(db.rooms).getSingle()).id;
+    await db
+        .into(db.layouts)
+        .insert(
+          LayoutsCompanion.insert(
+            roomId: roomId,
+            name: 'L',
+            createdAt: DateTime(2026),
+          ),
+        );
+    final edited = rectangularRoom(openings: [window(wallIndex: 1)]);
+
+    await repository.saveRoom(id, edited);
+
+    expect((await repository.watchProject(id).first)!.room, edited);
+    expect(await db.select(db.layouts).get(), hasLength(1));
+  });
+
+  test(
+    'saving into a deleted project is an error, not a silent loss',
+    () async {
+      final id = await repository.create(name: 'A', room: rectangularRoom());
+      await repository.delete(id);
+      await expectLater(
+        repository.saveRoom(id, rectangularRoom()),
+        throwsA(isA<ProjectGone>()),
+      );
+    },
+  );
+
+  test('a project can be renamed', () async {
+    final id = await repository.create(name: 'A', room: rectangularRoom());
+    await repository.rename(id, 'Office');
+    expect((await repository.watchProject(id).first)!.name, 'Office');
+  });
 }

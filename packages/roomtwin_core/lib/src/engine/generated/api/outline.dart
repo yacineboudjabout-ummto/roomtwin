@@ -4,10 +4,11 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+import 'failure.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `from`
 
 /// Measures every wall and the floor. Fast enough to call on the UI thread.
 OutlineReport measureOutline({
@@ -57,28 +58,6 @@ class FloorPoint {
           x == other.x &&
           z == other.z;
 }
-
-/// Problem kind for the UI to translate, and an English detail for logs.
-class OutlineFailure implements FrbException {
-  final OutlineProblem problem;
-  final String detail;
-
-  const OutlineFailure({required this.problem, required this.detail});
-
-  @override
-  int get hashCode => problem.hashCode ^ detail.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is OutlineFailure &&
-          runtimeType == other.runtimeType &&
-          problem == other.problem &&
-          detail == other.detail;
-}
-
-/// Why the outline could not be measured.
-enum OutlineProblem { tooFewCorners, notFinite, noArea, invalidUncertainty }
 
 /// Floor area in square metres and wall lengths in metres.
 class OutlineReport {

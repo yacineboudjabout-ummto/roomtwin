@@ -95,6 +95,17 @@ class Opening {
   final HingeSide? hinge;
   final DoorSwing? swing;
 
+  Opening copyWith({int? wallIndex, double? offset}) => Opening(
+    kind: kind,
+    wallIndex: wallIndex ?? this.wallIndex,
+    offset: offset ?? this.offset,
+    width: width,
+    height: height,
+    sillHeight: sillHeight,
+    hinge: hinge,
+    swing: swing,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is Opening &&
@@ -161,6 +172,22 @@ class Room {
   final double? heading;
   final double? latitude;
   final double? longitude;
+
+  Room copyWith({
+    List<Corner>? corners,
+    List<Opening>? openings,
+    Measurement? ceilingHeight,
+  }) => Room(
+    corners: corners ?? this.corners,
+    cornerUncertainty: cornerUncertainty,
+    scaleUncertainty: scaleUncertainty,
+    ceilingHeight: ceilingHeight ?? this.ceilingHeight,
+    openings: openings ?? this.openings,
+    scanTier: scanTier,
+    heading: heading,
+    latitude: latitude,
+    longitude: longitude,
+  );
 
   @override
   bool operator ==(Object other) =>

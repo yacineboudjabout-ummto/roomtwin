@@ -108,13 +108,13 @@ class _Measurements extends StatelessWidget {
     final OutlineReport report;
     try {
       report = measureRoom(room);
-    } on OutlineFailure catch (failure) {
+    } on EngineFailure catch (failure) {
       return MessageView(
         title: switch (failure.problem) {
-          OutlineProblem.tooFewCorners => l10n.problemTooFewCorners,
-          OutlineProblem.notFinite => l10n.problemNotFinite,
-          OutlineProblem.noArea => l10n.problemNoArea,
-          OutlineProblem.invalidUncertainty => l10n.problemUncertainty,
+          EngineProblem.tooFewCorners => l10n.problemTooFewCorners,
+          EngineProblem.notFinite => l10n.problemNotFinite,
+          EngineProblem.noArea => l10n.problemNoArea,
+          EngineProblem.invalidUncertainty => l10n.problemUncertainty,
         },
         actionLabel: l10n.backToRooms,
         onAction: () => context.go(Routes.rooms),

@@ -1,17 +1,151 @@
+import 'dart:math' as math;
+
 import '../model/room.dart';
-import 'generated/api/outline.dart';
+import 'generated/api/outline.dart' as rust;
+import 'generated/api/room.dart' as rust;
 import 'generated/frb_generated.dart';
 
-export 'generated/api/outline.dart'
-    show EngineMeasured, OutlineFailure, OutlineProblem, OutlineReport;
+export 'generated/api/failure.dart' show EngineFailure, EngineProblem;
+export 'generated/api/outline.dart' show EngineMeasured, OutlineReport;
+export 'generated/api/room.dart' show EngineMesh, EngineRoomMeshes;
+
+/// How far a length read from a tape measure may be off, in metres.
+const typedUncertainty = 0.005;
+
+/// Corner error that gives each typed wall [typedUncertainty]. A wall has two
+/// corners, and their errors add as the root of the sum of squares.
+const _drawnCornerUncertainty = typedUncertainty / math.sqrt2;
 
 /// Loads the Rust library. Call once before the first measurement.
 Future<void> loadEngine() => EngineLibrary.init();
 
-/// Wall lengths and floor area of [room]. Throws [OutlineFailure] when the
-/// corners do not form a floor.
-OutlineReport measureRoom(Room room) => measureOutline(
-  corners: [for (final c in room.corners) FloorPoint(x: c.x, z: c.z)],
+// Everything below throws EngineFailure when the room cannot exist.
+
+/// Wall lengths and floor area.
+rust.OutlineReport measureRoom(Room room) => rust.measureOutline(
+  corners: _points(room.corners),
   cornerUncertaintyM: room.cornerUncertainty,
   scaleUncertainty: room.scaleUncertainty,
+);
+
+Room drawRectangle({
+  required double width,
+  required double depth,
+  required double ceilingHeight,
+}) => _drawn(
+  rust.rectangleRoom(width: width, depth: depth, ceilingHeight: ceilingHeight),
+);
+
+/// A rectangle with a smaller one cut from the far right corner.
+Room drawLShape({
+  required double width,
+  required double depth,
+  required double cutWidth,
+  required double cutDepth,
+  required double ceilingHeight,
+}) => _drawn(
+  rust.lShapedRoom(
+    width: width,
+    depth: depth,
+    cutWidth: cutWidth,
+    cutDepth: cutDepth,
+    ceilingHeight: ceilingHeight,
+  ),
+);
+
+void checkRoom(Room room) => rust.checkRoom(room: _toRust(room));
+
+Room moveCorner(Room room, int corner, Corner to) => _edited(
+  room,
+  rust.moveCorner(room: _toRust(room), corner: corner, to: _point(to)),
+);
+
+/// Sets the exact length of a wall. The next wall slides along, so right
+/// angles stay right angles.
+Room setWallLength(Room room, int wall, double length) => _edited(
+  room,
+  rust.setWallLength(room: _toRust(room), wall: wall, length: length),
+);
+
+/// Splits [wall] in two, [offset] metres from its first corner.
+Room addCorner(Room room, int wall, double offset) => _edited(
+  room,
+  rust.addCorner(room: _toRust(room), wall: wall, offset: offset),
+);
+
+Room removeCorner(Room room, int corner) =>
+    _edited(room, rust.removeCorner(room: _toRust(room), corner: corner));
+
+/// Lines a dragged corner up with its neighbours when it is within
+/// [tolerance] metres. `aligned` is true when it did.
+({Corner position, bool aligned}) snapCorner(
+  Room room,
+  int corner,
+  Corner to, {
+  required double tolerance,
+}) {
+  final snap = rust.snapCorner(
+    room: _toRust(room),
+    corner: corner,
+    to: _point(to),
+    tolerance: tolerance,
+  );
+  return (
+    position: Corner(snap.position.x, snap.position.z),
+    aligned: snap.aligned,
+  );
+}
+
+rust.EngineRoomMeshes buildRoomMeshes(Room room) =>
+    rust.buildRoomMeshes(room: _toRust(room));
+
+rust.FloorPoint _point(Corner c) => rust.FloorPoint(x: c.x, z: c.z);
+
+List<rust.FloorPoint> _points(List<Corner> corners) => [
+  for (final corner in corners) _point(corner),
+];
+
+rust.EngineRoom _toRust(Room room) => rust.EngineRoom(
+  corners: _points(room.corners),
+  ceilingHeight: room.ceilingHeight.value,
+  openings: [
+    for (final o in room.openings)
+      rust.EngineOpening(
+        wall: o.wallIndex,
+        offset: o.offset,
+        width: o.width,
+        height: o.height,
+        sill: o.sillHeight,
+      ),
+  ],
+);
+
+List<Corner> _corners(rust.EngineRoom room) => [
+  for (final p in room.corners) Corner(p.x, p.z),
+];
+
+Room _drawn(rust.EngineRoom room) => Room(
+  corners: _corners(room),
+  cornerUncertainty: _drawnCornerUncertainty,
+  scaleUncertainty: 0,
+  ceilingHeight: Measurement(
+    room.ceilingHeight,
+    uncertainty: typedUncertainty,
+    source: MeasurementSource.typed,
+  ),
+  openings: const [],
+  scanTier: ScanTier.drawn,
+);
+
+/// Rust keeps the order of the openings, so each one gets its new place and
+/// keeps its kind, hinge and swing.
+Room _edited(Room before, rust.EngineRoom after) => before.copyWith(
+  corners: _corners(after),
+  openings: [
+    for (final (index, o) in before.openings.indexed)
+      o.copyWith(
+        wallIndex: after.openings[index].wall,
+        offset: after.openings[index].offset,
+      ),
+  ],
 );

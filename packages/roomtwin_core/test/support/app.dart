@@ -8,12 +8,15 @@ import 'package:roomtwin_core/src/data/app_database.dart';
 import 'package:roomtwin_core/src/data/preferences_repository.dart';
 import 'package:roomtwin_core/src/data/providers.dart';
 
+import 'fake_renderer.dart';
+
 /// Runs the whole app on an in-memory database, sized like a small phone.
 Future<AppDatabase> pumpApp(
   WidgetTester tester, {
   Preferences preferences = const Preferences(languageCode: 'en'),
   double textScale = 1,
   Size size = const Size(360, 740),
+  CreateSceneRenderer? createRenderer,
 }) async {
   final db = AppDatabase(
     DatabaseConnection(
@@ -36,7 +39,12 @@ Future<AppDatabase> pumpApp(
   addTearDown(tester.platformDispatcher.clearAllTestValues);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(db)],
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        createSceneRendererProvider.overrideWithValue(
+          createRenderer ?? () async => FakeRenderer(),
+        ),
+      ],
       child: const RoomTwinApp(),
     ),
   );

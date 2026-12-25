@@ -3,7 +3,9 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/failure.dart';
 import 'api/outline.dart';
+import 'api/room.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -26,7 +28,37 @@ abstract class EngineLibraryApiImplPlatform
   String dco_decode_String(dynamic raw);
 
   @protected
+  bool dco_decode_bool(dynamic raw);
+
+  @protected
+  EngineRoom dco_decode_box_autoadd_engine_room(dynamic raw);
+
+  @protected
+  FloorPoint dco_decode_box_autoadd_floor_point(dynamic raw);
+
+  @protected
+  EngineFailure dco_decode_engine_failure(dynamic raw);
+
+  @protected
   EngineMeasured dco_decode_engine_measured(dynamic raw);
+
+  @protected
+  EngineMesh dco_decode_engine_mesh(dynamic raw);
+
+  @protected
+  EngineOpening dco_decode_engine_opening(dynamic raw);
+
+  @protected
+  EngineProblem dco_decode_engine_problem(dynamic raw);
+
+  @protected
+  EngineRoom dco_decode_engine_room(dynamic raw);
+
+  @protected
+  EngineRoomMeshes dco_decode_engine_room_meshes(dynamic raw);
+
+  @protected
+  double dco_decode_f_32(dynamic raw);
 
   @protected
   double dco_decode_f_64(dynamic raw);
@@ -41,28 +73,70 @@ abstract class EngineLibraryApiImplPlatform
   List<EngineMeasured> dco_decode_list_engine_measured(dynamic raw);
 
   @protected
+  List<EngineOpening> dco_decode_list_engine_opening(dynamic raw);
+
+  @protected
   List<FloorPoint> dco_decode_list_floor_point(dynamic raw);
+
+  @protected
+  Float32List dco_decode_list_prim_f_32_strict(dynamic raw);
+
+  @protected
+  Uint32List dco_decode_list_prim_u_32_strict(dynamic raw);
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
-  OutlineFailure dco_decode_outline_failure(dynamic raw);
-
-  @protected
-  OutlineProblem dco_decode_outline_problem(dynamic raw);
-
-  @protected
   OutlineReport dco_decode_outline_report(dynamic raw);
+
+  @protected
+  SnappedCorner dco_decode_snapped_corner(dynamic raw);
+
+  @protected
+  int dco_decode_u_32(dynamic raw);
 
   @protected
   int dco_decode_u_8(dynamic raw);
 
   @protected
+  void dco_decode_unit(dynamic raw);
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  EngineRoom sse_decode_box_autoadd_engine_room(SseDeserializer deserializer);
+
+  @protected
+  FloorPoint sse_decode_box_autoadd_floor_point(SseDeserializer deserializer);
+
+  @protected
+  EngineFailure sse_decode_engine_failure(SseDeserializer deserializer);
+
+  @protected
   EngineMeasured sse_decode_engine_measured(SseDeserializer deserializer);
+
+  @protected
+  EngineMesh sse_decode_engine_mesh(SseDeserializer deserializer);
+
+  @protected
+  EngineOpening sse_decode_engine_opening(SseDeserializer deserializer);
+
+  @protected
+  EngineProblem sse_decode_engine_problem(SseDeserializer deserializer);
+
+  @protected
+  EngineRoom sse_decode_engine_room(SseDeserializer deserializer);
+
+  @protected
+  EngineRoomMeshes sse_decode_engine_room_meshes(SseDeserializer deserializer);
+
+  @protected
+  double sse_decode_f_32(SseDeserializer deserializer);
 
   @protected
   double sse_decode_f_64(SseDeserializer deserializer);
@@ -79,34 +153,84 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  List<EngineOpening> sse_decode_list_engine_opening(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<FloorPoint> sse_decode_list_floor_point(SseDeserializer deserializer);
+
+  @protected
+  Float32List sse_decode_list_prim_f_32_strict(SseDeserializer deserializer);
+
+  @protected
+  Uint32List sse_decode_list_prim_u_32_strict(SseDeserializer deserializer);
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
-  OutlineFailure sse_decode_outline_failure(SseDeserializer deserializer);
-
-  @protected
-  OutlineProblem sse_decode_outline_problem(SseDeserializer deserializer);
-
-  @protected
   OutlineReport sse_decode_outline_report(SseDeserializer deserializer);
+
+  @protected
+  SnappedCorner sse_decode_snapped_corner(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_u_32(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_8(SseDeserializer deserializer);
 
   @protected
-  bool sse_decode_bool(SseDeserializer deserializer);
+  void sse_decode_unit(SseDeserializer deserializer);
 
   @protected
   void sse_encode_String(String self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_engine_room(
+    EngineRoom self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_floor_point(
+    FloorPoint self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_engine_failure(EngineFailure self, SseSerializer serializer);
 
   @protected
   void sse_encode_engine_measured(
     EngineMeasured self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_engine_mesh(EngineMesh self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_opening(EngineOpening self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_problem(EngineProblem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_room(EngineRoom self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_room_meshes(
+    EngineRoomMeshes self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_f_32(double self, SseSerializer serializer);
 
   @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
@@ -124,8 +248,26 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_list_engine_opening(
+    List<EngineOpening> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_floor_point(
     List<FloorPoint> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_prim_f_32_strict(
+    Float32List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_prim_u_32_strict(
+    Uint32List self,
     SseSerializer serializer,
   );
 
@@ -136,25 +278,19 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
-  void sse_encode_outline_failure(
-    OutlineFailure self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_outline_problem(
-    OutlineProblem self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_outline_report(OutlineReport self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_snapped_corner(SnappedCorner self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_u_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_8(int self, SseSerializer serializer);
 
   @protected
-  void sse_encode_bool(bool self, SseSerializer serializer);
+  void sse_encode_unit(void self, SseSerializer serializer);
 }
 
 // Section: wire_class

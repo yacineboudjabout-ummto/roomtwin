@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roomtwin_core/src/engine/generated/api/failure.dart';
 import 'package:roomtwin_core/src/engine/generated/api/outline.dart';
 
 import '../support/engine.dart';
@@ -33,8 +34,8 @@ void main() {
         scaleUncertainty: 0,
       ),
       throwsA(
-        isA<OutlineFailure>()
-            .having((f) => f.problem, 'problem', OutlineProblem.tooFewCorners)
+        isA<EngineFailure>()
+            .having((f) => f.problem, 'problem', EngineProblem.tooFewCorners)
             .having((f) => f.detail, 'detail', contains('got 2')),
       ),
     );
