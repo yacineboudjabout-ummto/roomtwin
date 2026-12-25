@@ -17,6 +17,7 @@ Future<AppDatabase> pumpApp(
   double textScale = 1,
   Size size = const Size(360, 740),
   CreateSceneRenderer? createRenderer,
+  Future<void> Function(AppDatabase db)? fill,
 }) async {
   final db = AppDatabase(
     DatabaseConnection(
@@ -30,7 +31,12 @@ Future<AppDatabase> pumpApp(
     await tester.pumpWidget(const SizedBox());
     await tester.runAsync(db.close);
   });
-  await tester.runAsync(() => PreferencesRepository(db).save(preferences));
+  await tester.runAsync(() async {
+    await PreferencesRepository(db).save(preferences);
+    // Before the app starts: once it listens, its reads wait for the test clock
+    // and would block further writes made in real time.
+    await fill?.call(db);
+  });
   tester.view
     ..physicalSize = size
     ..devicePixelRatio = 1;

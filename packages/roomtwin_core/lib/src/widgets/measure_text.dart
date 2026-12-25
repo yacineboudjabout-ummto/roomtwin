@@ -90,7 +90,6 @@ class MeasureText extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = RoomTwinTokens.of(context);
     final text = Theme.of(context).textTheme;
     final format = MeasureFormat.watch(context, ref);
     final shown = _isArea
@@ -103,20 +102,35 @@ class MeasureText extends ConsumerWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(shown.value, style: style ?? text.labelLarge),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: tokens.tape,
-              borderRadius: BorderRadius.circular(2),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              child: Text(
-                shown.margin,
-                style: text.labelMedium!.copyWith(color: tokens.onTape),
-              ),
-            ),
-          ),
+          MarginTag(shown.margin),
         ],
+      ),
+    );
+  }
+}
+
+/// How far a number may be off. The only use of tape yellow.
+class MarginTag extends StatelessWidget {
+  const MarginTag(this.margin, {super.key});
+
+  /// Text such as "±2 cm".
+  final String margin;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = RoomTwinTokens.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tokens.tape,
+        borderRadius: BorderRadius.circular(2),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Text(
+          margin,
+          style: Theme.of(context).textTheme.labelMedium!
+              .copyWith(color: tokens.onTape),
+        ),
       ),
     );
   }

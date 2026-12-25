@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart' show Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roomtwin_core/src/model/room.dart';
 import 'package:roomtwin_core/src/scene/orbit_camera.dart';
+import 'package:vector_math/vector_math_64.dart' show Vector3;
 
 import '../support/rooms.dart';
 
@@ -71,5 +72,25 @@ void main() {
       openings: const [],
     );
     expect(OrbitCamera.fit(hall, const Size(360, 500)).distance, lessThan(95));
+  });
+
+  test('a point on screen and its ray belong together', () {
+    const size = Size(360, 500);
+    final turned = camera.orbited(0.7, -0.2).zoomed(1.3);
+    for (final point in [Vector3(1, 0, 1), Vector3(3.5, 1.2, 0.4)]) {
+      final screen = turned.project(point, size)!;
+      final ray = turned.rayAt(screen, size);
+      final along = (point - turned.eye).normalized();
+      expect(ray.distanceTo(along), lessThan(1e-9));
+    }
+    // The target is in the middle of the view.
+    final middle = turned.project(turned.target, size)!;
+    expect(middle.dx, closeTo(180, 1e-6));
+    expect(middle.dy, closeTo(250, 1e-6));
+  });
+
+  test('nothing behind the camera is on screen', () {
+    final behind = camera.eye + (camera.eye - camera.target);
+    expect(camera.project(behind, const Size(360, 500)), isNull);
   });
 }

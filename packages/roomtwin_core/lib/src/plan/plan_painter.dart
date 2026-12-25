@@ -2,10 +2,23 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import '../engine/furniture_engine.dart';
+import '../furniture/item_shapes.dart';
+import '../model/item.dart';
 import '../model/room.dart';
 import '../theme/tokens.dart';
 import 'plan_target.dart';
 import 'plan_viewport.dart';
+
+/// An item with what the plan says about it.
+@immutable
+class PlanItem {
+  const PlanItem(this.item, this.name, this.fit);
+
+  final Item item;
+  final String name;
+  final EngineFit fit;
+}
 
 /// Draws the room from above, the way an architect would.
 class PlanPainter extends CustomPainter {
@@ -18,6 +31,8 @@ class PlanPainter extends CustomPainter {
     required this.textDirection,
     this.selected,
     this.showHandles = true,
+    this.items = const [],
+    this.gapLabels = const [],
   });
 
   final Room room;
@@ -30,6 +45,10 @@ class PlanPainter extends CustomPainter {
   final TextDirection textDirection;
   final PlanTarget? selected;
   final bool showHandles;
+  final List<PlanItem> items;
+
+  /// Distances around the selected item: left, right, back and front.
+  final List<String> gapLabels;
 
   static const _wallThickness = 0.12;
   static const _gridStep = 0.5;
@@ -65,6 +84,7 @@ class PlanPainter extends CustomPainter {
     for (var i = 0; i < room.corners.length; i++) {
       _dimension(canvas, i);
     }
+    _items(canvas);
     if (showHandles) _handles(canvas);
   }
 
@@ -236,6 +256,195 @@ class PlanPainter extends CustomPainter {
     text.dispose();
   }
 
+  void _items(Canvas canvas) {
+    double top(PlanItem i) => i.item.y + i.item.size.height;
+    final order = [for (var i = 0; i < items.length; i++) i]
+      ..sort((a, b) => top(items[a]).compareTo(top(items[b])));
+    final chosen = switch (selected) {
+      ItemTarget(:final index) when index < items.length => index,
+      _ => null,
+    };
+    if (chosen != null) _tolerance(canvas, items[chosen]);
+    for (final index in order) {
+      _item(canvas, items[index], isSelected: index == chosen);
+    }
+    if (chosen != null) _gaps(canvas, items[chosen]);
+  }
+
+  void _item(Canvas canvas, PlanItem planItem, {required bool isSelected}) {
+    final item = planItem.item;
+    final inConflict = planItem.fit.overlap != null;
+    final color = inConflict
+        ? tokens.redline
+        : isSelected
+        ? tokens.action
+        : tokens.ink;
+    final line = _line(color, isSelected || inConflict ? 2.2 : 1.1);
+    final fill = Paint()
+      ..color = Color.lerp(
+        tokens.sheet,
+        tokens.pencil,
+        isSelected ? 0.06 : 0.14,
+      )!;
+    canvas
+      ..save()
+      ..translate(
+        view.toScreen(Corner(item.x, item.z)).dx,
+        view.toScreen(Corner(item.x, item.z)).dy,
+      )
+      ..rotate(-item.rotation);
+    for (final shape in ItemShapes.plan(item)) {
+      final rect = Rect.fromLTRB(
+        shape.left * view.scale,
+        shape.back * view.scale,
+        shape.right * view.scale,
+        shape.front * view.scale,
+      );
+      if (shape.round) {
+        canvas
+          ..drawOval(rect, fill)
+          ..drawOval(rect, line);
+      } else {
+        canvas
+          ..drawRect(rect, fill)
+          ..drawRect(rect, line);
+      }
+    }
+    final size = item.size;
+    if (inConflict) _hatch(canvas, size);
+    _itemName(canvas, planItem, color);
+    canvas.restore();
+  }
+
+  /// Stripes, so a conflict shows without colour.
+  void _hatch(Canvas canvas, ItemSize size) {
+    final half = Offset(size.width, size.depth) * view.scale / 2;
+    final paint = _line(tokens.redline.withValues(alpha: 0.55), 1);
+    canvas
+      ..save()
+      ..clipRect(Rect.fromLTRB(-half.dx, -half.dy, half.dx, half.dy));
+    final reach = half.dx + half.dy;
+    for (var at = -reach; at < reach; at += 9) {
+      canvas.drawLine(
+        Offset(at - half.dy, half.dy),
+        Offset(at + half.dy, -half.dy),
+        paint,
+      );
+    }
+    canvas.restore();
+  }
+
+  void _itemName(Canvas canvas, PlanItem planItem, Color color) {
+    final item = planItem.item;
+    final text = _text(
+      item.locked ? '${planItem.name} \u{1F512}' : planItem.name,
+      color,
+    );
+    final (w, d) = (item.size.width * view.scale, item.size.depth * view.scale);
+    final along = w >= d;
+    if (text.width + 8 <= math.max(w, d) && text.height <= math.min(w, d)) {
+      canvas.save();
+      // Never upside down, whichever way the item is turned.
+      var turn = along ? 0.0 : math.pi / 2;
+      final shown = (turn - item.rotation) % (2 * math.pi);
+      if (shown > math.pi / 2 + 1e-6 && shown <= 3 * math.pi / 2 + 1e-6) {
+        turn += math.pi;
+      }
+      canvas.rotate(turn);
+      final box = Rect.fromCenter(
+        center: Offset.zero,
+        width: text.width + 6,
+        height: text.height,
+      );
+      canvas.drawRect(
+        box,
+        Paint()..color = tokens.sheet.withValues(alpha: 0.85),
+      );
+      text.paint(canvas, box.topLeft + const Offset(3, 0));
+      canvas.restore();
+    }
+    text.dispose();
+  }
+
+  TextPainter _text(String text, Color color) => TextPainter(
+    text: TextSpan(
+      text: text,
+      style: labelStyle.copyWith(color: color),
+    ),
+    textDirection: textDirection,
+  )..layout();
+
+  /// The signature of the app: how far the deciding walls may be off, at the
+  /// same scale as the gap.
+  void _tolerance(Canvas canvas, PlanItem planItem) {
+    final fit = planItem.fit;
+    // With lots of room to spare the band says nothing useful.
+    if (fit.axis == EngineAxis.height || fit.margin > 0.5) return;
+    final sides = fit.axis == EngineAxis.width ? const [0, 1] : const [2, 3];
+    final half = math.max(fit.uncertainty * view.scale, 1.5);
+    final item = planItem.item;
+    final across = fit.axis == EngineAxis.width
+        ? item.size.depth
+        : item.size.width;
+    final turn = -item.rotation + (sides.first == 0 ? 0 : math.pi / 2);
+    for (final side in sides) {
+      final gap = fit.gaps[side];
+      if (gap.wall == null && gap.item == null) continue;
+      final at = view.toScreen(Corner(gap.to.x, gap.to.z));
+      canvas
+        ..save()
+        ..translate(at.dx, at.dy)
+        ..rotate(turn)
+        ..drawRect(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: half * 2,
+            height: across * view.scale + 12,
+          ),
+          Paint()..color = tokens.tape,
+        )
+        ..restore();
+    }
+  }
+
+  void _gaps(Canvas canvas, PlanItem planItem) {
+    for (final (side, gap) in planItem.fit.gaps.indexed) {
+      if (gap.wall == null && gap.item == null) continue;
+      if (gap.distance.abs() < 0.005 || side >= gapLabels.length) continue;
+      final a = view.toScreen(Corner(gap.from.x, gap.from.z));
+      final b = view.toScreen(Corner(gap.to.x, gap.to.z));
+      final color = gap.distance < 0 ? tokens.redline : tokens.ink;
+      final length = (b - a).distance;
+      if (length < 1) continue;
+      final along = (b - a) / length;
+      final tick = Offset(along.dx - along.dy, along.dy + along.dx) * 4;
+      canvas.drawLine(a, b, _line(color, 1.2));
+      for (final end in [a, b]) {
+        canvas.drawLine(end - tick, end + tick, _line(color, 1.8));
+      }
+      final text = _text(gapLabels[side], color);
+      // Beside the line when there is no room on it.
+      final onLine = text.width + 16 < length || along.dx.abs() < 0.5;
+      final centre =
+          (a + b) / 2 +
+          (onLine && length > text.height + 12
+              ? Offset.zero
+              : Offset(-along.dy, along.dx) * (text.height * 0.5 + 8));
+      final box = Rect.fromCenter(
+        center: centre,
+        width: text.width + 6,
+        height: text.height,
+      );
+      canvas.drawRect(
+        box,
+        Paint()..color = tokens.sheet.withValues(alpha: 0.9),
+      );
+      text
+        ..paint(canvas, box.topLeft + const Offset(3, 0))
+        ..dispose();
+    }
+  }
+
   void _handles(Canvas canvas) {
     for (final (index, corner) in room.corners.indexed) {
       final isSelected = selected == CornerTarget(index);
@@ -257,6 +466,8 @@ class PlanPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(PlanPainter old) =>
+      items.isNotEmpty ||
+      old.items.isNotEmpty ||
       old.room != room ||
       old.view != view ||
       old.tokens != tokens ||

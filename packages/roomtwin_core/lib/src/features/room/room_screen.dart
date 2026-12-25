@@ -1,14 +1,19 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart';
 import '../../editor/room_editor.dart';
+import '../../engine/furniture_engine.dart';
 import '../../engine/room_engine.dart';
+import '../../furniture/catalog.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../model/design.dart';
+import '../../model/item.dart';
 import '../../model/room.dart';
 import '../../plan/plan_target.dart';
 import '../../plan/plan_view.dart';
@@ -16,10 +21,14 @@ import '../../routing/router.dart';
 import '../../scene/room_scene_view.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/choice_row.dart';
+import '../../widgets/form_sheet.dart';
 import '../../widgets/measure_text.dart';
 import '../../widgets/message_view.dart';
 import '../../widgets/problem_text.dart';
 import '../../widgets/run_and_report.dart';
+import 'catalog_sheet.dart';
+import 'item_panel.dart';
+import 'item_sheet.dart';
 import 'room_list.dart';
 import 'sheets.dart';
 
@@ -37,7 +46,8 @@ class RoomScreen extends ConsumerStatefulWidget {
   ConsumerState<RoomScreen> createState() => _RoomScreenState();
 }
 
-class _RoomScreenState extends ConsumerState<RoomScreen> {
+class _RoomScreenState extends ConsumerState<RoomScreen>
+    implements ItemDragHandler {
   var _mode = _RoomMode.plan;
 
   /// The 3D engine starts the first time it is needed, then stays ready.
@@ -45,14 +55,20 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
   bool _dragging = false;
   PlanTarget? _selected;
 
+  /// The furniture while a finger moves it. Saved when the finger lifts.
+  ({Design start, Design now, int index, bool snapped, bool overlaps})? _held;
+
   RoomEditor get _editor =>
       ref.read(roomEditorProvider(widget.projectId).notifier);
 
   /// Applies an edit. Returns what to tell the user when it was refused.
-  Future<String?> _apply(Room Function(Room room) change) async {
+  Future<String?> _apply(Room Function(Room room) change) =>
+      _applyDesign((d) => d.copyWith(room: change(d.room)));
+
+  Future<String?> _applyDesign(Design Function(Design design) change) async {
     final l10n = AppLocalizations.of(context);
     try {
-      await _editor.edit(change);
+      await _editor.editDesign(change);
       return null;
     } on EngineFailure catch (failure) {
       return problemText(l10n, failure.problem);
@@ -70,15 +86,181 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
   }
 
   /// Like [_apply], for edits made outside a sheet.
-  Future<bool> _applyAndTell(Room Function(Room room) change) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final problem = await _apply(change);
-    if (problem == null) return true;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(problem)));
-    return false;
+  Future<bool> _applyAndTell(Room Function(Room room) change) =>
+      _applyDesignAndTell((d) => d.copyWith(room: change(d.room)));
+
+  Future<bool> _applyDesignAndTell(
+    Design Function(Design design) change,
+  ) async {
+    final problem = await _applyDesign(change);
+    if (problem != null) _tell(problem);
+    return problem == null;
   }
+
+  void _tell(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  // Furniture
+
+  @override
+  void start(int index) {
+    final design = ref.read(roomEditorProvider(widget.projectId)).value?.design;
+    if (design == null) return;
+    setState(() {
+      _selected = ItemTarget(index);
+      _held = (
+        start: design,
+        now: design,
+        index: index,
+        snapped: true,
+        overlaps: false,
+      );
+    });
+  }
+
+  @override
+  void moveTo(double x, double z, {required double tolerance}) {
+    final held = _held;
+    if (held == null) return;
+    // From where it started, so clicking onto things never adds up.
+    final placed = placeItem(
+      held.start,
+      held.index,
+      x,
+      z,
+      tolerance: math.min(tolerance, 0.15),
+    );
+    final overlaps = checkFit(placed.design, held.index).overlap != null;
+    if (overlaps && !held.overlaps) {
+      unawaited(HapticFeedback.mediumImpact());
+    } else if (placed.snapped && !held.snapped) {
+      unawaited(HapticFeedback.selectionClick());
+    }
+    setState(() {
+      _held = (
+        start: held.start,
+        now: placed.design,
+        index: held.index,
+        snapped: placed.snapped,
+        overlaps: overlaps,
+      );
+    });
+  }
+
+  @override
+  void end() {
+    final held = _held;
+    if (held == null) return;
+    unawaited(_applyDesignAndTell((_) => held.now));
+    setState(() => _held = null);
+  }
+
+  Future<String?> _add(Item item) async {
+    final l10n = AppLocalizations.of(context);
+    var found = true;
+    final problem = await _applyDesign((design) {
+      final added = addItem(design, item);
+      found = added.found;
+      return added.design;
+    });
+    if (problem != null || !mounted) return problem;
+    final items = ref
+        .read(roomEditorProvider(widget.projectId))
+        .value!
+        .design
+        .items;
+    setState(() => _selected = ItemTarget(items.length - 1));
+    if (!found) _tell(l10n.noPlace(itemName(l10n, item)));
+    return null;
+  }
+
+  Future<void> _chooseItem() async {
+    final choice = await showCatalogSheet(context);
+    if (choice == null || !mounted) return;
+    final entry = choice.entry;
+    if (entry == null) {
+      await showNewItemSheet(context, onSave: _add);
+      return;
+    }
+    final problem = await _add(entry.toItem());
+    if (problem != null) _tell(problem);
+  }
+
+  Future<void> _changeItem(int index, Item Function(Item item) change) =>
+      _applyDesignAndTell(
+        (d) =>
+            d.copyWith(items: [...d.items]..[index] = change(d.items[index])),
+      );
+
+  Design _resized(Design design, int index, Item changed) {
+    final resized = resizeItem(design, index, changed.size);
+    final hangs = (entryOf(changed.catalogId)?.raisedBy ?? 0) > 0;
+    return resized.copyWith(
+      items: [...resized.items]
+        ..[index] = resized.items[index].copyWith(
+          customName: changed.customName,
+          y: hangs ? changed.y : null,
+        ),
+    );
+  }
+
+  ItemActions _itemActions(Design design, int index) => ItemActions(
+    editSize: () => showItemSizeSheet(
+      context,
+      item: design.items[index],
+      onSave: (changed) => _applyDesign((d) => _resized(d, index, changed)),
+    ),
+    // Clockwise, the way people turn things on a table.
+    rotate: () => _applyDesignAndTell((d) => turnItem(d, index, -1)),
+    toggleLock: () =>
+        _changeItem(index, (item) => item.copyWith(locked: !item.locked)),
+    duplicate: () async {
+      final problem = await _add(design.items[index].copyWith(locked: false));
+      if (problem != null) _tell(problem);
+    },
+    remove: () async {
+      setState(() => _selected = null);
+      await _applyDesignAndTell((d) => removeItem(d, index));
+    },
+  );
+
+  /// The same panel as in the dock, for the list.
+  Future<void> _openItem(int index) => showFormSheet(
+    context,
+    Consumer(
+      builder: (context, ref, _) {
+        final design = ref
+            .watch(roomEditorProvider(widget.projectId))
+            .value
+            ?.design;
+        if (design == null || index >= design.items.length) {
+          return const SizedBox.shrink();
+        }
+        final actions = _itemActions(design, index);
+        Future<void> closeAnd(Future<void> Function() action) {
+          Navigator.pop(context);
+          return action();
+        }
+
+        return ItemPanel(
+          design: design,
+          index: index,
+          fit: checkFit(design, index),
+          actions: ItemActions(
+            editSize: actions.editSize,
+            rotate: actions.rotate,
+            toggleLock: actions.toggleLock,
+            duplicate: () => closeAnd(actions.duplicate),
+            remove: () => closeAnd(actions.remove),
+          ),
+        );
+      },
+    ),
+  );
 
   Future<void> _step(Future<void> Function() step) async {
     setState(() => _selected = null);
@@ -218,7 +400,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
         ],
       ),
       body: switch (editor) {
-        AsyncData(value: final state?) => _body(state.room),
+        AsyncData(value: final state?) => _body(_held?.now ?? state.design),
         AsyncData() => MessageView(
           title: l10n.roomMissing,
           actionLabel: l10n.backToRooms,
@@ -234,8 +416,9 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
     );
   }
 
-  Widget _body(Room room) {
+  Widget _body(Design design) {
     final l10n = AppLocalizations.of(context);
+    final room = design.room;
     final OutlineReport report;
     try {
       checkRoom(room);
@@ -247,6 +430,14 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
         onAction: () => context.go(Routes.rooms),
       );
     }
+    final fits = [
+      for (var i = 0; i < design.items.length; i++) checkFit(design, i),
+    ];
+    final selectedItem = switch (_selected) {
+      ItemTarget(:final index) when index < design.items.length => index,
+      _ => null,
+    };
+    final format = MeasureFormat.watch(context, ref);
     return Column(
       children: [
         Expanded(
@@ -255,7 +446,9 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
             sizing: StackFit.expand,
             children: [
               PlanView(
-                room: room,
+                design: design,
+                fits: fits,
+                itemDrag: this,
                 selected: _selected,
                 onSelect: (target) => setState(() => _selected = target),
                 onDragging: (dragging) => setState(() => _dragging = dragging),
@@ -264,7 +457,18 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                 ),
               ),
               if (_sceneOpened)
-                RoomSceneView(room: room, active: _mode == _RoomMode.scene)
+                RoomSceneView(
+                  design: design,
+                  active: _mode == _RoomMode.scene,
+                  selectedItem: selectedItem,
+                  hasConflict:
+                      selectedItem != null &&
+                      fits[selectedItem].overlap != null,
+                  onSelectItem: (index) => setState(
+                    () => _selected = index == null ? null : ItemTarget(index),
+                  ),
+                  itemDrag: this,
+                )
               else
                 const SizedBox.expand(),
               RoomList(
@@ -273,6 +477,14 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                 onEditWall: (wall) => unawaited(_editWall(report, wall)),
                 onEditOpening: (index) => unawaited(_editOpening(room, index)),
                 onEditCeiling: () => unawaited(_editCeiling(room)),
+                items: [
+                  for (final (index, item) in design.items.indexed)
+                    (
+                      itemName(l10n, item),
+                      ItemAnswer.of(l10n, format, design, fits[index]),
+                    ),
+                ],
+                onOpenItem: (index) => unawaited(_openItem(index)),
               ),
             ],
           ),
@@ -285,14 +497,14 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
                 : const Duration(milliseconds: 150),
-            child: _dock(room, report),
+            child: _dock(design, report, fits),
           ),
         ),
       ],
     );
   }
 
-  Widget _dock(Room room, OutlineReport report) {
+  Widget _dock(Design design, OutlineReport report, List<EngineFit> fits) {
     final l10n = AppLocalizations.of(context);
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -310,13 +522,16 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _dockContent(room, report),
+                _dockContent(design, report, fits),
                 const SizedBox(height: Gap.l),
                 ChoiceRow(
                   selected: _mode,
                   onSelected: (mode) => setState(() {
                     _mode = mode;
-                    _selected = null;
+                    // Furniture stays selected from the plan to 3D and back.
+                    if (_selected is! ItemTarget || mode == _RoomMode.list) {
+                      _selected = null;
+                    }
                     _sceneOpened |= mode == _RoomMode.scene;
                   }),
                   options: {
@@ -333,11 +548,17 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
     );
   }
 
-  Widget _dockContent(Room room, OutlineReport report) {
+  Widget _dockContent(
+    Design design,
+    OutlineReport report,
+    List<EngineFit> fits,
+  ) {
     final l10n = AppLocalizations.of(context);
+    final room = design.room;
     // An undo or a change in the list can remove what was selected.
     final selected = switch (_selected) {
       OpeningTarget(:final index) when index >= room.openings.length => null,
+      ItemTarget(:final index) when index >= design.items.length => null,
       WallTarget(:final index) ||
       CornerTarget(:final index) when index >= room.corners.length => null,
       final target => target,
@@ -356,6 +577,15 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
             _RoomMode.scene => l10n.sceneHint,
             _RoomMode.list => null,
           },
+          actions: {l10n.addItem: _chooseItem},
+        );
+      case ItemTarget(:final index):
+        return ItemPanel(
+          design: design,
+          index: index,
+          fit: fits[index],
+          actions: _itemActions(design, index),
+          isDragging: _held != null,
         );
       case WallTarget(index: final wall):
         final length = report.walls[wall];

@@ -14,6 +14,12 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
     required this.sceneBackground,
     required this.sceneWall,
     required this.sceneFloor,
+    required this.itemFrame,
+    required this.itemSurface,
+    required this.itemSoft,
+    required this.itemScreen,
+    required this.itemLeaf,
+    required this.itemGlow,
   });
 
   static const light = RoomTwinTokens(
@@ -27,6 +33,12 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
     sceneBackground: Color(0xFFC6D1CE),
     sceneWall: Color(0xFFFFFFFF),
     sceneFloor: Color(0xFFA3B3AE),
+    itemFrame: Color(0xFF4A5654),
+    itemSurface: Color(0xFFCDB48E),
+    itemSoft: Color(0xFF7F9E96),
+    itemScreen: Color(0xFF1D2B2A),
+    itemLeaf: Color(0xFF4F8A5B),
+    itemGlow: Color(0xFFF6E3A8),
   );
 
   static const dark = RoomTwinTokens(
@@ -40,6 +52,12 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
     sceneBackground: Color(0xFF12312B),
     sceneWall: Color(0xFF5E9385),
     sceneFloor: Color(0xFF7DAA9D),
+    itemFrame: Color(0xFF8FA39D),
+    itemSurface: Color(0xFFC2A67C),
+    itemSoft: Color(0xFF6FA294),
+    itemScreen: Color(0xFF0B1615),
+    itemLeaf: Color(0xFF63A873),
+    itemGlow: Color(0xFFFBE9B0),
   );
 
   /// Behind the room.
@@ -58,6 +76,14 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
   final Color sceneBackground;
   final Color sceneWall;
   final Color sceneFloor;
+
+  /// Furniture: metal, wood, fabric, displays, plants and light.
+  final Color itemFrame;
+  final Color itemSurface;
+  final Color itemSoft;
+  final Color itemScreen;
+  final Color itemLeaf;
+  final Color itemGlow;
 
   /// Measurement uncertainty, and nothing else. Always a fill, never text.
   Color get tape => const Color(0xFFF3C433);
@@ -84,6 +110,12 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
       sceneBackground: mix(sceneBackground, other.sceneBackground),
       sceneWall: mix(sceneWall, other.sceneWall),
       sceneFloor: mix(sceneFloor, other.sceneFloor),
+      itemFrame: mix(itemFrame, other.itemFrame),
+      itemSurface: mix(itemSurface, other.itemSurface),
+      itemSoft: mix(itemSoft, other.itemSoft),
+      itemScreen: mix(itemScreen, other.itemScreen),
+      itemLeaf: mix(itemLeaf, other.itemLeaf),
+      itemGlow: mix(itemGlow, other.itemGlow),
     );
   }
 }

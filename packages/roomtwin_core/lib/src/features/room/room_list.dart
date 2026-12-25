@@ -5,6 +5,7 @@ import '../../l10n/generated/app_localizations.dart';
 import '../../model/room.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/measure_text.dart';
+import 'item_panel.dart';
 import 'sheets.dart';
 
 /// Every measurement as text. Everything the plan can edit by touch can be
@@ -16,6 +17,8 @@ class RoomList extends StatelessWidget {
     required this.onEditWall,
     required this.onEditOpening,
     required this.onEditCeiling,
+    required this.items,
+    required this.onOpenItem,
     super.key,
   });
 
@@ -24,6 +27,10 @@ class RoomList extends StatelessWidget {
   final ValueChanged<int> onEditWall;
   final ValueChanged<int> onEditOpening;
   final VoidCallback onEditCeiling;
+
+  /// Name and answer of each piece of furniture.
+  final List<(String, ItemAnswer)> items;
+  final ValueChanged<int> onOpenItem;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +70,13 @@ class RoomList extends StatelessWidget {
                 '${l10n.wallNumber(opening.wallIndex + 1)}',
             measure: MeasureText.length(opening.width, typedUncertainty),
             onTap: () => onEditOpening(index),
+          ),
+        if (items.isNotEmpty) heading(l10n.furniture),
+        for (final (index, (name, answer)) in items.indexed)
+          _Row(
+            label: name,
+            measure: AnswerLine(answer, style: text.bodyMedium),
+            onTap: () => onOpenItem(index),
           ),
       ],
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roomtwin_core/src/model/item.dart';
 import 'package:roomtwin_core/src/model/room.dart';
 import 'package:roomtwin_core/src/plan/plan_target.dart';
 import 'package:roomtwin_core/src/plan/plan_viewport.dart';
@@ -66,6 +67,82 @@ void main() {
 
     test('the middle of the floor is nothing', () {
       expect(touch(screen(2.1, 1.5)), isNull);
+    });
+
+    test('furniture wins over the corner it stands in', () {
+      final design = [
+        const Item(
+          size: ItemSize(width: 1, depth: 0.6, height: 0.7),
+          x: 0.5,
+          z: 0.3,
+        ),
+      ];
+      expect(
+        findTarget(room, view, screen(0.1, 0.1), items: design),
+        const ItemTarget(0),
+      );
+      expect(
+        findTarget(
+          room,
+          view,
+          screen(0, 0) - const Offset(8, 8),
+          items: design,
+        ),
+        const CornerTarget(0),
+      );
+    });
+
+    test('what stands on a desk wins over the desk', () {
+      const desk = Item(
+        size: ItemSize(width: 1.4, depth: 0.7, height: 0.74),
+        x: 2,
+        z: 1.5,
+      );
+      const screenItem = Item(
+        size: ItemSize(width: 0.6, depth: 0.2, height: 0.4),
+        x: 2,
+        y: 0.74,
+        z: 1.4,
+      );
+      expect(
+        findTarget(room, view, screen(2, 1.4), items: [screenItem, desk]),
+        const ItemTarget(0),
+      );
+      expect(
+        findTarget(room, view, screen(1.4, 1.7), items: [screenItem, desk]),
+        const ItemTarget(1),
+      );
+    });
+
+    test('a turned item is touched where it really is', () {
+      const long = Item(
+        size: ItemSize(width: 2, depth: 0.3, height: 0.5),
+        x: 2,
+        z: 1.5,
+        rotation: 1.5707963267948966,
+      );
+      expect(
+        findTarget(room, view, screen(2, 0.7), items: [long]),
+        const ItemTarget(0),
+      );
+      expect(findTarget(room, view, screen(2.9, 1.5), items: [long]), isNull);
+    });
+
+    test('a tiny item can still be touched', () {
+      const lamp = Item(
+        size: ItemSize(width: 0.1, depth: 0.1, height: 0.4),
+        x: 2,
+        z: 1.5,
+      );
+      expect(
+        findTarget(
+          room,
+          view,
+          screen(2, 1.5) + const Offset(15, 0),
+          items: [lamp],
+        ),
+        const ItemTarget(0),
+      );
     });
   });
 }

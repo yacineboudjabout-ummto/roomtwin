@@ -6,6 +6,7 @@ import 'package:vector_math/vector_math_64.dart' show Matrix4, Vector3;
 class FakeRenderer implements SceneRenderer {
   final meshes = <SceneObjectId, SceneMesh>{};
   final eyes = <Vector3>[];
+  final moves = <SceneObjectId>[];
   bool active = false;
   bool disposed = false;
   AmbientLight? ambient;
@@ -22,10 +23,15 @@ class FakeRenderer implements SceneRenderer {
   }
 
   @override
-  Future<void> move(SceneObjectId id, Matrix4 transform) async {}
+  Future<void> move(SceneObjectId id, Matrix4 transform) async {
+    if (!meshes.containsKey(id)) throw StateError('moved a missing mesh');
+    moves.add(id);
+  }
 
   @override
-  Future<void> remove(SceneObjectId id) async => meshes.remove(id);
+  Future<void> remove(SceneObjectId id) async {
+    if (meshes.remove(id) == null) throw StateError('removed twice');
+  }
 
   @override
   Future<void> setSun(SunLight? sun) async {}

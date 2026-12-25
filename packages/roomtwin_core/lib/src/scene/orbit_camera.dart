@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart' show Size, immutable;
+import 'package:flutter/widgets.dart' show Offset, Size, immutable;
 import 'package:vector_math/vector_math_64.dart' show Vector3;
 
 import '../model/room.dart';
@@ -26,7 +26,7 @@ class OrbitCamera {
       zs.reduce(math.max),
     );
     final aspect = size.isEmpty ? 1.0 : size.width / size.height;
-    final narrow = math.atan(_tanHalfHeight * math.min(aspect, 1));
+    final narrow = math.atan(tanHalfHeight * math.min(aspect, 1));
     return OrbitCamera(
       target: (low + high) / 2,
       yaw: 0.6,
@@ -36,7 +36,7 @@ class OrbitCamera {
   }
 
   /// Half the vertical field of view: a 28 mm lens on a 24 mm high sensor.
-  static const _tanHalfHeight = 12 / 28;
+  static const tanHalfHeight = 12 / 28;
   static const _minPitch = 0.05;
   static const _maxPitch = math.pi / 2 - 0.02;
 
@@ -68,6 +68,34 @@ class OrbitCamera {
   /// What is to the right on screen, along the floor.
   Vector3 get right => Vector3(math.cos(yaw), 0, -math.sin(yaw));
 
+  Vector3 get _forward => (target - eye).normalized();
+
+  /// Direction from the eye through a point of the view.
+  Vector3 rayAt(Offset point, Size size) {
+    final forward = _forward;
+    final up = right.cross(forward);
+    final across = (point.dx / size.width * 2 - 1) * size.aspectRatio;
+    final down = point.dy / size.height * 2 - 1;
+    return (forward +
+            right * (across * tanHalfHeight) -
+            up * (down * tanHalfHeight))
+        .normalized();
+  }
+
+  /// Where a point of the room appears, or null when it is behind the eye.
+  Offset? project(Vector3 point, Size size) {
+    final forward = _forward;
+    final up = right.cross(forward);
+    final from = point - eye;
+    final depth = from.dot(forward);
+    if (depth < 0.01) return null;
+    final reach = depth * tanHalfHeight;
+    return Offset(
+      (from.dot(right) / (reach * size.aspectRatio) + 1) / 2 * size.width,
+      (1 - from.dot(up) / reach) / 2 * size.height,
+    );
+  }
+
   OrbitCamera orbited(double yawBy, double pitchBy) => _with(
     yaw: yaw + yawBy,
     pitch: (pitch + pitchBy).clamp(_minPitch, _maxPitch),
@@ -79,7 +107,7 @@ class OrbitCamera {
   /// Moves the target along the floor so it follows a drag of [dx], [dy]
   /// pixels in a view of this [size].
   OrbitCamera panned(Size size, double dx, double dy) {
-    final metresPerPixel = 2 * distance * _tanHalfHeight / size.height;
+    final metresPerPixel = 2 * distance * tanHalfHeight / size.height;
     final forward = Vector3(-math.sin(yaw), 0, -math.cos(yaw));
     return _with(
       target:

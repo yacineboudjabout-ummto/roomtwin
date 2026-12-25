@@ -5,8 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../engine/furniture_engine.dart';
 import '../engine/room_engine.dart';
+import '../furniture/catalog.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../model/design.dart';
+import '../model/item.dart';
 import '../model/room.dart';
 import '../theme/tokens.dart';
 import '../widgets/measure_text.dart';
@@ -14,21 +18,40 @@ import 'plan_painter.dart';
 import 'plan_target.dart';
 import 'plan_viewport.dart';
 
+/// Moves furniture. Shared by the plan and the 3D view, so both behave the
+/// same and one drag is one step to undo.
+abstract interface class ItemDragHandler {
+  void start(int index);
+
+  /// Where the middle of the item would be, in metres.
+  void moveTo(double x, double z, {required double tolerance});
+  void end();
+}
+
+/// How close furniture must come to click onto something, in pixels.
+const snapReach = 12.0;
+
 /// Space around the room for its dimension lines.
 const _padding = 64.0;
 
-/// The room from above. Drag a corner to move it, or the floor to look around.
+/// The room from above. Drag a corner or furniture to move it, or the floor to
+/// look around.
 class PlanView extends ConsumerStatefulWidget {
   const PlanView({
-    required this.room,
+    required this.design,
+    required this.fits,
     required this.selected,
     required this.onSelect,
     required this.onCornerMoved,
     required this.onDragging,
+    required this.itemDrag,
     super.key,
   });
 
-  final Room room;
+  final Design design;
+
+  /// One per item.
+  final List<EngineFit> fits;
   final PlanTarget? selected;
   final ValueChanged<PlanTarget?> onSelect;
 
@@ -37,6 +60,9 @@ class PlanView extends ConsumerStatefulWidget {
 
   /// True while a corner is being dragged.
   final ValueChanged<bool> onDragging;
+  final ItemDragHandler itemDrag;
+
+  Room get room => design.room;
 
   @override
   ConsumerState<PlanView> createState() => PlanViewState();
@@ -50,11 +76,18 @@ class PlanViewState extends ConsumerState<PlanView> {
   PlanViewport? _chosen;
   ({int corner, Room room, bool aligned})? _drag;
   bool _touching = false;
+
+  /// Where the finger holds an item, from its middle, in metres.
+  Corner? _grip;
   late PlanViewport _gestureStart;
   late Offset _focalStart;
 
+  /// Where the finger touched. A drag is only recognised after it has moved a
+  /// little, which would be too late to know what it meant to grab.
+  Offset _down = Offset.zero;
+
   /// Stays put during a drag, even if the space around the plan changes.
-  PlanViewport get viewport => _drag != null
+  PlanViewport get viewport => _drag != null || _grip != null
       ? _gestureStart
       : _chosen ??
             PlanViewport.fit(widget.room.corners, _size, padding: _padding);
@@ -64,7 +97,20 @@ class PlanViewState extends ConsumerState<PlanView> {
     _touching = true;
     _focalStart = details.localFocalPoint;
     if (details.pointerCount != 1) return;
-    final target = findTarget(widget.room, viewport, details.localFocalPoint);
+    final target = findTarget(
+      widget.room,
+      viewport,
+      _down,
+      items: widget.design.items,
+    );
+    if (target case ItemTarget(:final index)) {
+      final item = widget.design.items[index];
+      if (item.locked) return;
+      final finger = viewport.toRoom(_down);
+      setState(() => _grip = Corner(finger.x - item.x, finger.z - item.z));
+      widget.itemDrag.start(index);
+      return;
+    }
     if (target is! CornerTarget) return;
     setState(() {
       _drag = (corner: target.index, room: widget.room, aligned: false);
@@ -74,6 +120,16 @@ class PlanViewState extends ConsumerState<PlanView> {
   }
 
   void _update(ScaleUpdateDetails details) {
+    final grip = _grip;
+    if (grip != null) {
+      final finger = viewport.toRoom(details.localFocalPoint);
+      widget.itemDrag.moveTo(
+        finger.x - grip.x,
+        finger.z - grip.z,
+        tolerance: snapReach / viewport.scale,
+      );
+      return;
+    }
     final drag = _drag;
     if (drag == null) {
       setState(() {
@@ -106,10 +162,13 @@ class PlanViewState extends ConsumerState<PlanView> {
 
   void _end(ScaleEndDetails _) {
     final drag = _drag;
+    final heldItem = _grip != null;
     setState(() {
       _touching = false;
       _drag = null;
+      _grip = null;
     });
+    if (heldItem) widget.itemDrag.end();
     if (drag == null) return;
     widget.onDragging(false);
     widget.onCornerMoved(drag.corner, drag.room.corners[drag.corner]);
@@ -121,28 +180,38 @@ class PlanViewState extends ConsumerState<PlanView> {
       _size = constraints.biggest;
       return Semantics(
         label: AppLocalizations.of(context).planDescription,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          excludeFromSemantics: true,
-          onTapUp: (details) => widget.onSelect(
-            findTarget(widget.room, viewport, details.localPosition),
-          ),
-          onScaleStart: _start,
-          onScaleUpdate: _update,
-          onScaleEnd: _end,
-          child: TweenAnimationBuilder(
-            tween: _ViewportTween(end: viewport),
-            // Follows the fingers at once, and glides when the plan refits.
-            duration: _touching || MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 150),
-            curve: Curves.easeOut,
-            builder: (context, view, _) => PlanDrawing(
-              room: _drag?.room ?? widget.room,
-              view: view,
-              selected: _drag == null
-                  ? widget.selected
-                  : CornerTarget(_drag!.corner),
+        child: Listener(
+          onPointerDown: (event) => _down = event.localPosition,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTapUp: (details) => widget.onSelect(
+              findTarget(
+                widget.room,
+                viewport,
+                details.localPosition,
+                items: widget.design.items,
+              ),
+            ),
+            onScaleStart: _start,
+            onScaleUpdate: _update,
+            onScaleEnd: _end,
+            child: TweenAnimationBuilder(
+              tween: _ViewportTween(end: viewport),
+              // Follows the fingers at once, and glides when the plan refits.
+              duration: _touching || MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 150),
+              curve: Curves.easeOut,
+              builder: (context, view, _) => PlanDrawing(
+                room: _drag?.room ?? widget.room,
+                items: widget.design.items,
+                fits: widget.fits,
+                view: view,
+                selected: _drag == null
+                    ? widget.selected
+                    : CornerTarget(_drag!.corner),
+              ),
             ),
           ),
         ),
@@ -166,12 +235,16 @@ class PlanDrawing extends ConsumerWidget {
   const PlanDrawing({
     required this.room,
     super.key,
+    this.items = const [],
+    this.fits = const [],
     this.view,
     this.selected,
     this.showHandles = true,
   });
 
   final Room room;
+  final List<Item> items;
+  final List<EngineFit> fits;
 
   /// Fits the room when null.
   final PlanViewport? view;
@@ -182,6 +255,10 @@ class PlanDrawing extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final format = MeasureFormat.watch(context, ref);
     final walls = measureRoom(room).walls;
+    final chosen = switch (selected) {
+      ItemTarget(:final index) when index < fits.length => fits[index],
+      _ => null,
+    };
     return LayoutBuilder(
       builder: (context, constraints) => CustomPaint(
         size: constraints.biggest,
@@ -203,6 +280,15 @@ class PlanDrawing extends ConsumerWidget {
           textDirection: Directionality.of(context),
           selected: selected,
           showHandles: showHandles,
+          items: [
+            for (final (index, item) in items.indexed)
+              PlanItem(item, itemName(format.l10n, item), fits[index]),
+          ],
+          gapLabels: [
+            if (chosen != null)
+              for (final gap in chosen.gaps)
+                format.length(gap.distance.abs(), chosen.uncertainty).value,
+          ],
         ),
       ),
     );
