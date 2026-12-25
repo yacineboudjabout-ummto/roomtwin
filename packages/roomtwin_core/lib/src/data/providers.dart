@@ -1,0 +1,30 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'app_database.dart';
+import 'preferences_repository.dart';
+import 'project_repository.dart';
+
+/// Set at startup, so tests can use an in-memory database.
+final databaseProvider = Provider<AppDatabase>(
+  (ref) => throw StateError('databaseProvider was not set at startup'),
+);
+
+final projectRepositoryProvider = Provider(
+  (ref) => ProjectRepository(ref.watch(databaseProvider)),
+);
+
+final preferencesRepositoryProvider = Provider(
+  (ref) => PreferencesRepository(ref.watch(databaseProvider)),
+);
+
+final projectsProvider = StreamProvider(
+  (ref) => ref.watch(projectRepositoryProvider).watchProjects(),
+);
+
+final projectProvider = StreamProvider.autoDispose.family(
+  (Ref ref, int id) => ref.watch(projectRepositoryProvider).watchProject(id),
+);
+
+final preferencesProvider = StreamProvider(
+  (ref) => ref.watch(preferencesRepositoryProvider).watch(),
+);

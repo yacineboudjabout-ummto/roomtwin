@@ -1,0 +1,117 @@
+{
+  "@@locale": "en",
+  "appTitle": "RoomTwin",
+  "roomsTitle": "Rooms",
+  "roomsEmptyTitle": "No rooms yet",
+  "roomsEmptyBody": "Open the sample room to see how measurements and their margins look.",
+  "openSample": "Open the sample room",
+  "sampleRoomName": "Sample bedroom",
+  "sampleBadge": "Sample",
+  "loadFailed": "Your rooms could not be loaded.",
+  "saveFailed": "That change could not be saved. Try again.",
+  "tryAgain": "Try again",
+  "settings": "Settings",
+  "floorArea": "Floor area",
+  "ceilingHeight": "Ceiling height",
+  "walls": "Walls",
+  "wallNumber": "Wall {number}",
+  "@wallNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "lengthCm": "{value} cm",
+  "@lengthCm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "marginCm": "±{value} cm",
+  "@marginCm": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "lengthIn": "{value} in",
+  "@lengthIn": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "marginIn": "±{value} in",
+  "@marginIn": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "areaM2": "{value} m²",
+  "@areaM2": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "marginM2": "±{value} m²",
+  "@marginM2": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "areaFt2": "{value} sq ft",
+  "@areaFt2": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "marginFt2": "±{value} sq ft",
+  "@marginFt2": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "marginMeaning": "The yellow tag is how far off each number may be.",
+  "deleteRoom": "Delete room",
+  "deleteRoomQuestion": "Delete “{name}”?",
+  "@deleteRoomQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteRoomBody": "This removes the room and its layouts from this phone. It cannot be undone.",
+  "keepRoom": "Keep it",
+  "roomMissing": "This room no longer exists.",
+  "backToRooms": "Back to rooms",
+  "problemTooFewCorners": "This room has fewer than three corners, so it cannot be measured.",
+  "problemNotFinite": "One corner has no valid position. Measure this room again.",
+  "problemNoArea": "These corners are on one line, so there is no floor to measure.",
+  "problemUncertainty": "The accuracy of this room is not known. Measure it again.",
+  "language": "Language",
+  "units": "Units",
+  "appearance": "Appearance",
+  "sameAsPhone": "Same as phone",
+  "centimetres": "Centimetres",
+  "inches": "Inches",
+  "light": "Light",
+  "dark": "Dark",
+  "startupFailedTitle": "RoomTwin could not start",
+  "startupFailedBody": "A part of the app did not load. Install RoomTwin again. If that does not help, report this message:"
+}

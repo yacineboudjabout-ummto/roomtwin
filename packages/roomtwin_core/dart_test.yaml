@@ -1,0 +1,2 @@
+# A hung test should fail quickly, not hold up the whole run.
+timeout: 30s

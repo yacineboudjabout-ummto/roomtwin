@@ -35,3 +35,9 @@ Room rectangularRoom({List<Corner>? corners, List<Opening>? openings}) => Room(
   scanTier: ScanTier.cornerTapping,
   heading: 1.25,
 );
+
+/// Three corners on one line. It can be stored, but has no floor.
+Room flatRoom() => rectangularRoom(
+  corners: const [Corner(0, 0), Corner(1, 1), Corner(2, 2)],
+  openings: const [],
+);

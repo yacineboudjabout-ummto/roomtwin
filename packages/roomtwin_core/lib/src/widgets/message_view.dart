@@ -1,0 +1,51 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/tokens.dart';
+
+/// Fills a screen that has nothing to show yet, with one way forward.
+class MessageView extends StatelessWidget {
+  const MessageView({
+    required this.title,
+    super.key,
+    this.body,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String title;
+  final String? body;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final body = this.body;
+    final actionLabel = this.actionLabel;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(Gap.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: Gap.xxl),
+            Text(title, style: text.headlineSmall),
+            if (body != null) ...[
+              const SizedBox(height: Gap.s),
+              Text(
+                body,
+                style: text.bodyLarge!.copyWith(
+                  color: RoomTwinTokens.of(context).pencil,
+                ),
+              ),
+            ],
+            if (actionLabel != null) ...[
+              const SizedBox(height: Gap.xl),
+              FilledButton(onPressed: onAction, child: Text(actionLabel)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

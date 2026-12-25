@@ -1,0 +1,35 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/projects/rooms_screen.dart';
+import '../features/room/room_screen.dart';
+import '../features/settings/settings_screen.dart';
+
+abstract final class Routes {
+  static const rooms = '/';
+  static const settings = '/settings';
+  static String room(int id) => '/rooms/$id';
+}
+
+final routerProvider = Provider((ref) {
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: Routes.rooms,
+        builder: (_, _) => const RoomsScreen(),
+        routes: [
+          GoRoute(
+            path: 'rooms/:id',
+            // An id that is not a number matches no room, and says so.
+            builder: (_, state) => RoomScreen(
+              projectId: int.tryParse(state.pathParameters['id']!) ?? -1,
+            ),
+          ),
+          GoRoute(path: 'settings', builder: (_, _) => const SettingsScreen()),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});

@@ -34,3 +34,9 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo.ttf
+  assets:
+    - assets/fonts/Cairo-OFL.txt
