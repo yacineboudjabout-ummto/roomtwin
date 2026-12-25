@@ -268,17 +268,38 @@ class PlanPainter extends CustomPainter {
     for (final index in order) {
       _item(canvas, items[index], isSelected: index == chosen);
     }
+    for (final index in order) {
+      // The name of a desk would run through the monitor on it.
+      if (index != chosen && _isCovered(index)) continue;
+      _itemName(canvas, items[index], isSelected: index == chosen);
+    }
     if (chosen != null) _gaps(canvas, items[chosen]);
   }
+
+  bool _isCovered(int index) {
+    final item = items[index].item;
+    return items.any((other) {
+      final o = other.item;
+      final (dx, dz) = (item.x - o.x, item.z - o.z);
+      final (s, c) = (math.sin(o.rotation), math.cos(o.rotation));
+      return !identical(o, item) &&
+          o.y + o.size.height > item.y + item.size.height &&
+          (dx * c - dz * s).abs() < o.size.width / 2 &&
+          (dx * s + dz * c).abs() < o.size.depth / 2;
+    });
+  }
+
+  Color _itemColor(PlanItem planItem, {required bool isSelected}) =>
+      planItem.fit.overlap != null
+      ? tokens.redline
+      : isSelected
+      ? tokens.action
+      : tokens.ink;
 
   void _item(Canvas canvas, PlanItem planItem, {required bool isSelected}) {
     final item = planItem.item;
     final inConflict = planItem.fit.overlap != null;
-    final color = inConflict
-        ? tokens.redline
-        : isSelected
-        ? tokens.action
-        : tokens.ink;
+    final color = _itemColor(planItem, isSelected: isSelected);
     final line = _line(color, isSelected || inConflict ? 2.2 : 1.1);
     final fill = Paint()
       ..color = Color.lerp(
@@ -294,12 +315,7 @@ class PlanPainter extends CustomPainter {
       )
       ..rotate(-item.rotation);
     for (final shape in ItemShapes.plan(item)) {
-      final rect = Rect.fromLTRB(
-        shape.left * view.scale,
-        shape.back * view.scale,
-        shape.right * view.scale,
-        shape.front * view.scale,
-      );
+      final rect = _rect(shape);
       if (shape.round) {
         canvas
           ..drawOval(rect, fill)
@@ -310,19 +326,34 @@ class PlanPainter extends CustomPainter {
           ..drawRect(rect, line);
       }
     }
-    final size = item.size;
-    if (inConflict) _hatch(canvas, size);
-    _itemName(canvas, planItem, color);
+    if (inConflict) _hatch(canvas, item);
     canvas.restore();
   }
 
+  Rect _rect(EnginePlanShape shape) => Rect.fromLTRB(
+    shape.left * view.scale,
+    shape.back * view.scale,
+    shape.right * view.scale,
+    shape.front * view.scale,
+  );
+
   /// Stripes, so a conflict shows without colour.
-  void _hatch(Canvas canvas, ItemSize size) {
+  void _hatch(Canvas canvas, Item item) {
+    final size = item.size;
     final half = Offset(size.width, size.depth) * view.scale / 2;
+    var outline = Path();
+    for (final shape in ItemShapes.plan(item)) {
+      final rect = _rect(shape);
+      outline = Path.combine(
+        PathOperation.union,
+        outline,
+        shape.round ? (Path()..addOval(rect)) : (Path()..addRect(rect)),
+      );
+    }
     final paint = _line(tokens.redline.withValues(alpha: 0.55), 1);
     canvas
       ..save()
-      ..clipRect(Rect.fromLTRB(-half.dx, -half.dy, half.dx, half.dy));
+      ..clipPath(outline);
     final reach = half.dx + half.dy;
     for (var at = -reach; at < reach; at += 9) {
       canvas.drawLine(
@@ -334,8 +365,10 @@ class PlanPainter extends CustomPainter {
     canvas.restore();
   }
 
-  void _itemName(Canvas canvas, PlanItem planItem, Color color) {
+  void _itemName(Canvas canvas, PlanItem planItem, {required bool isSelected}) {
     final item = planItem.item;
+    final color = _itemColor(planItem, isSelected: isSelected);
+    final middle = view.toScreen(Corner(item.x, item.z));
     final text = _text(
       item.locked ? '${planItem.name} \u{1F512}' : planItem.name,
       color,
@@ -343,7 +376,10 @@ class PlanPainter extends CustomPainter {
     final (w, d) = (item.size.width * view.scale, item.size.depth * view.scale);
     final along = w >= d;
     if (text.width + 8 <= math.max(w, d) && text.height <= math.min(w, d)) {
-      canvas.save();
+      canvas
+        ..save()
+        ..translate(middle.dx, middle.dy)
+        ..rotate(-item.rotation);
       // Never upside down, whichever way the item is turned.
       var turn = along ? 0.0 : math.pi / 2;
       final shown = (turn - item.rotation) % (2 * math.pi);

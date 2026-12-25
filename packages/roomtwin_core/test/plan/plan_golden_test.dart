@@ -10,7 +10,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:roomtwin_core/src/app.dart';
 import 'package:roomtwin_core/src/data/preferences_repository.dart';
 import 'package:roomtwin_core/src/data/providers.dart';
+import 'package:roomtwin_core/src/engine/furniture_engine.dart';
 import 'package:roomtwin_core/src/engine/room_engine.dart';
+import 'package:roomtwin_core/src/furniture/catalog.dart';
+import 'package:roomtwin_core/src/furniture/item_thumbnail.dart';
+import 'package:roomtwin_core/src/model/design.dart';
+import 'package:roomtwin_core/src/model/item.dart';
 import 'package:roomtwin_core/src/model/room.dart';
 import 'package:roomtwin_core/src/plan/plan_target.dart';
 import 'package:roomtwin_core/src/plan/plan_view.dart';
@@ -86,15 +91,15 @@ void main() {
     await font.load();
   });
 
-  Future<void> show(
+  Future<void> showWidget(
     WidgetTester tester,
-    Room room, {
+    Widget child, {
     required RoomTwinTokens tokens,
     String language = 'en',
-    PlanTarget? selected,
+    Size size = const Size(720, 840),
   }) async {
     tester.view
-      ..physicalSize = const Size(720, 840)
+      ..physicalSize = size
       ..devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -110,13 +115,33 @@ void main() {
           supportedLocales: const [Locale('en'), Locale('ar')],
           localizationsDelegates: roomTwinLocalizations,
           theme: roomTwinTheme(tokens, Brightness.light),
-          home: Scaffold(
-            body: PlanDrawing(room: room, selected: selected),
-          ),
+          home: Scaffold(body: child),
         ),
       ),
     );
     await tester.pumpAndSettle();
+  }
+
+  Future<void> show(
+    WidgetTester tester,
+    Room room, {
+    required RoomTwinTokens tokens,
+    String language = 'en',
+    PlanTarget? selected,
+    List<Item> items = const [],
+  }) {
+    final design = Design(room: room, items: items);
+    return showWidget(
+      tester,
+      PlanDrawing(
+        room: room,
+        items: items,
+        fits: [for (var i = 0; i < items.length; i++) checkFit(design, i)],
+        selected: selected,
+      ),
+      tokens: tokens,
+      language: language,
+    );
   }
 
   testWidgets('light, with every kind of opening', (tester) async {
@@ -158,4 +183,91 @@ void main() {
       matchesGoldenFile('goldens/plan_slanted.png'),
     );
   });
+
+  Item placed(String id, double x, double z, {double y = 0, double turn = 0}) =>
+      entryOf(id)!.toItem().copyWith(x: x, y: y, z: z, rotation: turn);
+
+  testWidgets('a furnished room, with a desk in a tight space', (tester) async {
+    await show(
+      tester,
+      drawRectangle(width: 4.2, depth: 4, ceilingHeight: 2.5).copyWith(
+        openings: [
+          _opening(OpeningKind.window, 0, 1.8, 1.6),
+          _opening(
+            OpeningKind.door,
+            2,
+            2.9,
+            0.9,
+            hinge: HingeSide.left,
+            swing: DoorSwing.inward,
+          ),
+        ],
+      ),
+      tokens: RoomTwinTokens.light,
+      selected: const ItemTarget(0),
+      items: [
+        placed('desk', 2.25, 0.35),
+        placed('wardrobe', 0.75, 0.3),
+        placed('drawers', 3.2, 0.25),
+        placed('monitor-27', 2.25, 0.25, y: 0.74),
+        placed('chair-office', 2.25, 1.05, turn: 3.14159),
+        placed('bed-double', 3.17, 2.6, turn: -1.5708),
+        placed('rug', 1.5, 2.2),
+        placed('table-round', 0.7, 1.9),
+        placed('plant-floor', 3.9, 0.8),
+      ],
+    );
+    await expectLater(
+      find.byType(PlanDrawing),
+      matchesGoldenFile('goldens/plan_furnished.png'),
+    );
+  });
+
+  testWidgets('a conflict, in dark and Arabic', (tester) async {
+    await show(
+      tester,
+      drawRectangle(width: 4, depth: 3, ceilingHeight: 2.5),
+      tokens: RoomTwinTokens.dark,
+      language: 'ar',
+      selected: const ItemTarget(1),
+      items: [
+        placed('sofa-3', 1.4, 0.475),
+        placed('desk-corner-left', 2.6, 0.9),
+        placed('table-coffee', 1.2, 2.0, turn: 0.5),
+      ],
+    );
+    await expectLater(
+      find.byType(PlanDrawing),
+      matchesGoldenFile('goldens/plan_conflict_dark.png'),
+    );
+  });
+
+  for (final (name, tokens) in [
+    ('light', RoomTwinTokens.light),
+    ('dark', RoomTwinTokens.dark),
+  ]) {
+    testWidgets('every catalog item, $name', (tester) async {
+      await showWidget(
+        tester,
+        ColoredBox(
+          color: tokens.sheet,
+          child: GridView.count(
+            crossAxisCount: 9,
+            padding: const EdgeInsets.all(8),
+            mainAxisSpacing: 14,
+            crossAxisSpacing: 14,
+            children: [
+              for (final entry in catalog) ItemThumbnail(entry.toItem()),
+            ],
+          ),
+        ),
+        tokens: tokens,
+        size: const Size(1800, 840),
+      );
+      await expectLater(
+        find.byType(GridView),
+        matchesGoldenFile('goldens/catalog_$name.png'),
+      );
+    });
+  }
 }

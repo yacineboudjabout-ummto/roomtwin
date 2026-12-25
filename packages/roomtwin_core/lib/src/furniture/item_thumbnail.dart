@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -27,73 +28,66 @@ class _ThumbnailPainter extends CustomPainter {
   final Item item;
   final RoomTwinTokens tokens;
 
-  // Seen from the front right and above.
+  // Seen from the front right and above, as the engine sorts the parts.
   static final _sin = math.sin(0.6);
   static final _cos = math.cos(0.6);
-  static const _tilt = 0.45;
+  static final _tiltSin = math.sin(0.45);
+  static final _tiltCos = math.cos(0.45);
 
   /// Right, up and towards the viewer.
   static (double, double, double) _view(double x, double y, double z) {
-    final right = x * _cos - z * _sin;
     final near = x * _sin + z * _cos;
     return (
-      right,
-      y * math.cos(_tilt) - near * math.sin(_tilt),
-      near * math.cos(_tilt) + y * math.sin(_tilt),
+      x * _cos - z * _sin,
+      y * _tiltCos - near * _tiltSin,
+      near * _tiltCos + y * _tiltSin,
     );
   }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final triangles = <({List<Offset> points, double depth, Color color})>[];
-    var box = Rect.zero;
-    var first = true;
-    for (final EngineItemMesh(:role, :mesh) in ItemShapes.meshes(item)) {
+    final points = <Offset>[];
+    final colors = <Color>[];
+    for (final EngineItemMesh(:role, :mesh) in ItemShapes.drawing(item)) {
       final color = roleColor(role, tokens);
       (double, double, double) at(Float32List values, int i) =>
           _view(values[i * 3], values[i * 3 + 1], values[i * 3 + 2]);
+      // Every part is convex, so its visible triangles never overlap.
       for (var t = 0; t < mesh.indices.length; t += 3) {
         final corners = [
           for (var k = 0; k < 3; k++) at(mesh.positions, mesh.indices[t + k]),
         ];
-        final n = at(mesh.normals, mesh.indices[t]);
-        if (n.$3 <= 0) continue;
-        final points = [for (final c in corners) Offset(c.$1, -c.$2)];
-        for (final p in points) {
-          final dot = Rect.fromCircle(center: p, radius: 0);
-          box = first ? dot : box.expandToInclude(dot);
-          first = false;
+        final [a, b, c] = corners;
+        final faces =
+            (b.$1 - a.$1) * (c.$2 - a.$2) - (b.$2 - a.$2) * (c.$1 - a.$1);
+        if (faces <= 0) continue;
+        for (var k = 0; k < 3; k++) {
+          points.add(Offset(corners[k].$1, -corners[k].$2));
+          // Light from the upper left.
+          final n = at(mesh.normals, mesh.indices[t + k]);
+          final light =
+              0.68 + 0.32 * (n.$2 * 0.8 - n.$1 * 0.5).clamp(-1.0, 1.0);
+          colors.add(Color.lerp(Colors.black, color, light)!);
         }
-        // Light from the upper left.
-        final light = 0.68 + 0.32 * (n.$2 * 0.8 - n.$1 * 0.5).clamp(-1.0, 1.0);
-        triangles.add((
-          points: points,
-          depth: corners.fold(0, (sum, c) => sum + c.$3),
-          color: Color.lerp(Colors.black, color, light)!,
-        ));
       }
     }
-    if (triangles.isEmpty) return;
-    triangles.sort((a, b) => a.depth.compareTo(b.depth));
+    if (points.isEmpty) return;
+    var box = points.first & Size.zero;
+    for (final p in points) {
+      box = box.expandToInclude(p & Size.zero);
+    }
     final scale = math.min(
       size.width / math.max(box.width, 0.01),
       size.height / math.max(box.height, 0.01),
     );
     final shift = size.center(Offset.zero) - box.center * scale;
-    final paint = Paint()..isAntiAlias = true;
-    final edge = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.6;
-    for (final triangle in triangles) {
-      final path = Path()
-        ..addPolygon([
-          for (final p in triangle.points) p * scale + shift,
-        ], true);
-      canvas
-        ..drawPath(path, paint..color = triangle.color)
-        // Covers the hairlines between neighbouring triangles.
-        ..drawPath(path, edge..color = triangle.color);
-    }
+    canvas.drawVertices(
+      ui.Vertices(ui.VertexMode.triangles, [
+        for (final p in points) p * scale + shift,
+      ], colors: colors),
+      BlendMode.dst,
+      Paint(),
+    );
   }
 
   @override

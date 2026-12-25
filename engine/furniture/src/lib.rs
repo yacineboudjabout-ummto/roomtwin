@@ -16,6 +16,6 @@ pub use delivery::{DeliveryReport, check_delivery};
 pub use fit::{Axis, FitReport, Gap, Obstacle, Overlap, Verdict, check_fit};
 pub use item::{Accuracy, DoorSwing, Item, pick_item};
 pub use kind::{ALL_KINDS, ItemKind, Mount};
-pub use mesh::item_meshes;
-pub use model::{Part, Role, Shape, Size, monitor_panel, parts};
+pub use mesh::{item_drawing, item_meshes};
+pub use model::{Part, Role, Shape, Size, drawing_order, monitor_panel, parts};
 pub use place::{Added, Placed, add_item, place_item, remove_item, resize_item, turn_item};

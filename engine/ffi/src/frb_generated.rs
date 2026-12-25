@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1656158297;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1812962765;
 
 // Section: executor
 
@@ -108,6 +108,41 @@ fn wire__crate__api__furniture__add_item_impl(
             transform_result_sse::<_, crate::api::failure::EngineFailure>((move || {
                 let output_ok =
                     crate::api::furniture::add_item(api_room, api_doors, api_items, api_item)?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__furniture__build_item_drawing_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "build_item_drawing",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_kind = <crate::api::furniture::EngineItemKind>::sse_decode(&mut deserializer);
+            let api_width = <f64>::sse_decode(&mut deserializer);
+            let api_depth = <f64>::sse_decode(&mut deserializer);
+            let api_height = <f64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, crate::api::failure::EngineFailure>((move || {
+                let output_ok = crate::api::furniture::build_item_drawing(
+                    api_kind, api_width, api_depth, api_height,
+                )?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -1499,25 +1534,26 @@ fn pde_ffi_dispatcher_sync_impl(
     match func_id {
         1 => wire__crate__api__room__add_corner_impl(ptr, rust_vec_len, data_len),
         2 => wire__crate__api__furniture__add_item_impl(ptr, rust_vec_len, data_len),
-        3 => wire__crate__api__furniture__build_item_meshes_impl(ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__room__build_room_meshes_impl(ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__furniture__check_delivery_impl(ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__furniture__check_fit_impl(ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__room__check_room_impl(ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__furniture__item_plan_impl(ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__room__l_shaped_room_impl(ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__outline__measure_outline_impl(ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__furniture__monitor_panel_impl(ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__room__move_corner_impl(ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__furniture__pick_item_impl(ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__furniture__place_item_impl(ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__room__rectangle_room_impl(ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__room__remove_corner_impl(ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__furniture__remove_item_impl(ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__furniture__resize_item_impl(ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__room__set_wall_length_impl(ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__room__snap_corner_impl(ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__furniture__turn_item_impl(ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__furniture__build_item_drawing_impl(ptr, rust_vec_len, data_len),
+        4 => wire__crate__api__furniture__build_item_meshes_impl(ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__room__build_room_meshes_impl(ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__furniture__check_delivery_impl(ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__furniture__check_fit_impl(ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__room__check_room_impl(ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__furniture__item_plan_impl(ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__room__l_shaped_room_impl(ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__outline__measure_outline_impl(ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__furniture__monitor_panel_impl(ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__room__move_corner_impl(ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__furniture__pick_item_impl(ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__furniture__place_item_impl(ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__room__rectangle_room_impl(ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__room__remove_corner_impl(ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__furniture__remove_item_impl(ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__furniture__resize_item_impl(ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__room__set_wall_length_impl(ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__room__snap_corner_impl(ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__furniture__turn_item_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }

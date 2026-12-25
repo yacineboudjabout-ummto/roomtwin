@@ -59,6 +59,32 @@ void main() {
     await tester.tap(find.text('Create room'));
     await _waitFor(tester, find.text('3D'));
 
+    // Furnishes it from the catalog. The answer comes from the Rust engine.
+    for (final (category, name) in const [
+      ('Desks', 'Desk'),
+      ('Screens and tech', '27-inch monitor'),
+      ('Seating', 'Office chair'),
+      ('Storage', 'Bookcase'),
+    ]) {
+      if (find.text('Add furniture').evaluate().isEmpty) {
+        // Tapping the empty floor deselects the last item.
+        await tester.tap(find.text('List'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Plan'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('Add furniture'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(category));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(category));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(name).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(name).last);
+      await _waitFor(tester, find.textContaining('Fits with'));
+    }
+
     for (var visit = 0; visit < 3; visit++) {
       await tester.tap(find.text('3D'));
       await _waitFor(tester, find.byType(ThermionWidget));

@@ -11,12 +11,16 @@ abstract final class ItemShapes {
   static const _limit = 200;
   static final _plans = <_Key, List<EnginePlanShape>>{};
   static final _meshes = <_Key, List<EngineItemMesh>>{};
+  static final _drawings = <_Key, List<EngineItemMesh>>{};
 
   static List<EnginePlanShape> plan(Item item) =>
       _remember(_plans, item, (kind) => itemPlan(kind, item.size));
 
   static List<EngineItemMesh> meshes(Item item) =>
       _remember(_meshes, item, (kind) => buildItemMeshes(kind, item.size));
+
+  static List<EngineItemMesh> drawing(Item item) =>
+      _remember(_drawings, item, (kind) => buildItemDrawing(kind, item.size));
 
   static T _remember<T>(
     Map<_Key, T> cache,

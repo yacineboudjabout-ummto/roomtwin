@@ -76,7 +76,7 @@ class EngineLibrary
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1656158297;
+  int get rustContentHash => 1812962765;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -99,6 +99,13 @@ abstract class EngineLibraryApi extends BaseApi {
     required List<EngineDoor> doors,
     required List<EngineItem> items,
     required EngineItem item,
+  });
+
+  List<EngineItemMesh> crateApiFurnitureBuildItemDrawing({
+    required EngineItemKind kind,
+    required double width,
+    required double depth,
+    required double height,
   });
 
   List<EngineItemMesh> crateApiFurnitureBuildItemMeshes({
@@ -293,7 +300,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   );
 
   @override
-  List<EngineItemMesh> crateApiFurnitureBuildItemMeshes({
+  List<EngineItemMesh> crateApiFurnitureBuildItemDrawing({
     required EngineItemKind kind,
     required double width,
     required double depth,
@@ -308,6 +315,40 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_f_64(depth, serializer);
           sse_encode_f_64(height, serializer);
           return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_engine_item_mesh,
+          decodeErrorData: sse_decode_engine_failure,
+        ),
+        constMeta: kCrateApiFurnitureBuildItemDrawingConstMeta,
+        argValues: [kind, width, depth, height],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiFurnitureBuildItemDrawingConstMeta =>
+      const TaskConstMeta(
+        debugName: "build_item_drawing",
+        argNames: ["kind", "width", "depth", "height"],
+      );
+
+  @override
+  List<EngineItemMesh> crateApiFurnitureBuildItemMeshes({
+    required EngineItemKind kind,
+    required double width,
+    required double depth,
+    required double height,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_engine_item_kind(kind, serializer);
+          sse_encode_f_64(width, serializer);
+          sse_encode_f_64(depth, serializer);
+          sse_encode_f_64(height, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_engine_item_mesh,
@@ -333,7 +374,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_engine_room(room, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_room_meshes,
@@ -362,7 +403,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_box_autoadd_engine_room(room, serializer);
           sse_encode_box_autoadd_engine_item(item, serializer);
           sse_encode_box_autoadd_engine_accuracy(accuracy, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_engine_delivery,
@@ -398,7 +439,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_list_engine_item(items, serializer);
           sse_encode_u_32(index, serializer);
           sse_encode_box_autoadd_engine_accuracy(accuracy, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_fit,
@@ -423,7 +464,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_engine_room(room, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -454,7 +495,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_f_64(width, serializer);
           sse_encode_f_64(depth, serializer);
           sse_encode_f_64(height, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_engine_plan_shape,
@@ -489,7 +530,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_f_64(cutWidth, serializer);
           sse_encode_f_64(cutDepth, serializer);
           sse_encode_f_64(ceilingHeight, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_room,
@@ -520,7 +561,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_list_floor_point(corners, serializer);
           sse_encode_f_64(cornerUncertaintyM, serializer);
           sse_encode_f_64(scaleUncertainty, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_outline_report,
@@ -552,7 +593,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_f_64(diagonal, serializer);
           sse_encode_f_64(across, serializer);
           sse_encode_f_64(up, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_record_f_64_f_64,
@@ -584,7 +625,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_box_autoadd_engine_room(room, serializer);
           sse_encode_u_32(corner, serializer);
           sse_encode_box_autoadd_floor_point(to, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_room,
@@ -615,7 +656,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_list_engine_item(items, serializer);
           sse_encode_box_autoadd_engine_vector(eye, serializer);
           sse_encode_box_autoadd_engine_vector(direction, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_u_32,
@@ -650,7 +691,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_u_32(index, serializer);
           sse_encode_box_autoadd_floor_point(to, serializer);
           sse_encode_f_64(tolerance, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_placed,
@@ -681,7 +722,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_f_64(width, serializer);
           sse_encode_f_64(depth, serializer);
           sse_encode_f_64(ceilingHeight, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_room,
@@ -710,7 +751,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_engine_room(room, serializer);
           sse_encode_u_32(corner, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_room,
@@ -739,7 +780,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_engine_item(items, serializer);
           sse_encode_u_32(index, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_engine_item,
@@ -777,7 +818,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_f_64(width, serializer);
           sse_encode_f_64(depth, serializer);
           sse_encode_f_64(height, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_engine_item,
@@ -809,7 +850,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_box_autoadd_engine_room(room, serializer);
           sse_encode_u_32(wall, serializer);
           sse_encode_f_64(length, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_room,
@@ -842,7 +883,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_u_32(corner, serializer);
           sse_encode_box_autoadd_floor_point(to, serializer);
           sse_encode_f_64(tolerance, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_snapped_corner,
@@ -875,7 +916,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_list_engine_item(items, serializer);
           sse_encode_u_32(index, serializer);
           sse_encode_i_32(turns, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_engine_item,

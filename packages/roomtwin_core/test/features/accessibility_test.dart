@@ -46,6 +46,19 @@ void main() {
     'ar': 'أضف فتحة',
   };
 
+  const add = {
+    'en': 'Add furniture',
+    'fr': 'Ajouter un meuble',
+    'ar': 'أضف أثاثًا',
+  };
+  const own = {
+    'en': 'Your own size',
+    'fr': 'Vos dimensions',
+    'ar': 'مقاس خاص بك',
+  };
+  const desk = {'en': 'Desk', 'fr': 'Bureau', 'ar': 'مكتب'};
+  const editSize = {'en': 'Edit size', 'fr': 'Modifier', 'ar': 'المقاس'};
+
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.ensureVisible(find.text(text).last);
     await tester.pumpAndSettle();
@@ -103,6 +116,24 @@ void main() {
         await tapText(tester, addOpening[language]!);
         await check(tester);
         await closeSheet(tester);
+        // Deselects the wall, so the dock offers furniture again.
+        await tapText(tester, modes[language]![0]);
+        await tapText(tester, modes[language]![2]);
+        await tapText(tester, add[language]!);
+        await check(tester);
+        await tapText(tester, own[language]!);
+        await check(tester);
+        await closeSheet(tester);
+        await tapText(tester, add[language]!);
+        await tapText(tester, desk[language]!);
+        await check(tester);
+        await tapText(tester, editSize[language]!);
+        await check(tester);
+        await closeSheet(tester);
+        await tapText(tester, modes[language]![0]);
+        await check(tester);
+        await tapText(tester, modes[language]![1]);
+        await check(tester);
         semantics.dispose();
       });
     }

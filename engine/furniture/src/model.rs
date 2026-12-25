@@ -743,3 +743,32 @@ pub fn parts(kind: ItemKind, size: Size) -> Vec<Part> {
     }
     b.parts
 }
+
+/// Sorts parts for painting one over the other, seen from the front right and
+/// above: far ones first.
+pub fn drawing_order(parts: &[Part]) -> Vec<Part> {
+    // One box hides another only if it is nearer along some axis on which they
+    // do not overlap.
+    let hides = |near: &Part, far: &Part| {
+        let nearer = (0..3).any(|a| near.min[a] >= far.max[a] - 1e-9);
+        let further = (0..3).any(|a| near.max[a] <= far.min[a] + 1e-9);
+        nearer && !further
+    };
+    let centre = |p: &Part| (p.min + p.max).element_sum();
+    let mut left = parts.to_vec();
+    left.sort_by(|a, b| centre(a).total_cmp(&centre(b)));
+    let mut order = Vec::with_capacity(left.len());
+    while !left.is_empty() {
+        // The first part that hides none of the others. In a circle of parts
+        // there is none, and the furthest one goes first.
+        let next = (0..left.len())
+            .find(|&i| {
+                left.iter()
+                    .enumerate()
+                    .all(|(j, other)| i == j || !hides(&left[i], other))
+            })
+            .unwrap_or(0);
+        order.push(left.remove(next));
+    }
+    order
+}

@@ -5,7 +5,7 @@ use glam::DVec3;
 
 use crate::{
     kind::ItemKind,
-    model::{Part, Role, Shape, Size, parts},
+    model::{Part, Role, Shape, Size, drawing_order, parts},
 };
 
 /// Points around a round part. A multiple of four, so it touches its bounds.
@@ -18,14 +18,30 @@ const RINGS: u32 = 8;
 pub fn item_meshes(kind: ItemKind, size: Size) -> Vec<(Role, Mesh)> {
     let mut meshes = BTreeMap::<Role, Mesh>::new();
     for part in parts(kind, size) {
-        let mesh = meshes.entry(part.role).or_default();
-        match part.shape {
-            Shape::Box { chamfer } => chamfered_box(mesh, &part, chamfer),
-            Shape::Round { bottom, top } => round(mesh, &part, bottom, top),
-            Shape::Egg => egg(mesh, &part),
-        }
+        add_part(meshes.entry(part.role).or_default(), &part);
     }
     meshes.into_iter().collect()
+}
+
+/// The item for a flat drawing seen from the front right and above: one mesh
+/// per part, to be painted in this order.
+pub fn item_drawing(kind: ItemKind, size: Size) -> Vec<(Role, Mesh)> {
+    drawing_order(&parts(kind, size))
+        .iter()
+        .map(|part| {
+            let mut mesh = Mesh::default();
+            add_part(&mut mesh, part);
+            (part.role, mesh)
+        })
+        .collect()
+}
+
+fn add_part(mesh: &mut Mesh, part: &Part) {
+    match part.shape {
+        Shape::Box { chamfer } => chamfered_box(mesh, part, chamfer),
+        Shape::Round { bottom, top } => round(mesh, part, bottom, top),
+        Shape::Egg => egg(mesh, part),
+    }
 }
 
 fn chamfered_box(mesh: &mut Mesh, part: &Part, chamfer: f64) {

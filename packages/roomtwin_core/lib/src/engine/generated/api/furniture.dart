@@ -11,7 +11,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'room.dart';
 
-// These functions are ignored because they are not marked as `pub`: `checked`, `existing`, `from_items`, `possible`, `size`, `split`, `to_items`, `to_swings`
+// These functions are ignored because they are not marked as `pub`: `checked`, `existing`, `from_items`, `possible`, `size`, `split`, `to_items`, `to_meshes`, `to_swings`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// Checks one item against the room and everything in it.
@@ -125,6 +125,20 @@ List<EngineItemMesh> buildItemMeshes({
   required double depth,
   required double height,
 }) => EngineLibrary.instance.api.crateApiFurnitureBuildItemMeshes(
+  kind: kind,
+  width: width,
+  depth: depth,
+  height: height,
+);
+
+/// The item for a flat drawing seen from the front right and above: one mesh
+/// per part, to be painted in this order.
+List<EngineItemMesh> buildItemDrawing({
+  required EngineItemKind kind,
+  required double width,
+  required double depth,
+  required double height,
+}) => EngineLibrary.instance.api.crateApiFurnitureBuildItemDrawing(
   kind: kind,
   width: width,
   depth: depth,

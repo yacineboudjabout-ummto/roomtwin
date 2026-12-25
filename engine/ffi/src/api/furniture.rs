@@ -582,13 +582,35 @@ pub fn build_item_meshes(
         height,
     };
     possible(size)?;
-    Ok(furniture::item_meshes(kind.into(), size)
+    Ok(to_meshes(furniture::item_meshes(kind.into(), size)))
+}
+
+/// The item for a flat drawing seen from the front right and above: one mesh
+/// per part, to be painted in this order.
+#[flutter_rust_bridge::frb(sync)]
+pub fn build_item_drawing(
+    kind: EngineItemKind,
+    width: f64,
+    depth: f64,
+    height: f64,
+) -> Result<Vec<EngineItemMesh>, EngineFailure> {
+    let size = Size {
+        width,
+        depth,
+        height,
+    };
+    possible(size)?;
+    Ok(to_meshes(furniture::item_drawing(kind.into(), size)))
+}
+
+fn to_meshes(meshes: Vec<(furniture::Role, geometry::Mesh)>) -> Vec<EngineItemMesh> {
+    meshes
         .into_iter()
         .map(|(role, mesh)| EngineItemMesh {
             role: role.into(),
             mesh: mesh.into(),
         })
-        .collect())
+        .collect()
 }
 
 /// The item seen from above, lowest parts first.

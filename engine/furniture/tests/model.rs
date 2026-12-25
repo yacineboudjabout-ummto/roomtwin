@@ -1,6 +1,8 @@
 //! Procedural furniture. It must have exactly the size the user typed.
 
-use furniture::{ALL_KINDS, ItemKind, Mount, Role, Size, item_meshes, monitor_panel, parts};
+use furniture::{
+    ALL_KINDS, ItemKind, Mount, Role, Size, drawing_order, item_meshes, monitor_panel, parts,
+};
 use glam::{DVec3, Vec3};
 use proptest::prelude::*;
 
@@ -145,6 +147,24 @@ fn furniture_stays_light_enough_for_weak_phones() {
             "{kind:?} needs {} materials",
             meshes.len()
         );
+    }
+}
+
+#[test]
+fn drawings_never_put_a_far_part_over_a_near_one() {
+    // Looking from the front right and above, along -(1, 1, 1).
+    for kind in ALL_KINDS {
+        let s = size(1.4, 0.7, 0.9);
+        let order = drawing_order(&parts(kind, s));
+        for (i, later) in order.iter().enumerate() {
+            for earlier in &order[..i] {
+                // The later part is painted over the earlier one, so it must
+                // not be completely behind it.
+                let behind = (0..3).any(|a| later.max[a] <= earlier.min[a] + 1e-9);
+                let in_front = (0..3).any(|a| later.min[a] >= earlier.max[a] - 1e-9);
+                assert!(in_front || !behind, "{kind:?}: {later:?} over {earlier:?}");
+            }
+        }
     }
 }
 

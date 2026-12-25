@@ -138,6 +138,18 @@ List<rust.EngineItemMesh> buildItemMeshes(
   height: size.height,
 );
 
+/// The item for a flat drawing seen from the front right and above: one mesh
+/// per part, to be painted in this order.
+List<rust.EngineItemMesh> buildItemDrawing(
+  rust.EngineItemKind kind,
+  ItemSize size,
+) => rust.buildItemDrawing(
+  kind: kind,
+  width: size.width,
+  depth: size.depth,
+  height: size.height,
+);
+
 /// The item seen from above, lowest parts first.
 List<rust.EnginePlanShape> itemPlan(rust.EngineItemKind kind, ItemSize size) =>
     rust.itemPlan(
