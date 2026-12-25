@@ -365,7 +365,7 @@ packages:
     source: hosted
     version: "0.13.0"
   material_ui:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: material_ui
       sha256: "78e38fa3f51c5210da9f4880a5ced6104286d03bec9852bc36339f204e80c626"
@@ -641,7 +641,7 @@ packages:
     source: hosted
     version: "0.7.14"
   thermion_dart:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: thermion_dart
       sha256: "5940f6209895faaf995522fb2ed065c0ff43f3c76f8ca0eb3c31b9cd116c3afe"

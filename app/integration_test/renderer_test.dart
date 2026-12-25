@@ -18,6 +18,11 @@ void main() {
         child: renderer.buildView(),
       ),
     );
+    await renderer.setActive(true);
+    await renderer.setBackground(const Color(0xFFE6ECEB));
+    await renderer.setAmbient(
+      AmbientLight(lux: 20000, gradient: Vector3(0.2, 0.35, 0.1)),
+    );
     const grey = SurfaceMaterial(red: 0.6, green: 0.6, blue: 0.55);
     const green = SurfaceMaterial(red: 0.05, green: 0.3, blue: 0.22);
     await renderer.add(

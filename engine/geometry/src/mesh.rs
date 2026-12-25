@@ -33,6 +33,16 @@ impl Mesh {
             .extend(triangles.iter().flatten().map(|i| first + i));
     }
 
+    /// Adds a piece of floor between two cuts across a wall, unless it is empty.
+    fn strip(&mut self, from: (DVec2, DVec2), to: (DVec2, DVec2)) {
+        let area = (to.0 - from.0).perp_dot(from.1 - from.0).abs()
+            + (to.1 - from.1).perp_dot(to.0 - from.1).abs();
+        if area > 1e-9 {
+            let points = [from.0, to.0, to.1, from.1].map(|p| at(p, 0.0));
+            self.quad(points, DVec3::Y);
+        }
+    }
+
     /// Adds a flat four-sided face, turned so that it faces `towards`.
     fn quad(&mut self, points: [DVec3; 4], towards: DVec3) {
         let [a, b, c, _] = points;
@@ -119,14 +129,11 @@ pub fn room_meshes(shape: &RoomShape) -> Result<RoomMeshes, RoomError> {
             hole_sides(&mut walls, hole, &point, at(along, 0.0));
         }
 
-        base.quad(
-            [
-                at(start, 0.0),
-                at(end, 0.0),
-                at(outer_corners[next], 0.0),
-                at(outer_corners[index], 0.0),
-            ],
-            DVec3::Y,
+        footprint(
+            &mut base,
+            &holes,
+            (start, end),
+            (outer_corners[index], outer_corners[next]),
         );
 
         let blocker = Rect {
@@ -155,6 +162,21 @@ fn at(p: DVec2, y: f64) -> DVec3 {
 /// Direction out of the room for a wall that runs along `along`.
 fn outwards(along: DVec2) -> DVec2 {
     DVec2::new(along.y, -along.x)
+}
+
+/// The strip of floor under a wall, except where a hole reaches the floor.
+fn footprint(mesh: &mut Mesh, holes: &[Rect], inner: (DVec2, DVec2), outer: (DVec2, DVec2)) {
+    let along = (inner.1 - inner.0).normalize();
+    let out = outwards(along) * WALL_THICKNESS_M;
+    let mut doors: Vec<_> = holes.iter().filter(|h| h.bottom <= 0.0).collect();
+    doors.sort_by(|a, b| a.left.total_cmp(&b.left));
+    let mut from = (inner.0, outer.0);
+    for door in doors {
+        let (left, right) = (inner.0 + along * door.left, inner.0 + along * door.right);
+        mesh.strip(from, (left, left + out));
+        from = (right, right + out);
+    }
+    mesh.strip(from, (inner.1, outer.1));
 }
 
 /// The four faces you see when looking through a hole in a thick wall.

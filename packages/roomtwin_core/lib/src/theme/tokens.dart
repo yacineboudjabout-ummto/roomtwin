@@ -11,6 +11,9 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
     required this.action,
     required this.onAction,
     required this.redline,
+    required this.sceneBackground,
+    required this.sceneWall,
+    required this.sceneFloor,
   });
 
   static const light = RoomTwinTokens(
@@ -21,6 +24,9 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
     action: Color(0xFF17594C),
     onAction: Color(0xFFF7FAF9),
     redline: Color(0xFFB3261E),
+    sceneBackground: Color(0xFFC6D1CE),
+    sceneWall: Color(0xFFFFFFFF),
+    sceneFloor: Color(0xFFA3B3AE),
   );
 
   static const dark = RoomTwinTokens(
@@ -31,6 +37,9 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
     action: Color(0xFF8FD6BF),
     onAction: Color(0xFF12312B),
     redline: Color(0xFFFFA79B),
+    sceneBackground: Color(0xFF12312B),
+    sceneWall: Color(0xFF5E9385),
+    sceneFloor: Color(0xFF7DAA9D),
   );
 
   /// Behind the room.
@@ -43,6 +52,12 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
   final Color action;
   final Color onAction;
   final Color redline;
+
+  /// The 3D room. Shading darkens these, so they are stronger than the flat
+  /// colours around them.
+  final Color sceneBackground;
+  final Color sceneWall;
+  final Color sceneFloor;
 
   /// Measurement uncertainty, and nothing else. Always a fill, never text.
   Color get tape => const Color(0xFFF3C433);
@@ -66,6 +81,9 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
       action: mix(action, other.action),
       onAction: mix(onAction, other.onAction),
       redline: mix(redline, other.redline),
+      sceneBackground: mix(sceneBackground, other.sceneBackground),
+      sceneWall: mix(sceneWall, other.sceneWall),
+      sceneFloor: mix(sceneFloor, other.sceneFloor),
     );
   }
 }

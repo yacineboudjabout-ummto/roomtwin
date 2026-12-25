@@ -52,6 +52,11 @@ These frame times come from a laptop GPU. **They say nothing about a phone.** Th
 3. It holds `sqlite3` at 3.5.2. See decision 0002.
 4. Fully shaded faces are black without sky light. Phase 6 needs an ambient light built from sun elevation.
 
+## Added in Phase 2
+
+- Ambient light without an image file is not in Thermion's public API. We import two of its internal files, in one place, with the version pinned.
+- Colour output is linear, so walls keep the colours we choose. Sunlight will be brighter than the screen can show, so Phase 6 has to choose a tone mapper again.
+
 ## When to switch
 
 Switch to `flutter_scene` if the loaded spike scene runs below 30 fps on a real phone and a `flutter_scene` version of it does better, or if Thermion stops keeping up with stable Flutter.

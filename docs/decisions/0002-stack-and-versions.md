@@ -14,7 +14,6 @@ Versions were read from pub.dev, crates.io and Google Maven on 2026-12-25. The D
 | Database | `drift`, `drift_flutter` | 2.36.0, 0.3.1 |
 | SQLite | `sqlite3` | 3.5.2, held back by Thermion |
 | Platform channel | `pigeon` | 31.1.0 |
-| Golden tests, from Phase 2 | `alchemist` | 0.15.0 |
 | Android AR | `com.google.ar:core` | 1.58.0 |
 | Engine math | `glam` with `f64` types | 0.34.4 |
 | Property tests | `proptest` | 1.12.0 |
@@ -28,4 +27,5 @@ Versions were read from pub.dev, crates.io and Google Maven on 2026-12-25. The D
 - **Sun position.** The crate implements NREL's SPA algorithm. We wrap it rather than write our own, and still test against published reference values.
 - **`flutter_compass` rejected.** Last release was November 2024. Heading will come from our own `room_scanner` plugin.
 - **Rust packaging.** Dart build hooks work, so Cargokit is not needed. `flutter_rust_bridge_hooks` 2.13.0 needs `hooks 2`, which Thermion blocks, so our hook uses the builder beneath it: `native_toolchain_rust` 1.0.4.
+- **No `alchemist`.** Flutter's own golden tests are enough for one drawing.
 - **No `riverpod_generator`.** A handful of providers do not justify another code generator.

@@ -9,11 +9,19 @@ import '../data/providers.dart';
 import '../engine/room_engine.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../model/room.dart';
+import '../rendering/linear_color.dart';
 import '../rendering/scene_mesh.dart';
 import '../rendering/scene_renderer.dart';
 import '../theme/tokens.dart';
 import '../widgets/message_view.dart';
 import 'orbit_camera.dart';
+
+/// Soft light from above and one side, so each wall has its own shade. Real
+/// sunlight and lamps come with the lighting screen.
+final roomAmbient = AmbientLight(
+  lux: 33000,
+  gradient: Vector3(0.15, 0.2, 0.08),
+);
 
 /// The room in 3D. Drag to walk around it.
 class RoomSceneView extends ConsumerStatefulWidget {
@@ -57,9 +65,7 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
     try {
       final renderer = await create();
       if (!mounted) return await renderer.dispose();
-      await renderer.setAmbient(
-        AmbientLight(lux: 26000, gradient: Vector3(0.22, 0.35, 0.12)),
-      );
+      await renderer.setAmbient(roomAmbient);
       if (!mounted) return await renderer.dispose();
       setState(() => _renderer = renderer);
       _showRoom();
@@ -102,8 +108,8 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
     if (tokens == null) return;
     final meshes = buildRoomMeshes(widget.room);
     final parts = [
-      _mesh(meshes.floor, Color.lerp(tokens.background, tokens.pencil, 0.35)!),
-      _mesh(meshes.walls, tokens.sheet),
+      _mesh(meshes.floor, tokens.sceneFloor),
+      _mesh(meshes.walls, tokens.sceneWall),
       _mesh(meshes.base, tokens.ink),
       _mesh(
         meshes.lightBlockers,
@@ -112,7 +118,7 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
       ),
     ];
     _queue((renderer) async {
-      await renderer.setBackground(tokens.background);
+      await renderer.setBackground(tokens.sceneBackground);
       final old = [..._shown];
       _shown.clear();
       for (final part in parts) {
@@ -134,17 +140,13 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
     normals: mesh.normals,
     indices: mesh.indices,
     material: SurfaceMaterial(
-      red: _linear(color.r),
-      green: _linear(color.g),
-      blue: _linear(color.b),
+      red: color.linear.red,
+      green: color.linear.green,
+      blue: color.linear.blue,
       roughness: 0.9,
     ),
     visibility: visibility,
   );
-
-  /// Screen colours are gamma-encoded; light adds up in linear values.
-  static double _linear(double c) =>
-      c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
 
   /// Sends the newest camera only, however many drags arrive in between.
   void _moveCamera() {

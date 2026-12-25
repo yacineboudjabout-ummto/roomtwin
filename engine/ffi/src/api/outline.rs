@@ -1,7 +1,8 @@
 //! Measuring room outlines.
 
-use geometry::OutlineError;
 use glam::DVec2;
+
+use super::failure::EngineFailure;
 
 /// A floor corner in metres. Y points up, so the floor plane is x and z.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -24,37 +25,6 @@ pub struct OutlineReport {
     pub walls: Vec<EngineMeasured>,
 }
 
-/// Why the outline could not be measured.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum OutlineProblem {
-    TooFewCorners,
-    NotFinite,
-    NoArea,
-    InvalidUncertainty,
-}
-
-/// Problem kind for the UI to translate, and an English detail for logs.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct OutlineFailure {
-    pub problem: OutlineProblem,
-    pub detail: String,
-}
-
-impl From<OutlineError> for OutlineFailure {
-    fn from(error: OutlineError) -> Self {
-        let problem = match error {
-            OutlineError::TooFewCorners { .. } => OutlineProblem::TooFewCorners,
-            OutlineError::NotFinite { .. } => OutlineProblem::NotFinite,
-            OutlineError::NoArea => OutlineProblem::NoArea,
-            OutlineError::InvalidUncertainty => OutlineProblem::InvalidUncertainty,
-        };
-        Self {
-            problem,
-            detail: error.to_string(),
-        }
-    }
-}
-
 impl From<geometry::Measured> for EngineMeasured {
     fn from(m: geometry::Measured) -> Self {
         Self {
@@ -70,7 +40,7 @@ pub fn measure_outline(
     corners: Vec<FloorPoint>,
     corner_uncertainty_m: f64,
     scale_uncertainty: f64,
-) -> Result<OutlineReport, OutlineFailure> {
+) -> Result<OutlineReport, EngineFailure> {
     let corners: Vec<_> = corners.iter().map(|p| DVec2::new(p.x, p.z)).collect();
     let measured = geometry::measure_outline(
         &corners,

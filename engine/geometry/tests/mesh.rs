@@ -157,6 +157,28 @@ fn light_blockers_work_from_both_sides() {
 }
 
 #[test]
+fn a_door_leaves_a_gap_in_the_wall_footprint() {
+    // Otherwise the threshold and the footprint would flicker in one place.
+    let area = |openings: Vec<WallOpening>| -> f64 {
+        let shape = RoomShape {
+            openings,
+            ..RoomShape::rectangle(4.0, 3.0, 2.5)
+        };
+        let base = room_meshes(&shape).unwrap().base;
+        triangles(&base).iter().map(|t| cross(t).y / 2.0).sum()
+    };
+    let door = WallOpening {
+        sill: 0.0,
+        height: 2.0,
+        width: 0.9,
+        ..window()
+    };
+    let solid = area(vec![]);
+    assert!((area(vec![window()]) - solid).abs() < 1e-6);
+    assert!((solid - area(vec![door]) - 0.9 * 0.12).abs() < 1e-6);
+}
+
+#[test]
 fn an_invalid_room_has_no_mesh() {
     assert!(room_meshes(&RoomShape::rectangle(0.01, 3.0, 2.5)).is_err());
 }
