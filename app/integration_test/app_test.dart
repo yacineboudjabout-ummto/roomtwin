@@ -6,6 +6,7 @@ import 'package:thermion_flutter/thermion_flutter.dart' hide View;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  WidgetController.hitTestWarningShouldBeFatal = true;
 
   // Runs the real app: Rust loaded by name and the database on disk.
   testWidgets('the sample room is measured by Rust and stored on the device', (
@@ -47,25 +48,30 @@ void main() {
       await tester.enterText(field, size);
       await tester.pumpAndSettle();
     }
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.scrollUntilVisible(
-      find.text('Create room'),
-      120,
-      scrollable: find.byType(Scrollable).first,
-    );
+    // The page moves while the keyboard slides away, so wait until it is gone.
+    FocusManager.instance.primaryFocus?.unfocus();
+    for (var i = 0; i < 50 && tester.view.viewInsets.bottom > 0; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Create room'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Create room'));
     await _waitFor(tester, find.text('3D'));
 
     for (var visit = 0; visit < 3; visit++) {
       await tester.tap(find.text('3D'));
       await _waitFor(tester, find.byType(ThermionWidget));
-      await tester.drag(find.byType(ThermionWidget), const Offset(150, 20));
       // Starting the engine and compiling shaders takes a moment.
       for (var i = 0; i < 150 && await _framesDrawn() == 0; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       final before = await _framesDrawn();
       expect(before, greaterThan(0));
+      await tester.dragFrom(
+        tester.getRect(find.byType(ThermionWidget)).center,
+        const Offset(150, 20),
+      );
       await _pumpFor(tester, const Duration(seconds: 1));
       expect(await _framesDrawn(), greaterThan(before + 10));
       expect(tester.takeException(), isNull);
