@@ -10,18 +10,23 @@ class MessageView extends StatelessWidget {
     this.body,
     this.actionLabel,
     this.onAction,
+    this.secondLabel,
+    this.onSecond,
   });
 
   final String title;
   final String? body;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final String? secondLabel;
+  final VoidCallback? onSecond;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final body = this.body;
     final actionLabel = this.actionLabel;
+    final secondLabel = this.secondLabel;
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(Gap.xl),
@@ -42,6 +47,10 @@ class MessageView extends StatelessWidget {
             if (actionLabel != null) ...[
               const SizedBox(height: Gap.xl),
               FilledButton(onPressed: onAction, child: Text(actionLabel)),
+            ],
+            if (secondLabel != null) ...[
+              const SizedBox(height: Gap.s),
+              TextButton(onPressed: onSecond, child: Text(secondLabel)),
             ],
           ],
         ),

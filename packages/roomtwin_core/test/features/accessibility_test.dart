@@ -1,6 +1,8 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:roomtwin_core/src/data/preferences_repository.dart';
+import 'package:roomtwin_core/src/model/room.dart';
+import 'package:roomtwin_core/src/plan/plan_view.dart';
 
 import '../support/app.dart';
 import '../support/engine.dart';
@@ -22,6 +24,40 @@ void main() {
     await expectLater(tester, meetsGuideline(textContrastGuideline));
   }
 
+  const draw = {
+    'en': 'Draw a room',
+    'fr': 'Dessiner une pièce',
+    'ar': 'ارسم غرفة',
+  };
+  const modes = {
+    'en': ['3D', 'List', 'Plan'],
+    'fr': ['3D', 'Liste', 'Plan'],
+    'ar': ['ثلاثي الأبعاد', 'قائمة', 'مخطط'],
+  };
+  const wall = {'en': 'Wall 1', 'fr': 'Mur 1', 'ar': 'الجدار 1'};
+  const typeLength = {
+    'en': 'Type length',
+    'fr': 'Saisir la longueur',
+    'ar': 'اكتب الطول',
+  };
+  const addOpening = {
+    'en': 'Add opening',
+    'fr': 'Ajouter une ouverture',
+    'ar': 'أضف فتحة',
+  };
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(text).last);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> closeSheet(WidgetTester tester) async {
+    Navigator.of(tester.element(find.byType(TextField).first)).pop();
+    await tester.pumpAndSettle();
+  }
+
   for (final language in open.keys) {
     for (final theme in [ThemeChoice.light, ThemeChoice.dark]) {
       testWidgets('$language ${theme.name}: every screen is readable with '
@@ -41,10 +77,32 @@ void main() {
         await goBack(tester);
         await tester.pumpAndSettle();
 
-        await tester.ensureVisible(find.text(open[language]!));
-        await tester.tap(find.text(open[language]!));
-        await tester.pumpAndSettle();
+        await tapText(tester, draw[language]!);
         await check(tester);
+        await goBack(tester);
+        await tester.pumpAndSettle();
+
+        await tapText(tester, open[language]!);
+        await check(tester);
+        for (final mode in modes[language]!) {
+          await tapText(tester, mode);
+          await check(tester);
+        }
+
+        final plan = tester.state<PlanViewState>(find.byType(PlanView));
+        await tester.tapAt(
+          tester.getTopLeft(find.byType(PlanView)) +
+              plan.viewport.toScreen(const Corner(3.6, 0)),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(wall[language]!), findsOneWidget);
+        await check(tester);
+        await tapText(tester, typeLength[language]!);
+        await check(tester);
+        await closeSheet(tester);
+        await tapText(tester, addOpening[language]!);
+        await check(tester);
+        await closeSheet(tester);
         semantics.dispose();
       });
     }

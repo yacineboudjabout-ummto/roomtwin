@@ -20,7 +20,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roomsEmptyBody =>
-      'Open the sample room to see how measurements and their margins look.';
+      'Draw your own room by typing its sizes, or open the sample to look around.';
 
   @override
   String get openSample => 'Open the sample room';
@@ -168,4 +168,204 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get startupFailedBody =>
       'A part of the app did not load. Install RoomTwin again. If that does not help, report this message:';
+
+  @override
+  String get drawRoom => 'Draw a room';
+
+  @override
+  String get newRoom => 'New room';
+
+  @override
+  String get createRoom => 'Create room';
+
+  @override
+  String get defaultRoomName => 'My room';
+
+  @override
+  String get roomName => 'Name';
+
+  @override
+  String get shape => 'Shape';
+
+  @override
+  String get shapeRectangle => 'Rectangle';
+
+  @override
+  String get shapeL => 'L-shape';
+
+  @override
+  String get roomWidth => 'Width';
+
+  @override
+  String get roomDepth => 'Depth';
+
+  @override
+  String get cutWidth => 'Missing corner width';
+
+  @override
+  String get cutDepth => 'Missing corner depth';
+
+  @override
+  String get previewEmpty => 'Your plan appears here as you type.';
+
+  @override
+  String get unitCm => 'cm';
+
+  @override
+  String get unitIn => 'in';
+
+  @override
+  String get typeCm => 'Type a number, such as 420.';
+
+  @override
+  String get typeIn => 'Type a length, such as 165 1/2.';
+
+  @override
+  String get viewPlan => 'Plan';
+
+  @override
+  String get view3d => '3D';
+
+  @override
+  String get viewList => 'List';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get redo => 'Redo';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get rename => 'Rename';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get planHint =>
+      'Tap a wall to type its length. Drag a corner to move it.';
+
+  @override
+  String get planDescription =>
+      'Plan of the room. The list has the same measurements as text.';
+
+  @override
+  String get sceneDescription =>
+      '3D view of the room. Drag to walk around it, pinch to come closer.';
+
+  @override
+  String get sceneHint =>
+      'Drag to walk around. Use two fingers to move and zoom.';
+
+  @override
+  String get sceneFailed => 'The 3D view could not start.';
+
+  @override
+  String get typeLength => 'Type length';
+
+  @override
+  String wallLength(int number) {
+    return 'Length of wall $number';
+  }
+
+  @override
+  String get addOpening => 'Add opening';
+
+  @override
+  String get addCorner => 'Add corner';
+
+  @override
+  String get removeCorner => 'Remove corner';
+
+  @override
+  String cornerNumber(int number) {
+    return 'Corner $number';
+  }
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get openings => 'Doors and windows';
+
+  @override
+  String get door => 'Door';
+
+  @override
+  String get window => 'Window';
+
+  @override
+  String get passage => 'Passage';
+
+  @override
+  String get openingWidth => 'Opening width';
+
+  @override
+  String get openingHeight => 'Opening height';
+
+  @override
+  String get openingSill => 'Height above floor';
+
+  @override
+  String get openingOffset => 'From the left end';
+
+  @override
+  String get openingOffsetHelp => 'Seen from inside the room, facing the wall.';
+
+  @override
+  String get hinge => 'Hinge';
+
+  @override
+  String get hingeLeft => 'Left';
+
+  @override
+  String get hingeRight => 'Right';
+
+  @override
+  String get opens => 'Opens';
+
+  @override
+  String get opensInward => 'Into the room';
+
+  @override
+  String get opensOutward => 'Outwards';
+
+  @override
+  String get problemWallTooShort =>
+      'A wall is shorter than 10 cm. Check the number and its unit.';
+
+  @override
+  String get problemWallTooLong =>
+      'A wall is longer than 50 m. Check the number and its unit.';
+
+  @override
+  String get problemWallsCross => 'Those walls would cross each other.';
+
+  @override
+  String get problemCeiling =>
+      'The ceiling must be between 1.5 m and 10 m. Check the number and its unit.';
+
+  @override
+  String get problemOpeningOutsideWall =>
+      'A door or window does not fit on its wall.';
+
+  @override
+  String get problemOpeningTooTall =>
+      'A door or window is higher than the ceiling.';
+
+  @override
+  String get problemOpeningsOverlap => 'Two openings are in the same place.';
+
+  @override
+  String get problemCornerHoldsOpening =>
+      'A door or window is in the way. Move it first.';
+
+  @override
+  String get problemNoSuchPart => 'That part of the room no longer exists.';
 }

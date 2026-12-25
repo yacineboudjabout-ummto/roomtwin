@@ -43,12 +43,21 @@ void main() {
     Offset screen(double x, double z) => view.toScreen(Corner(x, z));
 
     test('a corner wins over its walls', () {
-      expect(touch(screen(4.2, 0) + const Offset(-10, 8)), const CornerTarget(1));
+      expect(
+        touch(screen(4.2, 0) + const Offset(-10, 8)),
+        const CornerTarget(1),
+      );
     });
 
     test('a wall reacts on both sides of its line', () {
-      expect(touch(screen(4.2, 1.5) + const Offset(18, 0)), const WallTarget(1));
-      expect(touch(screen(4.2, 1.5) - const Offset(18, 0)), const WallTarget(1));
+      expect(
+        touch(screen(4.2, 1.5) + const Offset(18, 0)),
+        const WallTarget(1),
+      );
+      expect(
+        touch(screen(4.2, 1.5) - const Offset(18, 0)),
+        const WallTarget(1),
+      );
     });
 
     test('a window wins over the wall it is in', () {

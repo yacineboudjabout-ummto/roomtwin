@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../rendering/scene_renderer.dart';
 import 'app_database.dart';
 import 'preferences_repository.dart';
 import 'project_repository.dart';
@@ -7,6 +8,12 @@ import 'project_repository.dart';
 /// Set at startup, so tests can use an in-memory database.
 final databaseProvider = Provider<AppDatabase>(
   (ref) => throw StateError('databaseProvider was not set at startup'),
+);
+
+/// Set at startup. This package does not know which 3D engine is used.
+final createSceneRendererProvider = Provider<CreateSceneRenderer>(
+  (ref) =>
+      throw StateError('createSceneRendererProvider was not set at startup'),
 );
 
 final projectRepositoryProvider = Provider(

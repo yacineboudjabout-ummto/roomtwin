@@ -14,7 +14,10 @@ void main() {
     expect(camera.target.x, closeTo(2.1, 1e-6));
     expect(camera.target.z, closeTo(1.55, 1e-6));
     expect(camera.eye.y, greaterThan(2.5));
-    expect(camera.eye.distanceTo(camera.target), closeTo(camera.distance, 1e-6));
+    expect(
+      camera.eye.distanceTo(camera.target),
+      closeTo(camera.distance, 1e-6),
+    );
   });
 
   test('the whole room is in view on a narrow phone', () {
@@ -22,7 +25,10 @@ void main() {
     final radius = math.sqrt(4.2 * 4.2 + 3.1 * 3.1 + 2.5 * 2.5) / 2;
     final halfHeight = math.atan(12 / 28);
     final halfWidth = math.atan(math.tan(halfHeight) * 360 / 500);
-    expect(camera.distance * math.sin(halfWidth), greaterThanOrEqualTo(radius - 1e-6));
+    expect(
+      camera.distance * math.sin(halfWidth),
+      greaterThanOrEqualTo(radius - 1e-6),
+    );
   });
 
   test('a full sideways turn comes back to the start', () {
@@ -56,7 +62,12 @@ void main() {
 
   test('a big room still fits before the far limit', () {
     final hall = rectangularRoom(
-      corners: const [Corner(0, 0), Corner(30, 0), Corner(30, 30), Corner(0, 30)],
+      corners: const [
+        Corner(0, 0),
+        Corner(30, 0),
+        Corner(30, 30),
+        Corner(0, 30),
+      ],
       openings: const [],
     );
     expect(OrbitCamera.fit(hall, const Size(360, 500)).distance, lessThan(95));

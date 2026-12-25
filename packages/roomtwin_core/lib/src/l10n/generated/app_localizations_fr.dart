@@ -20,7 +20,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get roomsEmptyBody =>
-      'Ouvrez la pièce exemple pour voir les mesures et leur marge.';
+      'Dessinez votre pièce en saisissant ses dimensions, ou ouvrez l’exemple pour découvrir.';
 
   @override
   String get openSample => 'Ouvrir la pièce exemple';
@@ -169,4 +169,204 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get startupFailedBody =>
       'Une partie de l’application n’a pas été chargée. Réinstallez RoomTwin. Si cela ne suffit pas, signalez ce message :';
+
+  @override
+  String get drawRoom => 'Dessiner une pièce';
+
+  @override
+  String get newRoom => 'Nouvelle pièce';
+
+  @override
+  String get createRoom => 'Créer la pièce';
+
+  @override
+  String get defaultRoomName => 'Ma pièce';
+
+  @override
+  String get roomName => 'Nom';
+
+  @override
+  String get shape => 'Forme';
+
+  @override
+  String get shapeRectangle => 'Rectangulaire';
+
+  @override
+  String get shapeL => 'En L';
+
+  @override
+  String get roomWidth => 'Largeur';
+
+  @override
+  String get roomDepth => 'Profondeur';
+
+  @override
+  String get cutWidth => 'Largeur du coin manquant';
+
+  @override
+  String get cutDepth => 'Profondeur du coin manquant';
+
+  @override
+  String get previewEmpty => 'Votre plan apparaît ici pendant la saisie.';
+
+  @override
+  String get unitCm => 'cm';
+
+  @override
+  String get unitIn => 'po';
+
+  @override
+  String get typeCm => 'Saisissez un nombre, par exemple 420.';
+
+  @override
+  String get typeIn => 'Saisissez une longueur, par exemple 165 1/2.';
+
+  @override
+  String get viewPlan => 'Plan';
+
+  @override
+  String get view3d => '3D';
+
+  @override
+  String get viewList => 'Liste';
+
+  @override
+  String get undo => 'Annuler';
+
+  @override
+  String get redo => 'Rétablir';
+
+  @override
+  String get more => 'Plus';
+
+  @override
+  String get rename => 'Renommer';
+
+  @override
+  String get save => 'Enregistrer';
+
+  @override
+  String get planHint =>
+      'Touchez un mur pour saisir sa longueur. Faites glisser un coin pour le déplacer.';
+
+  @override
+  String get planDescription =>
+      'Plan de la pièce. La liste contient les mêmes mesures sous forme de texte.';
+
+  @override
+  String get sceneDescription =>
+      'Vue 3D de la pièce. Faites glisser pour tourner autour, pincez pour vous rapprocher.';
+
+  @override
+  String get sceneHint =>
+      'Faites glisser pour tourner autour. Deux doigts pour déplacer et zoomer.';
+
+  @override
+  String get sceneFailed => 'La vue 3D n’a pas pu démarrer.';
+
+  @override
+  String get typeLength => 'Saisir la longueur';
+
+  @override
+  String wallLength(int number) {
+    return 'Longueur du mur $number';
+  }
+
+  @override
+  String get addOpening => 'Ajouter une ouverture';
+
+  @override
+  String get addCorner => 'Ajouter un coin';
+
+  @override
+  String get removeCorner => 'Supprimer le coin';
+
+  @override
+  String cornerNumber(int number) {
+    return 'Coin $number';
+  }
+
+  @override
+  String get change => 'Modifier';
+
+  @override
+  String get remove => 'Supprimer';
+
+  @override
+  String get openings => 'Portes et fenêtres';
+
+  @override
+  String get door => 'Porte';
+
+  @override
+  String get window => 'Fenêtre';
+
+  @override
+  String get passage => 'Passage';
+
+  @override
+  String get openingWidth => 'Largeur de l’ouverture';
+
+  @override
+  String get openingHeight => 'Hauteur de l’ouverture';
+
+  @override
+  String get openingSill => 'Hauteur depuis le sol';
+
+  @override
+  String get openingOffset => 'Depuis l’extrémité gauche';
+
+  @override
+  String get openingOffsetHelp => 'Vu de l’intérieur de la pièce, face au mur.';
+
+  @override
+  String get hinge => 'Charnière';
+
+  @override
+  String get hingeLeft => 'À gauche';
+
+  @override
+  String get hingeRight => 'À droite';
+
+  @override
+  String get opens => 'S’ouvre';
+
+  @override
+  String get opensInward => 'Vers l’intérieur';
+
+  @override
+  String get opensOutward => 'Vers l’extérieur';
+
+  @override
+  String get problemWallTooShort =>
+      'Un mur fait moins de 10 cm. Vérifiez le nombre et l’unité.';
+
+  @override
+  String get problemWallTooLong =>
+      'Un mur fait plus de 50 m. Vérifiez le nombre et l’unité.';
+
+  @override
+  String get problemWallsCross => 'Ces murs se croiseraient.';
+
+  @override
+  String get problemCeiling =>
+      'Le plafond doit être entre 1,5 m et 10 m. Vérifiez le nombre et l’unité.';
+
+  @override
+  String get problemOpeningOutsideWall =>
+      'Une porte ou une fenêtre ne tient pas sur son mur.';
+
+  @override
+  String get problemOpeningTooTall =>
+      'Une porte ou une fenêtre dépasse le plafond.';
+
+  @override
+  String get problemOpeningsOverlap => 'Deux ouvertures sont au même endroit.';
+
+  @override
+  String get problemCornerHoldsOpening =>
+      'Une porte ou une fenêtre gêne. Déplacez-la d’abord.';
+
+  @override
+  String get problemNoSuchPart => 'Cette partie de la pièce n’existe plus.';
 }

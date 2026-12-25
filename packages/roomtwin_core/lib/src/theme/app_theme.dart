@@ -76,6 +76,45 @@ ThemeData roomTwinTheme(RoomTwinTokens t, Brightness brightness) {
         textStyle: label,
       ),
     ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: buttonSize,
+        shape: shape,
+        foregroundColor: t.ink,
+        side: BorderSide(color: t.pencil, width: 1.5),
+        textStyle: label,
+      ),
+    ),
+    inputDecorationTheme: InputDecorationThemeData(
+      filled: true,
+      fillColor: t.sheet,
+      labelStyle: TextStyle(color: t.pencil),
+      helperStyle: small,
+      errorStyle: _text(14, FontWeight.w400, t.redline, 1.4),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: t.pencil),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: t.action, width: 2),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: t.redline, width: 2),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(10),
+        borderSide: BorderSide(color: t.redline, width: 2),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(color: t.sheet, textStyle: body),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: t.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+    ),
     dialogTheme: DialogThemeData(
       backgroundColor: t.sheet,
       titleTextStyle: title,

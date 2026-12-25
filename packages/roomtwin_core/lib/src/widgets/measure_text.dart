@@ -7,7 +7,68 @@ import '../l10n/generated/app_localizations.dart';
 import '../theme/tokens.dart';
 import '../units/display_measure.dart';
 
-enum _Quantity { length, area }
+/// Writes measurements in the user's language and units.
+@immutable
+class MeasureFormat {
+  const MeasureFormat(this.l10n, this.unit);
+
+  factory MeasureFormat.watch(BuildContext context, WidgetRef ref) =>
+      MeasureFormat(
+        AppLocalizations.of(context),
+        (ref.watch(preferencesProvider).value ?? const Preferences()).unit,
+      );
+
+  final AppLocalizations l10n;
+  final LengthUnit unit;
+
+  /// Metres, as text with units.
+  DisplayMeasure length(double metres, double uncertainty) {
+    final shown = displayLength(
+      metres,
+      uncertainty,
+      unit: unit,
+      locale: l10n.localeName,
+    );
+    return switch (unit) {
+      LengthUnit.centimetres => DisplayMeasure(
+        l10n.lengthCm(shown.value),
+        l10n.marginCm(shown.margin),
+      ),
+      LengthUnit.inches => DisplayMeasure(
+        l10n.lengthIn(shown.value),
+        l10n.marginIn(shown.margin),
+      ),
+    };
+  }
+
+  /// Square metres, as text with units.
+  DisplayMeasure area(double squareMetres, double uncertainty) {
+    final shown = displayArea(
+      squareMetres,
+      uncertainty,
+      unit: unit,
+      locale: l10n.localeName,
+    );
+    return switch (unit) {
+      LengthUnit.centimetres => DisplayMeasure(
+        l10n.areaM2(shown.value),
+        l10n.marginM2(shown.margin),
+      ),
+      LengthUnit.inches => DisplayMeasure(
+        l10n.areaFt2(shown.value),
+        l10n.marginFt2(shown.margin),
+      ),
+    };
+  }
+
+  /// Plan labels grow with the system text size, but only so far: beyond that
+  /// they would cover the drawing. The list shows the same numbers in full.
+  TextStyle planLabelStyle(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelMedium!;
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5);
+    return style.copyWith(fontSize: scaler.scale(style.fontSize!));
+  }
+}
 
 /// A measured number followed by its margin on a yellow tag.
 class MeasureText extends ConsumerWidget {
@@ -16,50 +77,32 @@ class MeasureText extends ConsumerWidget {
     this.uncertainty, {
     super.key,
     this.style,
-  }) : _quantity = _Quantity.length;
+  }) : _isArea = false;
 
   const MeasureText.area(this.value, this.uncertainty, {super.key, this.style})
-    : _quantity = _Quantity.area;
+    : _isArea = true;
 
   /// Metres or square metres.
   final double value;
   final double uncertainty;
   final TextStyle? style;
-  final _Quantity _quantity;
+  final bool _isArea;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final tokens = RoomTwinTokens.of(context);
     final text = Theme.of(context).textTheme;
-    final unit =
-        (ref.watch(preferencesProvider).value ?? const Preferences()).unit;
-    final round = switch (_quantity) {
-      _Quantity.length => displayLength,
-      _Quantity.area => displayArea,
-    };
-    final shown = round(
-      value,
-      uncertainty,
-      unit: unit,
-      locale: l10n.localeName,
-    );
-    final (addUnit, addUnitToMargin) = switch ((_quantity, unit)) {
-      (_Quantity.length, LengthUnit.centimetres) => (
-        l10n.lengthCm,
-        l10n.marginCm,
-      ),
-      (_Quantity.length, LengthUnit.inches) => (l10n.lengthIn, l10n.marginIn),
-      (_Quantity.area, LengthUnit.centimetres) => (l10n.areaM2, l10n.marginM2),
-      (_Quantity.area, LengthUnit.inches) => (l10n.areaFt2, l10n.marginFt2),
-    };
+    final format = MeasureFormat.watch(context, ref);
+    final shown = _isArea
+        ? format.area(value, uncertainty)
+        : format.length(value, uncertainty);
     return MergeSemantics(
       child: Wrap(
         spacing: Gap.s,
         runSpacing: Gap.xs,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(addUnit(shown.value), style: style ?? text.labelLarge),
+          Text(shown.value, style: style ?? text.labelLarge),
           DecoratedBox(
             decoration: BoxDecoration(
               color: tokens.tape,
@@ -68,7 +111,7 @@ class MeasureText extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               child: Text(
-                addUnitToMargin(shown.margin),
+                shown.margin,
                 style: text.labelMedium!.copyWith(color: tokens.onTape),
               ),
             ),

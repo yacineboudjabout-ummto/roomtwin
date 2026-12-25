@@ -20,7 +20,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get roomsEmptyBody =>
-      'افتح غرفة المثال لترى القياسات وهامش الخطأ فيها.';
+      'ارسم غرفتك بكتابة أبعادها، أو افتح المثال لتتجول فيه.';
 
   @override
   String get openSample => 'افتح غرفة المثال';
@@ -168,4 +168,201 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get startupFailedBody =>
       'لم يتم تحميل جزء من التطبيق. أعد تثبيت RoomTwin. إذا لم ينجح ذلك، أبلغ عن هذه الرسالة:';
+
+  @override
+  String get drawRoom => 'ارسم غرفة';
+
+  @override
+  String get newRoom => 'غرفة جديدة';
+
+  @override
+  String get createRoom => 'أنشئ الغرفة';
+
+  @override
+  String get defaultRoomName => 'غرفتي';
+
+  @override
+  String get roomName => 'الاسم';
+
+  @override
+  String get shape => 'الشكل';
+
+  @override
+  String get shapeRectangle => 'مستطيل';
+
+  @override
+  String get shapeL => 'شكل L';
+
+  @override
+  String get roomWidth => 'العرض';
+
+  @override
+  String get roomDepth => 'العمق';
+
+  @override
+  String get cutWidth => 'عرض الزاوية الناقصة';
+
+  @override
+  String get cutDepth => 'عمق الزاوية الناقصة';
+
+  @override
+  String get previewEmpty => 'يظهر مخططك هنا أثناء الكتابة.';
+
+  @override
+  String get unitCm => 'سم';
+
+  @override
+  String get unitIn => 'بوصة';
+
+  @override
+  String get typeCm => 'اكتب رقمًا، مثل 420.';
+
+  @override
+  String get typeIn => 'اكتب طولًا، مثل 165 1/2.';
+
+  @override
+  String get viewPlan => 'مخطط';
+
+  @override
+  String get view3d => 'ثلاثي الأبعاد';
+
+  @override
+  String get viewList => 'قائمة';
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String get redo => 'إعادة';
+
+  @override
+  String get more => 'المزيد';
+
+  @override
+  String get rename => 'إعادة التسمية';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get planHint => 'اضغط على جدار لكتابة طوله. اسحب زاوية لتحريكها.';
+
+  @override
+  String get planDescription =>
+      'مخطط الغرفة. تحتوي القائمة على القياسات نفسها كنص.';
+
+  @override
+  String get sceneDescription =>
+      'عرض ثلاثي الأبعاد للغرفة. اسحب للدوران حولها، وقرّب بإصبعين.';
+
+  @override
+  String get sceneHint =>
+      'اسحب للدوران حول الغرفة. استخدم إصبعين للتحريك والتقريب.';
+
+  @override
+  String get sceneFailed => 'تعذر تشغيل العرض الثلاثي الأبعاد.';
+
+  @override
+  String get typeLength => 'اكتب الطول';
+
+  @override
+  String wallLength(int number) {
+    return 'طول الجدار $number';
+  }
+
+  @override
+  String get addOpening => 'أضف فتحة';
+
+  @override
+  String get addCorner => 'أضف زاوية';
+
+  @override
+  String get removeCorner => 'احذف الزاوية';
+
+  @override
+  String cornerNumber(int number) {
+    return 'الزاوية $number';
+  }
+
+  @override
+  String get change => 'تعديل';
+
+  @override
+  String get remove => 'حذف';
+
+  @override
+  String get openings => 'الأبواب والنوافذ';
+
+  @override
+  String get door => 'باب';
+
+  @override
+  String get window => 'نافذة';
+
+  @override
+  String get passage => 'ممر';
+
+  @override
+  String get openingWidth => 'عرض الفتحة';
+
+  @override
+  String get openingHeight => 'ارتفاع الفتحة';
+
+  @override
+  String get openingSill => 'الارتفاع عن الأرض';
+
+  @override
+  String get openingOffset => 'من الطرف الأيسر';
+
+  @override
+  String get openingOffsetHelp => 'عند النظر إلى الجدار من داخل الغرفة.';
+
+  @override
+  String get hinge => 'المفصلة';
+
+  @override
+  String get hingeLeft => 'يسار';
+
+  @override
+  String get hingeRight => 'يمين';
+
+  @override
+  String get opens => 'يفتح';
+
+  @override
+  String get opensInward => 'إلى الداخل';
+
+  @override
+  String get opensOutward => 'إلى الخارج';
+
+  @override
+  String get problemWallTooShort =>
+      'أحد الجدران أقصر من 10 سم. تحقق من الرقم والوحدة.';
+
+  @override
+  String get problemWallTooLong =>
+      'أحد الجدران أطول من 50 م. تحقق من الرقم والوحدة.';
+
+  @override
+  String get problemWallsCross => 'ستتقاطع هذه الجدران.';
+
+  @override
+  String get problemCeiling =>
+      'يجب أن يكون السقف بين 1.5 م و10 م. تحقق من الرقم والوحدة.';
+
+  @override
+  String get problemOpeningOutsideWall => 'باب أو نافذة لا يتسع لها الجدار.';
+
+  @override
+  String get problemOpeningTooTall => 'باب أو نافذة أعلى من السقف.';
+
+  @override
+  String get problemOpeningsOverlap => 'فتحتان في المكان نفسه.';
+
+  @override
+  String get problemCornerHoldsOpening =>
+      'هناك باب أو نافذة في الطريق. انقلها أولًا.';
+
+  @override
+  String get problemNoSuchPart => 'لم يعد هذا الجزء من الغرفة موجودًا.';
 }

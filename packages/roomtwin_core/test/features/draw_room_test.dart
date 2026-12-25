@@ -265,7 +265,9 @@ void main() {
       expect(find.byKey(const Key('scene')), findsOneWidget);
       expect(renderer.active, isTrue);
       expect(renderer.ambient, isNotNull);
-      final kinds = renderer.meshes.values.map((m) => m.visibility.name).toList();
+      final kinds = renderer.meshes.values
+          .map((m) => m.visibility.name)
+          .toList();
       expect(kinds.where((k) => k == 'visible'), hasLength(3));
       expect(kinds.where((k) => k == 'shadowOnly'), hasLength(1));
 
@@ -301,7 +303,9 @@ void main() {
       expect(renderer.meshes.keys.toSet().intersection(first), isEmpty);
     });
 
-    testWidgets('the renderer is freed when the room is closed', (tester) async {
+    testWidgets('the renderer is freed when the room is closed', (
+      tester,
+    ) async {
       final renderer = FakeRenderer();
       await pumpApp(tester, createRenderer: () async => renderer);
       await drawRectangle(tester);

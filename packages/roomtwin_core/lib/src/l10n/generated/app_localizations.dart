@@ -118,7 +118,7 @@ abstract class AppLocalizations {
   /// No description provided for @roomsEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Open the sample room to see how measurements and their margins look.'**
+  /// **'Draw your own room by typing its sizes, or open the sample to look around.'**
   String get roomsEmptyBody;
 
   /// No description provided for @openSample.
@@ -360,6 +360,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A part of the app did not load. Install RoomTwin again. If that does not help, report this message:'**
   String get startupFailedBody;
+
+  /// No description provided for @drawRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a room'**
+  String get drawRoom;
+
+  /// No description provided for @newRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'New room'**
+  String get newRoom;
+
+  /// No description provided for @createRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Create room'**
+  String get createRoom;
+
+  /// No description provided for @defaultRoomName.
+  ///
+  /// In en, this message translates to:
+  /// **'My room'**
+  String get defaultRoomName;
+
+  /// No description provided for @roomName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get roomName;
+
+  /// No description provided for @shape.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get shape;
+
+  /// No description provided for @shapeRectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangle'**
+  String get shapeRectangle;
+
+  /// No description provided for @shapeL.
+  ///
+  /// In en, this message translates to:
+  /// **'L-shape'**
+  String get shapeL;
+
+  /// No description provided for @roomWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get roomWidth;
+
+  /// No description provided for @roomDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth'**
+  String get roomDepth;
+
+  /// No description provided for @cutWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing corner width'**
+  String get cutWidth;
+
+  /// No description provided for @cutDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing corner depth'**
+  String get cutDepth;
+
+  /// No description provided for @previewEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan appears here as you type.'**
+  String get previewEmpty;
+
+  /// No description provided for @unitCm.
+  ///
+  /// In en, this message translates to:
+  /// **'cm'**
+  String get unitCm;
+
+  /// No description provided for @unitIn.
+  ///
+  /// In en, this message translates to:
+  /// **'in'**
+  String get unitIn;
+
+  /// No description provided for @typeCm.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a number, such as 420.'**
+  String get typeCm;
+
+  /// No description provided for @typeIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a length, such as 165 1/2.'**
+  String get typeIn;
+
+  /// No description provided for @viewPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get viewPlan;
+
+  /// No description provided for @view3d.
+  ///
+  /// In en, this message translates to:
+  /// **'3D'**
+  String get view3d;
+
+  /// No description provided for @viewList.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get viewList;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @redo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get redo;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get rename;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @planHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a wall to type its length. Drag a corner to move it.'**
+  String get planHint;
+
+  /// No description provided for @planDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan of the room. The list has the same measurements as text.'**
+  String get planDescription;
+
+  /// No description provided for @sceneDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'3D view of the room. Drag to walk around it, pinch to come closer.'**
+  String get sceneDescription;
+
+  /// No description provided for @sceneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to walk around. Use two fingers to move and zoom.'**
+  String get sceneHint;
+
+  /// No description provided for @sceneFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The 3D view could not start.'**
+  String get sceneFailed;
+
+  /// No description provided for @typeLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Type length'**
+  String get typeLength;
+
+  /// No description provided for @wallLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length of wall {number}'**
+  String wallLength(int number);
+
+  /// No description provided for @addOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Add opening'**
+  String get addOpening;
+
+  /// No description provided for @addCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'Add corner'**
+  String get addCorner;
+
+  /// No description provided for @removeCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove corner'**
+  String get removeCorner;
+
+  /// No description provided for @cornerNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Corner {number}'**
+  String cornerNumber(int number);
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @openings.
+  ///
+  /// In en, this message translates to:
+  /// **'Doors and windows'**
+  String get openings;
+
+  /// No description provided for @door.
+  ///
+  /// In en, this message translates to:
+  /// **'Door'**
+  String get door;
+
+  /// No description provided for @window.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get window;
+
+  /// No description provided for @passage.
+  ///
+  /// In en, this message translates to:
+  /// **'Passage'**
+  String get passage;
+
+  /// No description provided for @openingWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening width'**
+  String get openingWidth;
+
+  /// No description provided for @openingHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening height'**
+  String get openingHeight;
+
+  /// No description provided for @openingSill.
+  ///
+  /// In en, this message translates to:
+  /// **'Height above floor'**
+  String get openingSill;
+
+  /// No description provided for @openingOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'From the left end'**
+  String get openingOffset;
+
+  /// No description provided for @openingOffsetHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen from inside the room, facing the wall.'**
+  String get openingOffsetHelp;
+
+  /// No description provided for @hinge.
+  ///
+  /// In en, this message translates to:
+  /// **'Hinge'**
+  String get hinge;
+
+  /// No description provided for @hingeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get hingeLeft;
+
+  /// No description provided for @hingeRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get hingeRight;
+
+  /// No description provided for @opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens'**
+  String get opens;
+
+  /// No description provided for @opensInward.
+  ///
+  /// In en, this message translates to:
+  /// **'Into the room'**
+  String get opensInward;
+
+  /// No description provided for @opensOutward.
+  ///
+  /// In en, this message translates to:
+  /// **'Outwards'**
+  String get opensOutward;
+
+  /// No description provided for @problemWallTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'A wall is shorter than 10 cm. Check the number and its unit.'**
+  String get problemWallTooShort;
+
+  /// No description provided for @problemWallTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'A wall is longer than 50 m. Check the number and its unit.'**
+  String get problemWallTooLong;
+
+  /// No description provided for @problemWallsCross.
+  ///
+  /// In en, this message translates to:
+  /// **'Those walls would cross each other.'**
+  String get problemWallsCross;
+
+  /// No description provided for @problemCeiling.
+  ///
+  /// In en, this message translates to:
+  /// **'The ceiling must be between 1.5 m and 10 m. Check the number and its unit.'**
+  String get problemCeiling;
+
+  /// No description provided for @problemOpeningOutsideWall.
+  ///
+  /// In en, this message translates to:
+  /// **'A door or window does not fit on its wall.'**
+  String get problemOpeningOutsideWall;
+
+  /// No description provided for @problemOpeningTooTall.
+  ///
+  /// In en, this message translates to:
+  /// **'A door or window is higher than the ceiling.'**
+  String get problemOpeningTooTall;
+
+  /// No description provided for @problemOpeningsOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Two openings are in the same place.'**
+  String get problemOpeningsOverlap;
+
+  /// No description provided for @problemCornerHoldsOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'A door or window is in the way. Move it first.'**
+  String get problemCornerHoldsOpening;
+
+  /// No description provided for @problemNoSuchPart.
+  ///
+  /// In en, this message translates to:
+  /// **'That part of the room no longer exists.'**
+  String get problemNoSuchPart;
 }
 
 class _AppLocalizationsDelegate

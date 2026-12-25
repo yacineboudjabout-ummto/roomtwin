@@ -46,8 +46,10 @@ class RoomsScreen extends ConsumerWidget {
               ? MessageView(
                   title: l10n.roomsEmptyTitle,
                   body: l10n.roomsEmptyBody,
-                  actionLabel: l10n.openSample,
-                  onAction: () => _openSample(context, ref),
+                  actionLabel: l10n.drawRoom,
+                  onAction: () => context.go(Routes.newRoom),
+                  secondLabel: l10n.openSample,
+                  onSecond: () => _openSample(context, ref),
                 )
               : _RoomList(projects),
         AsyncError() => MessageView(
@@ -70,7 +72,7 @@ class _RoomList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    return ListView.builder(
+    final list = ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: Gap.s),
       itemCount: projects.length,
       itemBuilder: (context, index) {
@@ -88,6 +90,21 @@ class _RoomList extends StatelessWidget {
           onTap: () => context.go(Routes.room(project.id)),
         );
       },
+    );
+    return SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: list),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
+            child: FilledButton(
+              onPressed: () => context.go(Routes.newRoom),
+              child: Text(l10n.drawRoom),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -29,6 +29,10 @@ void main() {
             'marginIn',
             'areaM2',
             'marginM2',
+            'unitCm',
+            'view3d',
+            'viewPlan',
+            'passage',
           ]),
         ),
       );

@@ -18,6 +18,19 @@ class SunLight {
   final double kelvin;
 }
 
+/// Light that comes from everywhere, so shaded sides are not black.
+@immutable
+class AmbientLight {
+  const AmbientLight({required this.lux, required this.gradient});
+
+  final double lux;
+
+  /// How much brighter surfaces are when they face this way. Without it every
+  /// wall would have the same shade and corners would disappear. Its length is
+  /// at most 1.
+  final Vector3 gradient;
+}
+
 /// Identifies one mesh placed in the scene.
 extension type const SceneObjectId(int value) {}
 
@@ -33,6 +46,12 @@ abstract interface class SceneRenderer {
 
   /// Sets or replaces the sun. Null means night.
   Future<void> setSun(SunLight? sun);
+  Future<void> setAmbient(AmbientLight light);
+  Future<void> setBackground(Color color);
+
+  /// Draws continuously while true. Off when the view is hidden, to save
+  /// battery and heat.
+  Future<void> setActive(bool active);
   Future<void> lookAt({required Vector3 from, required Vector3 target});
 
   /// Frees the scene. The renderer cannot be used afterwards.
