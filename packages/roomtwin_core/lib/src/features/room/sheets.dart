@@ -80,7 +80,7 @@ mixin _Saving<W extends ConsumerStatefulWidget> on ConsumerState<W> {
     }
   }
 
-  Widget saveButton(VoidCallback onPressed) {
+  Widget saveButton(VoidCallback? onPressed) {
     final problem = this.problem;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -185,12 +185,13 @@ class _NameSheetState extends ConsumerState<_NameSheet> with _Saving {
           controller: _name,
           autofocus: true,
           textCapitalization: TextCapitalization.sentences,
+          onChanged: (_) => setState(() {}),
           onSubmitted: (_) => submit(),
           decoration: InputDecoration(
             labelText: AppLocalizations.of(context).roomName,
           ),
         ),
-        saveButton(submit),
+        saveButton(_name.text.trim().isEmpty ? null : submit),
       ],
     );
   }
@@ -247,17 +248,22 @@ class _OpeningSheetState extends ConsumerState<_OpeningSheet> with _Saving {
     final format = MeasureFormat.watch(context, ref);
     final fields = _fields ??= _OpeningFields(widget.opening, format);
 
-    Widget field(LengthController controller, String label, {String? help}) =>
-        Padding(
-          padding: const EdgeInsets.only(top: Gap.l),
-          child: LengthField(
-            controller: controller,
-            label: label,
-            help: help,
-            showError: tried,
-            onChanged: () => setState(() => problem = null),
-          ),
-        );
+    Widget field(
+      LengthController controller,
+      String label, {
+      String? help,
+      bool allowZero = false,
+    }) => Padding(
+      padding: const EdgeInsets.only(top: Gap.l),
+      child: LengthField(
+        controller: controller,
+        label: label,
+        help: help,
+        allowZero: allowZero,
+        showError: tried,
+        onChanged: () => setState(() => problem = null),
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -265,16 +271,33 @@ class _OpeningSheetState extends ConsumerState<_OpeningSheet> with _Saving {
         sheetTitle(l10n.wallNumber(widget.opening.wallIndex + 1)),
         ChoiceRow(
           selected: _kind,
-          onSelected: (kind) => setState(() => _kind = kind),
+          onSelected: (kind) => setState(() {
+            _kind = kind;
+            // Common sizes, for the user to correct. The kind that is already
+            // saved keeps its own.
+            final saved = widget.opening;
+            final isWindow = kind == OpeningKind.window;
+            final (height, sill) = kind == saved.kind
+                ? (saved.height, saved.sillHeight)
+                : (isWindow ? 1.2 : 2.05, isWindow ? 0.9 : 0.0);
+            fields.height.suggest(height, format);
+            fields.sill.suggest(sill, format);
+          }),
           options: {
             for (final kind in OpeningKind.values)
               kind: openingName(l10n, kind),
           },
         ),
-        field(fields.offset, l10n.openingOffset, help: l10n.openingOffsetHelp),
+        field(
+          fields.offset,
+          l10n.openingOffset,
+          help: l10n.openingOffsetHelp,
+          allowZero: true,
+        ),
         field(fields.width, l10n.openingWidth),
         field(fields.height, l10n.openingHeight),
-        if (_kind == OpeningKind.window) field(fields.sill, l10n.openingSill),
+        if (_kind == OpeningKind.window)
+          field(fields.sill, l10n.openingSill, allowZero: true),
         if (_kind == OpeningKind.door) ...[
           const SizedBox(height: Gap.l),
           ChoiceRow(

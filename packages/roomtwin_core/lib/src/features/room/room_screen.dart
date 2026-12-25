@@ -146,31 +146,15 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
     );
   }
 
-  Future<void> _editOpening(Room room, int index) {
-    final before = room.openings[index];
-    // Switching a door to a window suggests a usual window height.
-    final suggested = before.kind == OpeningKind.window
-        ? before
-        : Opening(
-            kind: before.kind,
-            wallIndex: before.wallIndex,
-            offset: before.offset,
-            width: before.width,
-            height: before.height,
-            sillHeight: 0.9,
-            hinge: before.hinge,
-            swing: before.swing,
-          );
-    return showOpeningSheet(
-      context,
-      opening: suggested,
-      onSave: (opening) => _apply(
-        (room) => _checked(
-          room.copyWith(openings: [...room.openings]..[index] = opening),
-        ),
+  Future<void> _editOpening(Room room, int index) => showOpeningSheet(
+    context,
+    opening: room.openings[index],
+    onSave: (opening) => _apply(
+      (room) => _checked(
+        room.copyWith(openings: [...room.openings]..[index] = opening),
       ),
-    );
-  }
+    ),
+  );
 
   Future<void> _removeOpening(int index) async {
     setState(() => _selected = null);

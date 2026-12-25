@@ -192,6 +192,83 @@ void main() {
     expect((await stored(tester, db)).openings, isEmpty);
   });
 
+  testWidgets('a new window starts at window height, not door height', (
+    tester,
+  ) async {
+    final db = await pumpApp(tester);
+    await drawRectangle(tester);
+    await tester.tapAt(onScreen(tester, 2, 0));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Add opening');
+    await tapText(tester, 'Window');
+    await tapText(tester, 'Save');
+    final window = (await stored(tester, db)).openings.single;
+    expect(window.kind, OpeningKind.window);
+    expect(window.height, closeTo(1.2, 1e-9));
+    expect(window.sillHeight, closeTo(0.9, 1e-9));
+  });
+
+  testWidgets('switching the kind keeps numbers the user typed', (
+    tester,
+  ) async {
+    final db = await pumpApp(tester);
+    await drawRectangle(tester);
+    await tester.tapAt(onScreen(tester, 2, 0));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Add opening');
+    await enter(tester, 'Opening height', '140');
+    await tapText(tester, 'Window');
+    await tapText(tester, 'Save');
+    expect(
+      (await stored(tester, db)).openings.single.height,
+      closeTo(1.4, 1e-9),
+    );
+  });
+
+  testWidgets('trying another kind and going back keeps the saved size', (
+    tester,
+  ) async {
+    final db = await pumpApp(tester);
+    await drawRectangle(tester);
+    await tester.tapAt(onScreen(tester, 2, 0));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Add opening');
+    await enter(tester, 'Opening height', '200');
+    await tapText(tester, 'Save');
+
+    await tester.tapAt(onScreen(tester, 2, 0));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Change');
+    await tapText(tester, 'Door');
+    await tapText(tester, 'Window');
+    await tapText(tester, 'Door');
+    await tapText(tester, 'Save');
+    expect((await stored(tester, db)).openings.single.height, closeTo(2, 1e-9));
+  });
+
+  testWidgets('an opening without a size is explained', (tester) async {
+    await pumpApp(tester);
+    await drawRectangle(tester);
+    await tester.tapAt(onScreen(tester, 2, 0));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Add opening');
+    await enter(tester, 'Opening width', '0');
+    await tapText(tester, 'Save');
+    expect(find.text('Type a number, such as 420.'), findsOneWidget);
+  });
+
+  testWidgets('a room cannot lose its name', (tester) async {
+    await pumpApp(tester);
+    await drawRectangle(tester);
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Rename');
+    await tester.enterText(find.byType(TextField), '  ');
+    await tester.pumpAndSettle();
+    final save = find.widgetWithText(FilledButton, 'Save');
+    expect(tester.widget<FilledButton>(save).onPressed, isNull);
+  });
+
   testWidgets('a corner can be added to a wall and removed again', (
     tester,
   ) async {

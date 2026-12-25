@@ -13,6 +13,15 @@ class LengthController {
   /// Starts with [metres], shown the way the user reads lengths. The exact
   /// value is kept until the text changes.
   LengthController.of(double metres, MeasureFormat format) {
+    _show(metres, format);
+  }
+
+  /// Changes the starting value, unless the user already typed something.
+  void suggest(double metres, MeasureFormat format) {
+    if (_original?.text == text.text) _show(metres, format);
+  }
+
+  void _show(double metres, MeasureFormat format) {
     text.text = displayLength(
       metres,
       0.001,
@@ -48,6 +57,7 @@ class LengthField extends ConsumerWidget {
     super.key,
     this.help,
     this.showError = false,
+    this.allowZero = true,
     this.autofocus = false,
     this.onChanged,
     this.onSubmitted,
@@ -59,6 +69,9 @@ class LengthField extends ConsumerWidget {
 
   /// Complains about unreadable text. Off until the user tries to save.
   final bool showError;
+
+  /// False for sizes, true for distances.
+  final bool allowZero;
   final bool autofocus;
   final VoidCallback? onChanged;
   final VoidCallback? onSubmitted;
@@ -67,7 +80,9 @@ class LengthField extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final unit = MeasureFormat.watch(context, ref).unit;
-    final isWrong = showError && controller.read(unit) == null;
+    final metres = controller.read(unit);
+    final isWrong =
+        showError && (metres == null || (metres == 0 && !allowZero));
     final (suffix, example, keyboard) = switch (unit) {
       LengthUnit.centimetres => (
         l10n.unitCm,
