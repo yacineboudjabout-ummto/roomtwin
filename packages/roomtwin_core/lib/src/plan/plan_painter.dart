@@ -290,7 +290,7 @@ class PlanPainter extends CustomPainter {
   }
 
   Color _itemColor(PlanItem planItem, {required bool isSelected}) =>
-      planItem.fit.overlap != null
+      isInConflict(planItem.fit)
       ? tokens.redline
       : isSelected
       ? tokens.action
@@ -298,7 +298,7 @@ class PlanPainter extends CustomPainter {
 
   void _item(Canvas canvas, PlanItem planItem, {required bool isSelected}) {
     final item = planItem.item;
-    final inConflict = planItem.fit.overlap != null;
+    final inConflict = isInConflict(planItem.fit);
     final color = _itemColor(planItem, isSelected: isSelected);
     final line = _line(color, isSelected || inConflict ? 2.2 : 1.1);
     final fill = Paint()

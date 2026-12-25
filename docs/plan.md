@@ -8,7 +8,7 @@ Each phase ends with a runnable app and evidence.
 |---|---|---|
 | 1 Foundation (done) | Dart calls a tested Rust function on Android | Rust bridge on Flutter 3.50 is unproven here |
 | 2 Draw a room (done) | Typed sizes become a closed, valid outline in 2D and 3D | Hidden walls must still block the sun |
-| 3 Furnish | Fit results match hand-calculated cases | Users trusting a wrong answer |
+| 3 Furnish (done) | Fit results match hand-calculated cases | Users trusting a wrong answer |
 | 4 Tap corners | One real wall, compared with a tape measure | Tapping precision; needs a real phone |
 | 5 Depth scan | Synthetic rooms with noise and clutter | Weak depth on plain white walls |
 | 6 Light | Sun angles match published values | Frame rate with shadows and lamps |

@@ -14,6 +14,19 @@ const DOOR_ZONE_M: f64 = 0.6;
 /// assumption.
 const WINDOW_ZONE_M: f64 = 0.3;
 
+/// With more than this above an item, people only care about the floor. Design
+/// assumption.
+const HEIGHT_MATTERS_M: f64 = 0.5;
+
+/// An overlap up to this deep looks like an attempt to use that space, so the
+/// answer is about that space. Anything deeper was dropped on top. Design
+/// assumption.
+const SHALLOW_M: f64 = 0.3;
+
+/// Reaching this far into something overhead looks like an attempt to stand
+/// under it. Design assumption.
+const ALMOST_UNDER_M: f64 = 0.15;
+
 /// Stands in for "no limit". No room is this large.
 const FAR: f64 = 100.0;
 
@@ -145,17 +158,21 @@ pub fn check_fit(
         }
         consider(axis, margin, root_sum_square(&errors));
     }
-    let above = room_above(room, items, index);
+    let mut above = room_above(room, items, index);
+    if let Some(headroom) = sweep.too_tall_by.map(|by| -by)
+        && headroom < above.0
+    {
+        above = (headroom, false);
+    }
     let error = if above.1 {
         accuracy.ceiling_m
     } else {
         accuracy.item_m
     };
-    consider(
-        Axis::Height,
-        above.0,
-        root_sum_square(&[error, accuracy.item_m]),
-    );
+    let doubt = root_sum_square(&[error, accuracy.item_m]);
+    if above.0 - doubt < HEIGHT_MATTERS_M {
+        consider(Axis::Height, above.0, doubt);
+    }
 
     let (_, axis, margin, uncertainty) = worst;
     FitReport {
@@ -180,19 +197,15 @@ fn room_above(room: &RoomShape, items: &[Item], index: usize) -> (f64, bool) {
         .iter()
         .enumerate()
         .filter(|(i, other)| *i != index && !other.stands_on(item) && !ignores(item, other))
-        .flat_map(|(_, other)| {
-            let own = &own;
-            other
-                .parts()
-                .into_iter()
-                .filter(|p| p.solid)
-                .flat_map(move |theirs| {
-                    own.iter().filter(|p| p.solid).filter_map(move |mine| {
-                        let gap = other.position.y + theirs.min.y - (item.position.y + mine.max.y);
-                        let above = gap > -EPS && footprints_meet(item, mine, other, &theirs);
-                        above.then_some(gap)
-                    })
-                })
+        .flat_map(|(_, other)| other.parts().into_iter().map(move |part| (other, part)))
+        .filter(|(_, part)| part.solid)
+        .filter_map(|(other, theirs)| {
+            let gap = other.position.y + theirs.min.y - item.top();
+            let overhead = gap > -EPS
+                && own
+                    .iter()
+                    .any(|mine| mine.solid && footprints_meet(item, mine, other, &theirs));
+            overhead.then_some(gap)
         })
         .fold(f64::INFINITY, f64::min);
     (ceiling.min(others), ceiling <= others)
@@ -249,6 +262,8 @@ pub(crate) struct Side {
 pub(crate) struct Sweep {
     /// Left, right, back, front.
     pub(crate) gaps: [Side; 4],
+    /// Set when it would fit under something if it were this much lower.
+    pub(crate) too_tall_by: Option<f64>,
 }
 
 /// A limit found while sweeping, before the nearest one is chosen.
@@ -270,31 +285,29 @@ impl Sweep {
     pub(crate) fn new(room: &RoomShape, items: &[Item], index: usize) -> Self {
         let item = &items[index];
         let own: Vec<_> = item.parts().into_iter().filter(|p| p.solid).collect();
-        let mut limits = Vec::new();
-        for mine in &own {
-            wall_limits(room, item, mine, &mut limits);
-            for (i, other) in items.iter().enumerate() {
-                if i == index || ignores(item, other) {
-                    continue;
-                }
-                for theirs in other.parts().iter().filter(|p| p.solid) {
-                    let bottom = other.position.y + theirs.min.y - item.position.y;
-                    let top = other.position.y + theirs.max.y - item.position.y;
-                    if top > mine.min.y + EPS && bottom < mine.max.y - EPS {
-                        let shape = footprint(theirs).map(|p| item.to_local(other.to_floor(p)));
-                        item_limits(mine, &shape, i, &mut limits);
-                    }
-                }
+        let mut limits = wall_limits(room, item, &own);
+        let mut inside = Vec::new();
+        let mut too_tall_by: Option<f64> = None;
+        for (i, other) in items.iter().enumerate() {
+            if i == index || ignores(item, other) {
+                continue;
+            }
+            let meeting = Meeting::new(item, &own, other, Obstacle::Item(i));
+            if let Some(by) = meeting.almost_under(item) {
+                too_tall_by = Some(too_tall_by.map_or(by, |known| known.max(by)));
+            } else if meeting.is_overlap() {
+                inside.push(meeting);
+            } else {
+                limits.extend(meeting.limits());
             }
         }
+        // Where the clear obstacles leave room decides which way out counts.
+        let free = [0, 1, 2, 3].map(|side| nearest(&limits, side).map_or(FAR, |l| l.slide));
+        limits.extend(inside.iter().map(|meeting| meeting.way_out(item, free)));
         let gaps = [0, 1, 2, 3].map(|side| {
-            limits
-                .iter()
-                .filter(|l| l.side == side)
-                .min_by(|a, b| a.slide.total_cmp(&b.slide))
-                .map_or_else(|| nothing(item, side), |l| l.measured(item))
+            nearest(&limits, side).map_or_else(|| nothing(item, side), |l| l.measured(item))
         });
-        Self { gaps }
+        Self { gaps, too_tall_by }
     }
 
     fn overlap(&self, room: &RoomShape, item: &Item) -> Option<Overlap> {
@@ -308,12 +321,19 @@ impl Sweep {
         self.gaps
             .iter()
             .filter(|side| side.slide < -EPS)
-            .min_by(|a, b| b.slide.total_cmp(&a.slide))
+            .min_by(|a, b| a.slide.total_cmp(&b.slide))
             .map(|side| Overlap {
                 by: -side.slide,
                 with: side.gap.obstacle,
             })
     }
+}
+
+fn nearest(limits: &[Limit], side: usize) -> Option<&Limit> {
+    limits
+        .iter()
+        .filter(|l| l.side == side)
+        .min_by(|a, b| a.slide.total_cmp(&b.slide))
 }
 
 impl Limit {
@@ -397,7 +417,8 @@ fn clipped(shape: &[DVec2], axis: usize, strip: (f64, f64)) -> Option<(f64, f64,
     (!inside.is_empty() && d - c > EPS).then(|| (a, b, f64::midpoint(c, d)))
 }
 
-fn wall_limits(room: &RoomShape, item: &Item, part: &Part, limits: &mut Vec<Limit>) {
+/// Limits from the walls. Each wall counts once, for the part it stops first.
+fn wall_limits(room: &RoomShape, item: &Item, own: &[Part]) -> Vec<Limit> {
     let [x, z] = item.axes();
     let count = room.corners.len();
     // Limit found on each axis for each wall, to compare neighbours.
@@ -410,27 +431,10 @@ fn wall_limits(room: &RoomShape, item: &Item, part: &Part, limits: &mut Vec<Limi
             if facing.abs() < 1e-6 {
                 continue;
             }
-            let own = part_range(part, axis);
-            let Some((low, high, across)) = clipped(&line, axis, part_range(part, 1 - axis)) else {
-                continue;
-            };
-            // A wall that faces left limits movement to the right. One that
-            // lies completely behind the part belongs to another room arm.
-            let (side, slide, face, behind) = if facing < 0.0 {
-                (1, low - own.1, own.1, high <= own.0 + EPS)
-            } else {
-                (0, own.0 - high, own.0, low >= own.1 - EPS)
-            };
-            if !behind {
-                found[axis] = Some(Limit {
-                    side: axis * 2 + side,
-                    slide,
-                    slant: facing.abs(),
-                    across,
-                    face,
-                    obstacle: Obstacle::Wall(wall),
-                });
-            }
+            found[axis] = own
+                .iter()
+                .filter_map(|part| wall_limit(item, &line, axis, facing, part, wall))
+                .min_by(|a, b| a.slide.total_cmp(&b.slide));
         }
     }
     // Where two walls stick into the room, getting past one of them is enough.
@@ -454,43 +458,201 @@ fn wall_limits(room: &RoomShape, item: &Item, part: &Part, limits: &mut Vec<Limi
             }
         }
     }
-    limits.extend(found.into_iter().flatten().flatten());
+    found.into_iter().flatten().flatten().collect()
 }
 
-fn item_limits(part: &Part, shape: &[DVec2; 4], other: usize, limits: &mut Vec<Limit>) {
-    let edge = (shape[1] - shape[0]).normalize_or_zero();
-    // Straight distance to a turned box, never overstated.
-    let slant = edge.x.abs().max(edge.y.abs());
-    let mut overlapping: Option<Limit> = None;
-    for axis in 0..2 {
-        let own = part_range(part, axis);
-        let Some((low, high, across)) = clipped(shape, axis, part_range(part, 1 - axis)) else {
-            continue;
-        };
-        let limit = |side: usize, slide: f64, face: f64| Limit {
-            side: axis * 2 + side,
-            slide,
-            slant,
-            across,
-            face,
-            obstacle: Obstacle::Item(other),
-        };
-        let left = limit(0, own.0 - high, own.0);
-        let right = limit(1, low - own.1, own.1);
-        if left.slide > -EPS {
-            limits.push(left);
-        } else if right.slide > -EPS {
-            limits.push(right);
-        } else {
-            // In each other on this axis. The shortest way out counts.
-            for way_out in [left, right] {
-                if overlapping.is_none_or(|o| way_out.slide > o.slide) {
-                    overlapping = Some(way_out);
+fn wall_limit(
+    item: &Item,
+    line: &[DVec2; 2],
+    axis: usize,
+    facing: f64,
+    part: &Part,
+    wall: usize,
+) -> Option<Limit> {
+    let own = part_range(part, axis);
+    let (low, high, across) = clipped(line, axis, part_range(part, 1 - axis))?;
+    // A wall that faces left limits movement to the right. One that lies
+    // completely behind the item belongs to another arm of the room.
+    let half = item.half()[axis];
+    let (side, slide, face, behind) = if facing < 0.0 {
+        (1, low - own.1, own.1, high <= -half + EPS)
+    } else {
+        (0, own.0 - high, own.0, low >= half - EPS)
+    };
+    (!behind).then_some(Limit {
+        side: axis * 2 + side,
+        slide,
+        slant: facing.abs(),
+        across,
+        face,
+        obstacle: Obstacle::Wall(wall),
+    })
+}
+
+/// Everything between an item and one other item, in the first one's axes.
+struct Meeting {
+    obstacle: Obstacle,
+    /// Straight distance per metre of sliding, never overstated.
+    slant: f64,
+    /// Pairs of parts at the same height that face each other, per axis.
+    pairs: [Vec<Pair>; 2],
+}
+
+/// Two parts in the same strip along an axis.
+#[derive(Debug, Clone, Copy)]
+struct Pair {
+    own: (f64, f64),
+    theirs: (f64, f64),
+    across: f64,
+    /// From the top of the whole item up to the bottom of their part.
+    headroom: f64,
+}
+
+impl Pair {
+    fn overlaps_after(&self, shift: f64) -> bool {
+        self.own.0 + shift < self.theirs.1 - EPS && self.own.1 + shift > self.theirs.0 + EPS
+    }
+}
+
+impl Meeting {
+    fn new(item: &Item, own: &[Part], other: &Item, obstacle: Obstacle) -> Self {
+        let mut pairs = [Vec::new(), Vec::new()];
+        for theirs in other.parts().iter().filter(|p| p.solid) {
+            let bottom = other.position.y + theirs.min.y - item.position.y;
+            let top = other.position.y + theirs.max.y - item.position.y;
+            let shape = footprint(theirs).map(|p| item.to_local(other.to_floor(p)));
+            for mine in own {
+                if top <= mine.min.y + EPS || bottom >= mine.max.y - EPS {
+                    continue;
+                }
+                for (axis, pairs) in pairs.iter_mut().enumerate() {
+                    let strip = part_range(mine, 1 - axis);
+                    if let Some((low, high, across)) = clipped(&shape, axis, strip) {
+                        pairs.push(Pair {
+                            own: part_range(mine, axis),
+                            theirs: (low, high),
+                            across,
+                            headroom: bottom - item.size.height,
+                        });
+                    }
                 }
             }
         }
+        let turn = (item.rotation - other.rotation).sin_cos();
+        Self {
+            obstacle,
+            slant: turn.0.abs().max(turn.1.abs()),
+            pairs,
+        }
     }
-    limits.extend(overlapping);
+
+    /// Two convex parts overlap exactly when their ranges do within a strip.
+    fn is_overlap(&self) -> bool {
+        self.pairs[0].iter().any(|p| p.overlaps_after(0.0))
+    }
+
+    /// How much lower the item would have to be to stand under the other one,
+    /// if that is all that is in the way.
+    fn almost_under(&self, item: &Item) -> Option<f64> {
+        // Beside it with only an edge in the way, it should move instead.
+        let is_under = self.pairs.iter().all(|pairs| {
+            pairs
+                .iter()
+                .any(|p| p.theirs.0 < 0.0 && p.theirs.1 > 0.0 && p.overlaps_after(0.0))
+        });
+        if !is_under {
+            return None;
+        }
+        let reach = ALMOST_UNDER_M.min(item.size.height / 2.0);
+        let mut deepest: Option<f64> = None;
+        for pair in self.pairs[0].iter().filter(|p| p.overlaps_after(0.0)) {
+            if -pair.headroom > reach {
+                return None;
+            }
+            deepest = Some(deepest.map_or(-pair.headroom, |d| d.max(-pair.headroom)));
+        }
+        deepest
+    }
+
+    /// Limits from an item that is somewhere beside this one.
+    fn limits(&self) -> Vec<Limit> {
+        let mut limits = Vec::new();
+        for (axis, pairs) in self.pairs.iter().enumerate() {
+            for pair in pairs {
+                let (side, slide, face) = if pair.theirs.1 <= pair.own.0 + EPS {
+                    (0, pair.own.0 - pair.theirs.1, pair.own.0)
+                } else {
+                    (1, pair.theirs.0 - pair.own.1, pair.own.1)
+                };
+                limits.push(Limit {
+                    side: axis * 2 + side,
+                    slide,
+                    slant: self.slant,
+                    across: pair.across,
+                    face,
+                    obstacle: self.obstacle,
+                });
+            }
+        }
+        limits
+    }
+
+    /// How far the whole item has to slide in one direction to be clear, and
+    /// the last pair that was in the way.
+    fn exit(&self, axis: usize, forwards: bool) -> Option<(f64, Pair)> {
+        let mut shift = 0.0;
+        let mut last = None;
+        // Getting clear of one part can run into the next.
+        while let Some((next, pair)) = self.pairs[axis]
+            .iter()
+            .filter(|p| p.overlaps_after(shift))
+            .map(|p| {
+                let clear = if forwards {
+                    p.theirs.1 - p.own.0
+                } else {
+                    p.theirs.0 - p.own.1
+                };
+                (clear, *p)
+            })
+            .max_by(|a, b| a.0.abs().total_cmp(&b.0.abs()))
+        {
+            shift = next;
+            last = Some(pair);
+        }
+        last.map(|pair| (shift.abs(), pair))
+    }
+
+    /// The way out of an overlap that says most about the space. `free` is how
+    /// far the item could slide each way if this one were not there.
+    fn way_out(&self, item: &Item, free: [f64; 4]) -> Limit {
+        let half = item.half();
+        // Leaving forwards along an axis means this item limits the low side.
+        let mut ways: Vec<_> = (0..4)
+            .filter_map(|side| {
+                let (axis, forwards) = (side / 2, side % 2 == 0);
+                let (distance, pair) = self.exit(axis, forwards)?;
+                let limit = Limit {
+                    side,
+                    slide: -distance,
+                    slant: 1.0,
+                    across: pair.across,
+                    face: if forwards { pair.own.0 } else { pair.own.1 },
+                    obstacle: self.obstacle,
+                };
+                let opposite = side ^ 1;
+                Some((limit, free[opposite] - distance >= -EPS))
+            })
+            .collect();
+        ways.sort_by(|a, b| b.0.slide.total_cmp(&a.0.slide));
+        let (shortest, leads_somewhere) = ways[0];
+        let shallow = SHALLOW_M.min(half[shortest.side / 2]);
+        if leads_somewhere || -shortest.slide <= shallow {
+            return shortest;
+        }
+        ways.iter()
+            .find(|(_, leads_somewhere)| *leads_somewhere)
+            .map_or(shortest, |(limit, _)| *limit)
+    }
 }
 
 fn blocked_door(room: &RoomShape, doors: &[DoorSwing], item: &Item) -> Option<usize> {

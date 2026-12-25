@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:roomtwin_core/src/data/app_database.dart';
 import 'package:roomtwin_core/src/data/project_repository.dart';
 import 'package:roomtwin_core/src/engine/room_engine.dart';
+import 'package:roomtwin_core/src/furniture/catalog.dart';
 import 'package:roomtwin_core/src/model/design.dart';
 import 'package:roomtwin_core/src/model/item.dart';
 import 'package:roomtwin_core/src/model/room.dart';
@@ -189,6 +190,40 @@ void main() {
     await gesture.up();
     await tester.pumpAndSettle();
     expect(find.text('Rotate').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('a bookcase dropped on a bed is told to move', (tester) async {
+    Item from(String id, double x, double z) =>
+        entryOf(id)!.toItem().copyWith(x: x, z: z);
+    await openRoom(
+      tester,
+      items: [from('bookcase', 1, 1), from('bed-single', 3.4, 1.9)],
+    );
+    await dragSlowly(tester, onPlan(tester, 1, 1), onPlan(tester, 3.4, 1.9));
+    expect(
+      find.textContaining('In the same place as Single bed'),
+      findsOneWidget,
+    );
+    expect(find.textContaining("Doesn't fit"), findsNothing);
+  });
+
+  testWidgets('drawers too high for the desk above them say so', (
+    tester,
+  ) async {
+    await openRoom(
+      tester,
+      items: [
+        entryOf('desk')!.toItem().copyWith(x: 2, z: 0.35),
+        entryOf('drawers')!.toItem().copyWith(
+          x: 2,
+          z: 0.35,
+          size: const ItemSize(width: 0.42, depth: 0.5, height: 0.73),
+        ),
+      ],
+    );
+    await tapText(tester, 'List');
+    await scrollList(tester);
+    expect(find.text("Doesn't fit: 2 cm too tall"), findsOneWidget);
   });
 
   testWidgets('a locked item stays, and the finger moves the plan', (

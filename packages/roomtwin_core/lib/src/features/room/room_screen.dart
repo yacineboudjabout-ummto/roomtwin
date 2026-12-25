@@ -134,7 +134,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
       z,
       tolerance: math.min(tolerance, 0.15),
     );
-    final overlaps = checkFit(placed.design, held.index).overlap != null;
+    final overlaps = isInConflict(checkFit(placed.design, held.index));
     if (overlaps && !held.overlaps) {
       unawaited(HapticFeedback.mediumImpact());
     } else if (placed.snapped && !held.snapped) {
@@ -462,8 +462,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
                   active: _mode == _RoomMode.scene,
                   selectedItem: selectedItem,
                   hasConflict:
-                      selectedItem != null &&
-                      fits[selectedItem].overlap != null,
+                      selectedItem != null && isInConflict(fits[selectedItem]),
                   onSelectItem: (index) => setState(
                     () => _selected = index == null ? null : ItemTarget(index),
                   ),

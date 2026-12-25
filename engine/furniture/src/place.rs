@@ -4,7 +4,7 @@ use geometry::RoomShape;
 use glam::{DVec2, DVec3};
 
 use crate::{
-    fit::{Obstacle, Sweep, check_fit},
+    fit::{Obstacle, Sweep, Verdict, check_fit},
     item::{Accuracy, DoorSwing, EPS, Item},
     kind::Mount,
     model::Size,
@@ -153,8 +153,10 @@ pub fn add_item(room: &RoomShape, doors: &[DoorSwing], items: &[Item], item: Ite
         let mut all = with(candidate);
         rest(&mut all, index, &[]);
         let report = check_fit(room, doors, &all, index, NO_ERROR);
-        let above = room.ceiling_height - all[index].top();
-        if report.overlap.is_some() || report.blocks_door.is_some() || above < -EPS {
+        if report.overlap.is_some()
+            || report.blocks_door.is_some()
+            || report.verdict == Verdict::TooBig
+        {
             continue;
         }
         if report.covers_window.is_none() && report.sticks_out.is_none() {

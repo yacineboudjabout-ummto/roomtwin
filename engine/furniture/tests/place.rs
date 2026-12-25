@@ -212,6 +212,16 @@ fn when_there_is_no_place_it_says_so() {
 }
 
 #[test]
+fn nothing_is_added_under_a_desk_that_is_too_low_for_it() {
+    // A narrow room that the desk fills: the only free floor is under it.
+    let narrow = RoomShape::rectangle(1.4, 0.8, 2.5);
+    let desk = item(ItemKind::Desk, (1.4, 0.7, 0.74), (0.7, 0.35));
+    let unit = |h: f64| item(ItemKind::Drawers, (0.4, 0.5, h), (0.0, 0.0));
+    assert!(add_item(&narrow, &[], &[desk], unit(0.6)).found);
+    assert!(!add_item(&narrow, &[], &[desk], unit(0.72)).found);
+}
+
+#[test]
 fn a_place_is_found_even_if_the_item_only_fits_turned() {
     let narrow = RoomShape::rectangle(1.0, 5.0, 2.5);
     let added = add_item(&narrow, &[], &[], cube((3.0, 0.8, 1.0), (0.0, 0.0)));

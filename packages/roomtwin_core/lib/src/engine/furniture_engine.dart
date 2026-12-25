@@ -31,6 +31,10 @@ rust.EngineFit checkFit(Design design, int index) => rust.checkFit(
   accuracy: _accuracy(design.room),
 );
 
+/// Is the item somewhere it cannot be, or in a space too small for it?
+bool isInConflict(rust.EngineFit fit) =>
+    fit.overlap != null || fit.verdict == rust.EngineVerdict.tooBig;
+
 /// Can it be carried through a door? Null when there is no door yet, or when
 /// the item rolls or folds up.
 rust.EngineDelivery? checkDelivery(Design design, int index) =>

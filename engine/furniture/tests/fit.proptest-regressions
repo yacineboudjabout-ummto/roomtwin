@@ -1,0 +1,9 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc ecdaf27c1dc28fee3e146b7c475bdfcc6928f179e044c813cc40b0af222576fb # shrinks to kind = 12, other = 5, turn = 2, turn2 = 0, (x, z) = (1.0, 1.0), (dx, dz) = (0.0, 0.0)
+cc fd25607e7f10b9e45c488ea11a2dc6b00dbf5781cdf3953a38886a2e07d40918 # shrinks to kind = 22, other = 26, turn = 0, turn2 = 1, (x, z) = (1.0, 1.0), (dx, dz) = (0.0, 0.0)
+cc a77e793b3c09ee32dd9d2c773143e62d7adae37712ae916e073baaba8677c844 # shrinks to kind = 19, other = 27, turn = 2, turn2 = 0, (x, z) = (1.0, 1.0), (dx, dz) = (0.0, -0.2584241844584023)

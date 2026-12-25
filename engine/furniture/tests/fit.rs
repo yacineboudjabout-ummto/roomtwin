@@ -3,7 +3,9 @@
 mod common;
 
 use common::*;
-use furniture::{Accuracy, Axis, FitReport, Item, ItemKind, Obstacle, Verdict, check_fit};
+use furniture::{
+    ALL_KINDS, Accuracy, Axis, FitReport, Item, ItemKind, Obstacle, Verdict, check_fit,
+};
 use geometry::RoomShape;
 use glam::DVec2;
 use proptest::prelude::*;
@@ -66,6 +68,19 @@ fn a_tall_item_is_checked_against_the_ceiling() {
 }
 
 #[test]
+fn plenty_of_space_above_is_not_the_answer() {
+    // 1.76 m above the desk, 2.6 m beside it, 2.4 m in front.
+    let desk = item(ItemKind::Desk, (1.4, 0.6, 0.74), (0.7, 0.3));
+    let report = fit(&room(), &[desk]);
+    assert_eq!(report.axis, Axis::Depth);
+    assert!(near(report.margin, 2.4));
+    // Close to the ceiling it is.
+    let tall = fit(&room(), &[cube((0.6, 0.6, 2.1), (2.0, 1.5))]);
+    assert_eq!(tall.axis, Axis::Height);
+    assert!(near(tall.margin, 0.4));
+}
+
+#[test]
 fn something_under_a_shelf_is_checked_against_the_shelf() {
     let shelf = raised(
         item(ItemKind::WallShelf, (1.0, 0.3, 0.03), (2.0, 0.15)),
@@ -74,6 +89,25 @@ fn something_under_a_shelf_is_checked_against_the_shelf() {
     let report = fit(&room(), &[cube((0.6, 0.3, 1.17), (2.0, 0.15)), shelf]);
     assert_eq!(report.axis, Axis::Height);
     assert!(near(report.margin, 0.03));
+}
+
+#[test]
+fn drawers_under_a_desk_are_checked_against_its_underside() {
+    // The top is 3 cm thick, so 71 cm is free.
+    let desk = item(ItemKind::Desk, (1.4, 0.7, 0.74), (2.0, 0.35));
+    let drawers = |h: f64| {
+        let unit = item(ItemKind::Drawers, (0.42, 0.5, h), (2.0, 0.35));
+        fit(&room(), &[unit, desk])
+    };
+    let low = drawers(0.68);
+    assert_eq!((low.axis, low.verdict), (Axis::Height, Verdict::Fits));
+    assert!(near(low.margin, 0.03));
+    let high = drawers(0.72);
+    assert_eq!((high.axis, high.verdict), (Axis::Height, Verdict::TooBig));
+    assert!(near(high.margin, -0.01));
+    // Twice as high is not an attempt to put it under there.
+    assert!(drawers(1.4).overlap.is_some());
+    assert_eq!(drawers(1.4).verdict, Verdict::Fits);
 }
 
 #[test]
@@ -150,6 +184,76 @@ fn an_overlap_that_can_be_solved_by_moving_is_not_too_big() {
     let overlap = report.overlap.unwrap();
     assert!(near(overlap.by, 0.1));
     assert_eq!(overlap.with, Obstacle::Item(1));
+}
+
+/// The sample bedroom with a bed along the right wall.
+fn bedroom() -> (RoomShape, Item) {
+    let bed = item(ItemKind::Bed, (0.95, 2.05, 0.95), (3.725, 2.075));
+    (RoomShape::rectangle(4.2, 3.1, 2.5), bed)
+}
+
+#[test]
+fn a_bookcase_dropped_on_a_bed_is_in_the_wrong_place_not_too_big() {
+    let (room, bed) = bedroom();
+    for (x, z) in [(3.5, 2.6), (3.7, 2.0), (3.3, 1.5), (3.8, 1.3)] {
+        for turns in 0..4 {
+            let bookcase = item(ItemKind::Bookcase, (0.8, 0.3, 2.0), (x, z));
+            let report = fit(&room, &[turned(bookcase, QUARTER * f64::from(turns)), bed]);
+            assert_eq!(report.verdict, Verdict::Fits, "({x}, {z}) turned {turns}");
+            assert_eq!(report.overlap.unwrap().with, Obstacle::Item(1));
+        }
+    }
+}
+
+#[test]
+fn a_niche_that_is_too_narrow_says_by_how_much() {
+    // 1.5 m between the wall and a cupboard, and between two cupboards. The
+    // space in front is no answer to "does it fit in here?".
+    let cupboard = |x: f64| cube((1.0, 0.6, 2.0), (x, 0.3));
+    for kind in [ItemKind::Desk, ItemKind::StandingDesk, ItemKind::Bookcase] {
+        for x in [0.8, 0.75, 0.7] {
+            let desk = item(kind, (1.6, 0.6, 0.74), (x, 0.3));
+            let report = fit(&room(), &[desk, cupboard(2.0)]);
+            assert_eq!(
+                (report.axis, report.verdict),
+                (Axis::Width, Verdict::TooBig)
+            );
+            assert!(
+                near(report.margin, -0.1),
+                "{kind:?} at {x}: {}",
+                report.margin
+            );
+        }
+        for x in [1.7, 1.75, 1.8] {
+            let desk = item(kind, (1.6, 0.6, 0.74), (x, 0.3));
+            let report = fit(&room(), &[desk, cupboard(0.5), cupboard(3.0)]);
+            assert_eq!(
+                (report.axis, report.verdict),
+                (Axis::Width, Verdict::TooBig)
+            );
+            assert!(
+                near(report.margin, -0.1),
+                "{kind:?} at {x}: {}",
+                report.margin
+            );
+        }
+    }
+}
+
+#[test]
+fn moving_as_far_as_it_says_clears_the_overlap() {
+    let (room, bed) = bedroom();
+    let bookcase = item(ItemKind::Bookcase, (0.8, 0.3, 2.0), (3.0, 1.6));
+    let by = fit(&room, &[bookcase, bed]).overlap.unwrap().by;
+    let clear = [(by, 0.0), (-by, 0.0), (0.0, by), (0.0, -by)]
+        .iter()
+        .any(|(dx, dz)| {
+            let mut moved = bookcase;
+            moved.position.x += dx;
+            moved.position.z += dz;
+            fit(&room, &[moved, bed]).overlap.is_none()
+        });
+    assert!(clear, "moving {by} m does not help");
 }
 
 #[test]
@@ -382,5 +486,18 @@ proptest! {
     ) {
         let report = fit(&room(), &[cube((w, 0.5, 0.5), (x, 1.5))]);
         prop_assert!(near(report.margin.min(9.9), (4.0 - w).min(2.0)), "{}", report.margin);
+    }
+
+    #[test]
+    fn small_furniture_in_a_large_room_is_never_too_wide_or_deep(
+        kind in 0usize..30, other in 0usize..30, turn in 0usize..4, turn2 in 0usize..4,
+        (x, z) in (1.0f64..8.0, 1.0f64..8.0), (dx, dz) in (-0.4f64..0.4, -0.4f64..0.4),
+    ) {
+        let hall = RoomShape::rectangle(9.0, 9.0, 3.0);
+        let a = turned(item(ALL_KINDS[kind], (0.9, 0.5, 0.8), (x, z)), QUARTER * turn as f64);
+        let b = turned(item(ALL_KINDS[other], (1.4, 0.9, 1.0), (x + dx, z + dz)), QUARTER * turn2 as f64);
+        // It can be too tall, when it stands under the other one.
+        let report = fit(&hall, &[a, b]);
+        prop_assert!(report.verdict == Verdict::Fits || report.axis == Axis::Height, "{report:?}");
     }
 }
