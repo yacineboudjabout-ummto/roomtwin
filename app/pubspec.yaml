@@ -1,0 +1,26 @@
+name: roomtwin
+description: Measure a room and find out what fits.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.4
+  flutter: ">=3.50.4"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  roomtwin_core:
+    path: ../packages/roomtwin_core
+  thermion_flutter: 0.8.0
+  vector_math: 2.4.4
+
+dev_dependencies:
+  flutter_lints: 6.0.0
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
