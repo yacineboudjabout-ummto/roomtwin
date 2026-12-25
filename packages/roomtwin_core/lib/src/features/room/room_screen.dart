@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/project_repository.dart';
 import '../../data/providers.dart';
 import '../../engine/room_engine.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -23,15 +22,21 @@ class RoomScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final state = ref.watch(projectProvider(projectId));
     final project = state.value;
+    // The sample follows the language of the app; other names are the user's.
+    final name = project == null
+        ? ''
+        : project.isSample
+        ? l10n.sampleRoomName
+        : project.name;
     return Scaffold(
       appBar: AppBar(
-        title: Text(project?.name ?? ''),
+        title: Text(name),
         actions: [
           if (project != null)
             IconButton(
               tooltip: l10n.deleteRoom,
               icon: const Icon(Icons.delete_outline),
-              onPressed: () => _confirmDelete(context, ref, project),
+              onPressed: () => _confirmDelete(context, ref, project.id, name),
             ),
         ],
       ),
@@ -55,7 +60,8 @@ class RoomScreen extends ConsumerWidget {
   Future<void> _confirmDelete(
     BuildContext context,
     WidgetRef ref,
-    ProjectDetail project,
+    int id,
+    String name,
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -63,7 +69,7 @@ class RoomScreen extends ConsumerWidget {
         final l10n = AppLocalizations.of(context);
         return AlertDialog(
           scrollable: true,
-          title: Text(l10n.deleteRoomQuestion(project.name)),
+          title: Text(l10n.deleteRoomQuestion(name)),
           content: Text(l10n.deleteRoomBody),
           actions: [
             TextButton(
@@ -83,7 +89,7 @@ class RoomScreen extends ConsumerWidget {
     );
     if (confirmed != true || !context.mounted) return;
     final deleted = await runAndReport(context, () async {
-      await ref.read(projectRepositoryProvider).delete(project.id);
+      await ref.read(projectRepositoryProvider).delete(id);
       return true;
     });
     if (deleted != null && context.mounted) context.go(Routes.rooms);

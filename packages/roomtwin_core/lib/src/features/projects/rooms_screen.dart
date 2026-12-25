@@ -30,6 +30,7 @@ class RoomsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: Gap.xl,
         title: Text(l10n.roomsTitle),
         actions: [
           IconButton(
@@ -77,7 +78,10 @@ class _RoomList extends StatelessWidget {
         return ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: Gap.xl),
           minTileHeight: 64,
-          title: Text(project.name, style: text.titleMedium),
+          title: Text(
+            project.isSample ? l10n.sampleRoomName : project.name,
+            style: text.titleMedium,
+          ),
           subtitle: project.isSample
               ? Text(l10n.sampleBadge, style: text.bodySmall)
               : null,

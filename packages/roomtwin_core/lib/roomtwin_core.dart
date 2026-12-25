@@ -2,4 +2,7 @@
 library;
 
 export 'src/app.dart' show RoomTwinApp;
+
+export 'src/rendering/scene_mesh.dart';
+export 'src/rendering/scene_renderer.dart';
 export 'src/start.dart' show startRoomTwin;

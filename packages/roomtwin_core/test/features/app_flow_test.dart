@@ -43,6 +43,22 @@ void main() {
     expect(find.text('No rooms yet'), findsNothing);
   });
 
+  testWidgets('the sample is renamed when the language changes', (
+    tester,
+  ) async {
+    final db = await pumpApp(tester);
+    await openSample(tester);
+    await tester.runAsync(
+      () =>
+          PreferencesRepository(db).save(const Preferences(languageCode: 'ar')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('غرفة نوم للمثال'), findsOneWidget);
+    await goBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('غرفة نوم للمثال'), findsOneWidget);
+  });
+
   testWidgets('deleting asks first, then returns to the list', (tester) async {
     await pumpApp(tester);
     await openSample(tester);
