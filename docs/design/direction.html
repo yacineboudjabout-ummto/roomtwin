@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoomTwin visual direction</title>
+<style>
+@font-face{font-family:Cairo;src:url(Cairo.ttf);font-weight:200 1000}
+:root,.film{--bg:#E6ECEB;--sheet:#F7FAF9;--ink:#1D2B2A;--pencil:#53625F;--mat:#17594C;--onmat:#F7FAF9;--tape:#F3C433;--red:#B3261E;--grid:#CFDAD7;--floor:#DDE5E2;--wallA:#F7FAF9;--wallB:#EDF2F0}
+.mat{--bg:#12312B;--sheet:#1B4039;--ink:#EDF4F1;--pencil:#A9C0B9;--mat:#8FD6BF;--onmat:#12312B;--tape:#F3C433;--red:#FFA79B;--grid:#1F4A41;--floor:#2A544B;--wallA:#234B43;--wallB:#1D423B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Cairo,sans-serif}
+main{max-width:1180px;margin:auto;padding:40px 24px 72px}
+h1{font-size:40px;line-height:1.15;font-weight:700;margin:0 0 8px;max-width:20ch}
+h2{font-size:22px;font-weight:700;margin:56px 0 6px}
+p{max-width:66ch;margin:0 0 16px;color:var(--pencil)}
+svg text{font-family:Cairo;fill:var(--ink)}
+.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;margin-top:20px}
+.states svg{width:100%;display:block}
+.verdict{font-size:18px;font-weight:700;display:flex;gap:8px;align-items:center;margin-top:6px}
+.verdict svg{width:22px;flex:none}
+.states small{color:var(--pencil);font-size:15px}
+.phones{display:flex;flex-wrap:wrap;gap:32px;margin-top:20px}
+figure{margin:0;width:320px}figcaption{color:var(--pencil);font-size:15px;margin-top:10px}
+.phone{width:320px;height:660px;border-radius:34px;overflow:hidden;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;box-shadow:0 0 0 7px #1D2B2A}
+.top{padding:26px 18px 0;font-weight:700;font-size:17px;display:flex;justify-content:space-between}
+.top span{font-weight:400;color:var(--pencil)}
+.view{flex:1;min-height:0}.view svg{width:100%;height:100%;display:block}
+.dock{background:var(--sheet);padding:14px 18px 20px;border-radius:18px 18px 0 0}
+.dock .verdict{margin:0 0 2px}.dock .sub{color:var(--pencil);font-size:14px;margin-bottom:12px}
+.row{display:flex;gap:8px}.btn{flex:1;height:48px;border-radius:10px;display:grid;place-items:center;font-weight:600;font-size:15px;border:1.5px solid var(--pencil)}
+.btn.on{background:var(--mat);color:var(--onmat);border-color:var(--mat)}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:16px}
+.sw div{padding:58px 12px 10px;border-radius:10px;font-size:14px;line-height:1.35;border:1px solid #0002}
+.type{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;margin-top:16px}
+.big{font-size:44px;font-weight:700;line-height:1.2}
+</style>
+<main>
+<h1>Drafting film by day, cutting mat by night</h1>
+<p>RoomTwin looks like the table where someone plans before cutting. Light theme is cool drafting film with graphite lines. Dark theme is the deep green of a cutting mat. Tape yellow appears for one thing only: measurement uncertainty.</p>
+
+<h2>Signature: the tolerance line</h2>
+<p>Every dimension that decides a fit shows its own doubt. The yellow band is the ± range, drawn at the same scale as the gap. You see why a result is tight before you read it. Position, icon and words all carry the verdict, so colour is never needed.</p>
+<div class="states" id="states"></div>
+
+<h2>On the phone</h2>
+<p>The room fills the screen. Controls sit in one dock at the bottom and leave while you drag.</p>
+<div class="phones" id="phones"></div>
+
+<h2>Colour</h2>
+<div class="sw film" id="sw1"></div><div class="sw mat" id="sw2"></div>
+
+<h2>Type and spacing</h2>
+<p>One family, Cairo, for English, French and Arabic. Its digits share one width, so a live measurement does not jitter while you drag. Weights 400, 600 and 700. Sizes 14, 16, 18, 22, 28 and 44. Spacing steps of 4, 8, 12, 16, 24, 40 and 56. Touch targets are at least 48 dp. No number is shown finer than its uncertainty allows.</p>
+<div class="type"><div><div class="big">418 cm</div>Wall by the window, ±2 cm</div><div><div class="big">164½ in</div>Mur côté fenêtre, ±1 in</div><div dir="rtl" lang="ar"><div class="big">418 سم</div>الجدار بجانب النافذة، ±2 سم</div></div>
+</main>
+<script>
+const icon={ok:'<path d="M4 12l5 5L20 6"/>',tight:'<path d="M12 5v14M5 9l4 3-4 3M19 9l-4 3 4 3"/>',no:'<path d="M5 5l14 14M19 5L5 19"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${icon[k]}</svg>`;
+let n=0;
+// gap and u in cm; drawn at 9 px per cm so the band is true to the gap.
+function tol(gap,u){const s=9,wall=250,item=wall-gap*s,id='h'+n++,y=96,mid=Math.min(item,wall),lo=item+ (gap-u)*s, hi=item+(gap+u)*s;
+ return `<svg viewBox="0 0 330 124" role="img" aria-label="gap ${gap} cm plus or minus ${u} cm"><defs><pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" stroke="var(--ink)" stroke-width="1.6"/></pattern></defs>
+ <rect x="${wall-u*s}" y="14" width="${2*u*s}" height="${y-4}" fill="var(--tape)"/>
+ <rect x="${wall}" y="14" width="80" height="62" fill="url(#${id})"/><path d="M${wall} 14V${y+10}" stroke="var(--ink)" stroke-width="2.5"/>
+ <rect x="20" y="30" width="${item-20}" height="46" fill="var(--sheet)" fill-opacity=".86" stroke="var(--ink)" stroke-width="2"/><text x="34" y="59" font-size="16" font-weight="600">Desk</text>
+ <path d="M${item} 76V${y+10}" stroke="var(--ink)" stroke-width="1.5"/><path d="M${Math.min(item,wall)-22} ${y}H${Math.max(item,wall)+22}" stroke="var(--ink)" stroke-width="1.5"/>
+ <path d="M${item-5} ${y+5}l10-10M${wall-5} ${y+5}l10-10" stroke="var(--ink)" stroke-width="2.5"/></svg>`}
+document.getElementById('states').innerHTML=[[4,2,'ok','Fits with 4 cm to spare, ±2 cm','The desk edge is clear of the band.'],[1,2,'tight','Tight: 1 cm to spare, ±2 cm','The desk edge is inside the band. Measure this wall to be sure.'],[-6,2,'no',"Doesn't fit: 6 cm too wide, ±2 cm",'The desk edge is past the band.']].map(([g,u,k,t,d])=>`<div>${tol(g,u)}<div class="verdict">${ico(k)}${t}</div><small>${d}</small></div>`).join('');
+
+function plan(ar){const s=62,ox=30,oy=70,X=x=>ox+x*s,Y=y=>oy+y*s,g=[];
+ for(let i=0;i<=16;i++)g.push(`M${i*20} 0V430`);for(let i=0;i<=21;i++)g.push(`M0 ${i*20}H320`);
+ return `<svg viewBox="0 0 320 430" preserveAspectRatio="xMidYMid slice"><path d="${g.join('')}" stroke="var(--grid)" stroke-width="1"/>
+ <path d="M${X(0)} ${Y(0)}H${X(4.2)}V${Y(4.6)}H${X(0)}Z" fill="var(--sheet)" stroke="var(--ink)" stroke-width="7"/>
+ <path d="M${X(1.2)} ${Y(0)}H${X(2.8)}" stroke="var(--sheet)" stroke-width="4"/><path d="M${X(1.2)} ${Y(0)}H${X(2.8)}" stroke="var(--ink)" stroke-width="1.2"/>
+ <path d="M${X(0.3)} ${Y(4.6)}H${X(1.2)}" stroke="var(--sheet)" stroke-width="8"/><path d="M${X(0.3)} ${Y(4.6)}V${Y(3.7)}A${.9*s} ${.9*s} 0 0 1 ${X(1.2)} ${Y(4.6)}" fill="none" stroke="var(--pencil)" stroke-width="1.5" stroke-dasharray="4 4"/>
+ <rect x="${X(2.2)}" y="${Y(2.5)}" width="${1.93*s}" height="${1.4*s}" fill="none" stroke="var(--pencil)" stroke-width="1.6"/><path d="M${X(3.6)} ${Y(2.5)}v${1.4*s}" stroke="var(--pencil)" stroke-width="1.6"/><text x="${X(2.9)}" y="${Y(3.28)}" font-size="14" text-anchor="middle">${ar?'سرير':'Bed'}</text>
+ <rect x="${X(4.2)-14}" y="${Y(.1)}" width="21" height="${1.45*s}" fill="var(--tape)"/>
+ <rect x="${X(2.43)}" y="${Y(.14)}" width="${1.6*s}" height="${.8*s}" fill="var(--sheet)" stroke="var(--mat)" stroke-width="3"/><text x="${X(3.23)}" y="${Y(.62)}" font-size="14" font-weight="700" text-anchor="middle">${ar?'مكتب':'Desk'}</text>
+ <path d="M${X(4.2)} ${Y(0)}V${Y(4.6)}" stroke="var(--ink)" stroke-width="7"/>
+ <path d="M${X(3.7)} ${Y(1.32)}H${X(4.2)}M${X(4.03)} ${Y(.94)}V${Y(1.44)}" stroke="var(--ink)" stroke-width="1.4"/><path d="M${X(4.03)-5} ${Y(1.32)+5}l10-10" stroke="var(--ink)" stroke-width="2.4"/>
+ <text x="${X(2.72)}" y="${Y(1.32)+5}" font-size="15" font-weight="700" direction="ltr">4 ±2 cm</text>
+ <text x="${X(1.55)}" y="${Y(0)-14}" font-size="14" direction="ltr">420 ±2 cm</text></svg>`}
+function room(){const P=(x,y,z)=>{const a=.62,c=Math.cos(a),s=Math.sin(a);return [138+(x*c-z*s)*46,(x*s+z*c)*25-y*46+175].map(v=>v.toFixed(1)).join(' ')};
+ const q=(pts,f,st='var(--ink)',w=1.6)=>`<path d="M${pts.map(p=>P(...p)).join('L')}Z" fill="${f}" stroke="${st}" stroke-width="${w}" stroke-linejoin="round"/>`;
+ const box=(x,y,z,w,h,d,st)=>q([[x,y+h,z],[x+w,y+h,z],[x+w,y+h,z+d],[x,y+h,z+d]],'var(--sheet)',st)+q([[x,y,z+d],[x+w,y,z+d],[x+w,y+h,z+d],[x,y+h,z+d]],'var(--wallB)',st)+q([[x+w,y,z],[x+w,y,z+d],[x+w,y+h,z+d],[x+w,y+h,z]],'var(--wallA)',st);
+ return `<svg viewBox="0 0 320 400" preserveAspectRatio="xMidYMid meet">`+q([[0,0,0],[4,0,0],[4,0,4],[0,0,4]],'var(--floor)')+q([[0,0,0],[4,0,0],[4,2.5,0],[0,2.5,0]],'var(--wallA)')+q([[0,0,0],[0,0,4],[0,2.5,4],[0,2.5,0]],'var(--wallB)')
+ +q([[1.3,.9,0],[2.8,.9,0],[2.8,2.1,0],[1.3,2.1,0]],'#FBE9B0')+q([[1.75,0,1.2],[3.1,0,1.2],[3.7,0,2.7],[2.35,0,2.7]],'#FBE9B0','none')
+ +box(.1,0,.5,.05,.72,1.6)+box(.1,.72,.5,.8,.04,1.6,'var(--mat)')+box(.2,.8,.9,.05,.4,.8)+box(2.5,0,2.9,1.4,.42,1)+`</svg>`}
+const dock=(v,k,s,b)=>`<div class="dock"><div class="verdict">${ico(k)}${v}</div><div class="sub">${s}</div><div class="row">${b.map((t,i)=>`<div class="btn ${i==0?'on':''}">${t}</div>`).join('')}</div></div>`;
+const slider=`<div class="dock"><div class="verdict" style="justify-content:space-between"><span>16:20</span><span style="font-weight:400;font-size:15px;color:var(--pencil)">Sun from the south-west</span></div>
+<svg viewBox="0 0 284 58"><path d="M4 48Q142 -38 280 48" fill="none" stroke="var(--pencil)" stroke-width="1.5"/><path d="M4 48H280" stroke="var(--grid)" stroke-width="2"/><circle cx="205" cy="16" r="11" fill="var(--sheet)" stroke="var(--ink)" stroke-width="3"/></svg>
+<div class="row" style="margin-top:10px">${['Morning','Noon','Evening','Night'].map(t=>`<div class="btn" style="font-size:13px">${t}</div>`).join('')}</div></div>`;
+document.getElementById('phones').innerHTML=`
+<figure><div class="phone film"><div class="top">Bedroom<span>Plan</span></div><div class="view">${plan(0)}</div>${dock('Fits with 4 cm to spare','ok','±2 cm. Calibrate to narrow this.',['Edit size','Rotate','Lock'])}</div><figcaption>Plan, light. The wall wears the band where the desk meets it.</figcaption></figure>
+<figure><div class="phone mat"><div class="top">Bedroom<span>Light</span></div><div class="view">${room()}</div>${slider}</div><figcaption>Room at 16:20, dark. The slider follows the arc of the sun.</figcaption></figure>
+<figure><div class="phone film" dir="rtl" lang="ar"><div class="top">غرفة النوم<span>مخطط</span></div><div class="view">${plan(1)}</div>${dock('مناسب، يتبقى 4 سم','ok','±2 سم. عاير القياس لتضييق الهامش.',['المقاس','تدوير','قفل'])}</div><figcaption>Arabic. Controls mirror; the room does not, because it is a real place.</figcaption></figure>`;
+const L=[['Film','--bg','--ink'],['Sheet','--sheet','--ink'],['Graphite','--ink','--sheet'],['Pencil','--pencil','--sheet'],['Mat green','--mat','--onmat'],['Tape yellow','--tape',null],['Redline','--red','--sheet']];
+for(const id of['sw1','sw2']){const el=document.getElementById(id);el.innerHTML=L.map(([t,b,f])=>`<div style="background:var(${b});color:${f?`var(${f})`:'#1D2B2A'}">${id=='sw2'&&t=='Film'?'Mat':id=='sw2'&&t=='Graphite'?'Chalk':t}<br>${getComputedStyle(el).getPropertyValue(b)}</div>`).join('')}
+</script></html>
