@@ -36,7 +36,8 @@ Done when the app runs, Dart calls the tested Rust function, and all checks pass
 2. **15-second scan.** Google states depth is most accurate from about 0.5 to 5 m, and improves with movement. We treat 15 seconds as a goal for a small, textured room and let coverage decide when to stop.
 3. **Hiding walls.** A wall hidden from the camera must still cast shadow. See decision 0001.
 4. **LED strips.** The specification's approach (emissive strip, bloom, a few small lights) is right. The number of lights has to be set from phone measurements.
-5. **iOS.** This computer runs Linux, so Phase 8 cannot be built or tested here.
+5. **Depth scanning on the test phone.** The Redmi Note 8 Pro supports ARCore, but Google's device list does not show Depth API support for it. Tier C (Phase 4) can be tested on it. Tier B (Phase 5) needs another phone for its recorded scan; synthetic tests still work.
+6. **iOS.** This computer runs Linux, so Phase 8 cannot be built or tested here.
 
 ## Ergonomics sources found so far
 
