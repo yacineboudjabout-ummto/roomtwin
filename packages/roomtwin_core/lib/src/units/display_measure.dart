@@ -37,16 +37,45 @@ DisplayMeasure displayLength(
   required LengthUnit unit,
   required String locale,
 }) {
+  final shown = roundedLength(metres, uncertainty, unit: unit);
+  switch (unit) {
+    case LengthUnit.centimetres:
+      final format = NumberFormat('0.#', locale);
+      return DisplayMeasure(
+        format.format(shown.value),
+        format.format(shown.margin),
+      );
+    case LengthUnit.inches:
+      return DisplayMeasure(
+        _quarters(shown.value, locale),
+        _quarters(shown.margin, locale),
+      );
+  }
+}
+
+/// The numbers behind [displayLength], in centimetres or inches. Decisions
+/// that appear next to a number must use these, so they never contradict it.
+({double value, double margin}) roundedLength(
+  double metres,
+  double uncertainty, {
+  required LengthUnit unit,
+}) {
   _check(metres, uncertainty);
   switch (unit) {
     case LengthUnit.centimetres:
-      return _decimal(metres * 100, uncertainty * 100, locale);
+      final margin = uncertainty * 100;
+      return (
+        value: _roundTo(metres * 100, _coarsestStep(_decimalSteps, margin)),
+        margin: _marginUp(margin, margin < 1 ? 0.1 : 1),
+      );
     case LengthUnit.inches:
       final margin = uncertainty / _metresPerInch;
-      final step = _coarsestStep(_inchSteps, margin);
-      return DisplayMeasure(
-        _quarters(_roundTo(metres / _metresPerInch, step), locale),
-        _quarters(_marginUp(margin, margin < 1 ? 0.25 : 1), locale),
+      return (
+        value: _roundTo(
+          metres / _metresPerInch,
+          _coarsestStep(_inchSteps, margin),
+        ),
+        margin: _marginUp(margin, margin < 1 ? 0.25 : 1),
       );
   }
 }

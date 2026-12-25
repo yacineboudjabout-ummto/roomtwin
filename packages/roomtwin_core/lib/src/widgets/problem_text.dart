@@ -17,4 +17,5 @@ String problemText(AppLocalizations l10n, EngineProblem problem) =>
       EngineProblem.openingsOverlap => l10n.problemOpeningsOverlap,
       EngineProblem.cornerHoldsOpening => l10n.problemCornerHoldsOpening,
       EngineProblem.noSuchPart => l10n.problemNoSuchPart,
+      EngineProblem.itemSizeOutOfRange => l10n.problemItemSize,
     };

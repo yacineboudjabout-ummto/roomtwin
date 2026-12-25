@@ -3,6 +3,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roomtwin_core/src/data/app_database.dart';
 import 'package:roomtwin_core/src/data/project_repository.dart';
+import 'package:roomtwin_core/src/model/design.dart';
 
 import '../support/rooms.dart';
 
@@ -152,7 +153,7 @@ void main() {
         );
     final edited = rectangularRoom(openings: [window(wallIndex: 1)]);
 
-    await repository.saveRoom(id, edited);
+    await repository.saveDesign(id, Design(room: edited));
 
     expect((await repository.watchProject(id).first)!.room, edited);
     expect(await db.select(db.layouts).get(), hasLength(1));
@@ -164,7 +165,7 @@ void main() {
       final id = await repository.create(name: 'A', room: rectangularRoom());
       await repository.delete(id);
       await expectLater(
-        repository.saveRoom(id, rectangularRoom()),
+        repository.saveDesign(id, Design(room: rectangularRoom())),
         throwsA(isA<ProjectGone>()),
       );
     },

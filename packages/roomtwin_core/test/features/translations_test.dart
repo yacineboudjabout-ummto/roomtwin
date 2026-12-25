@@ -33,6 +33,8 @@ void main() {
             'view3d',
             'viewPlan',
             'passage',
+            'sizeOf',
+            'categoryTables',
           ]),
         ),
       );

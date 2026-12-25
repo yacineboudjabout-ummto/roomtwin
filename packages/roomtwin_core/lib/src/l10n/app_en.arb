@@ -189,5 +189,209 @@
   "problemOpeningTooTall": "A door or window is higher than the ceiling.",
   "problemOpeningsOverlap": "Two openings are in the same place.",
   "problemCornerHoldsOpening": "A door or window is in the way. Move it first.",
-  "problemNoSuchPart": "That part of the room no longer exists."
+  "problemNoSuchPart": "That part of the room no longer exists.",
+  "itemDesk": "Desk",
+  "itemDeskSmall": "Small desk",
+  "itemDeskStanding": "Standing desk",
+  "itemDeskCornerLeft": "L-shaped desk, left",
+  "itemDeskCornerRight": "L-shaped desk, right",
+  "itemChairOffice": "Office chair",
+  "itemChairDining": "Dining chair",
+  "itemStool": "Stool",
+  "itemArmchair": "Armchair",
+  "itemSofa2": "Two-seat sofa",
+  "itemSofa3": "Three-seat sofa",
+  "itemTableDining": "Dining table",
+  "itemTableRound": "Round table",
+  "itemTableCoffee": "Coffee table",
+  "itemMonitor24": "24-inch monitor",
+  "itemMonitor27": "27-inch monitor",
+  "itemMonitor32": "32-inch monitor",
+  "itemMonitor34Wide": "34-inch wide monitor",
+  "itemMonitor49Wide": "49-inch wide monitor",
+  "itemMonitor27Arm": "27-inch monitor on an arm",
+  "itemPcTower": "PC tower",
+  "itemLaptop": "Laptop",
+  "itemSpeaker": "Speaker",
+  "itemBedSingle": "Single bed",
+  "itemBedDouble": "Double bed",
+  "itemWardrobe": "Wardrobe",
+  "itemBookcase": "Bookcase",
+  "itemShelfWall": "Wall shelf",
+  "itemDrawers": "Drawer unit",
+  "itemTvStand": "TV stand",
+  "itemRug": "Rug",
+  "itemPlantFloor": "Floor plant",
+  "itemPlantSmall": "Small plant",
+  "itemLampFloor": "Floor lamp",
+  "itemLampDesk": "Desk lamp",
+  "itemLedStrip": "LED strip",
+  "itemCustom": "Item",
+  "categoryWork": "Desks",
+  "categorySeating": "Seating",
+  "categoryTables": "Tables",
+  "categoryScreens": "Screens and tech",
+  "categoryBedroom": "Beds",
+  "categoryStorage": "Storage",
+  "categoryDecor": "Decor and light",
+  "addItem": "Add furniture",
+  "customItem": "Your own size",
+  "customItemHint": "Type the width, depth and height of anything.",
+  "itemWidth": "Item width",
+  "itemDepth": "Item depth",
+  "itemHeight": "Item height",
+  "itemRaised": "Height above floor",
+  "screenDiagonal": "Screen diagonal",
+  "typeDiagonal": "Type a number of inches, such as 27.",
+  "add": "Add",
+  "editSize": "Edit size",
+  "rotate": "Rotate",
+  "lock": "Lock",
+  "unlock": "Unlock",
+  "duplicate": "Duplicate",
+  "furniture": "Furniture",
+  "spare": "{length} to spare",
+  "@spare": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "spareNothing": "nothing to spare",
+  "tooWide": "{length} too wide",
+  "@tooWide": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "tooDeep": "{length} too deep",
+  "@tooDeep": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "tooTall": "{length} too tall",
+  "@tooTall": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "fitYes": "Fits with {detail}",
+  "@fitYes": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "fitTight": "Tight: {detail}",
+  "@fitTight": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "fitNo": "Doesn't fit: {detail}",
+  "@fitNo": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "fitTightHelp": "Measure this space with a tape to be sure.",
+  "overlapsWall": "In the wall by {length}. Move it.",
+  "@overlapsWall": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "overlapsItem": "In the same place as {name}. Move it {length}.",
+  "@overlapsItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "blocksDoor": "A door cannot open or be reached.",
+  "coversWindow": "Covers {length} of a window.",
+  "@coversWindow": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "sticksOut": "Sticks out {length} past what it stands on.",
+  "@sticksOut": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryYes": "Goes through the door with {length} to spare.",
+  "@deliveryYes": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryTilted": "Goes through the door leaning over, {length} to spare.",
+  "@deliveryTilted": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryTight": "May not go through the door. Too close to tell.",
+  "deliveryNo": "Too big for the door by {length}.",
+  "@deliveryNo": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryNoDoor": "Add the door to check whether it can be carried in.",
+  "deliveryEstimate": "Estimate for a box this size. Corridors and stairs are not checked.",
+  "noPlace": "No free place for {name}. It is in the middle for now.",
+  "@noPlace": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "problemItemSize": "That size is not possible. Check the number and its unit.",
+  "sizeOf": "{width} × {depth} × {height}",
+  "@sizeOf": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "depth": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  }
 }

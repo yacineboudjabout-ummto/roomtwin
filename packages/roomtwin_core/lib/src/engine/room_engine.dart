@@ -53,28 +53,28 @@ Room drawLShape({
   ),
 );
 
-void checkRoom(Room room) => rust.checkRoom(room: _toRust(room));
+void checkRoom(Room room) => rust.checkRoom(room: toEngineRoom(room));
 
 Room moveCorner(Room room, int corner, Corner to) => _edited(
   room,
-  rust.moveCorner(room: _toRust(room), corner: corner, to: _point(to)),
+  rust.moveCorner(room: toEngineRoom(room), corner: corner, to: _point(to)),
 );
 
 /// Sets the exact length of a wall. The next wall slides along, so right
 /// angles stay right angles.
 Room setWallLength(Room room, int wall, double length) => _edited(
   room,
-  rust.setWallLength(room: _toRust(room), wall: wall, length: length),
+  rust.setWallLength(room: toEngineRoom(room), wall: wall, length: length),
 );
 
 /// Splits [wall] in two, [offset] metres from its first corner.
 Room addCorner(Room room, int wall, double offset) => _edited(
   room,
-  rust.addCorner(room: _toRust(room), wall: wall, offset: offset),
+  rust.addCorner(room: toEngineRoom(room), wall: wall, offset: offset),
 );
 
 Room removeCorner(Room room, int corner) =>
-    _edited(room, rust.removeCorner(room: _toRust(room), corner: corner));
+    _edited(room, rust.removeCorner(room: toEngineRoom(room), corner: corner));
 
 /// Lines a dragged corner up with its neighbours when it is within
 /// [tolerance] metres. `aligned` is true when it did.
@@ -85,7 +85,7 @@ Room removeCorner(Room room, int corner) =>
   required double tolerance,
 }) {
   final snap = rust.snapCorner(
-    room: _toRust(room),
+    room: toEngineRoom(room),
     corner: corner,
     to: _point(to),
     tolerance: tolerance,
@@ -97,7 +97,7 @@ Room removeCorner(Room room, int corner) =>
 }
 
 rust.EngineRoomMeshes buildRoomMeshes(Room room) =>
-    rust.buildRoomMeshes(room: _toRust(room));
+    rust.buildRoomMeshes(room: toEngineRoom(room));
 
 rust.FloorPoint _point(Corner c) => rust.FloorPoint(x: c.x, z: c.z);
 
@@ -105,7 +105,7 @@ List<rust.FloorPoint> _points(List<Corner> corners) => [
   for (final corner in corners) _point(corner),
 ];
 
-rust.EngineRoom _toRust(Room room) => rust.EngineRoom(
+rust.EngineRoom toEngineRoom(Room room) => rust.EngineRoom(
   corners: _points(room.corners),
   ceilingHeight: room.ceilingHeight.value,
   openings: [

@@ -365,4 +365,286 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get problemNoSuchPart => 'لم يعد هذا الجزء من الغرفة موجودًا.';
+
+  @override
+  String get itemDesk => 'مكتب';
+
+  @override
+  String get itemDeskSmall => 'مكتب صغير';
+
+  @override
+  String get itemDeskStanding => 'مكتب قابل للرفع';
+
+  @override
+  String get itemDeskCornerLeft => 'مكتب زاوية، يسار';
+
+  @override
+  String get itemDeskCornerRight => 'مكتب زاوية، يمين';
+
+  @override
+  String get itemChairOffice => 'كرسي مكتب';
+
+  @override
+  String get itemChairDining => 'كرسي طعام';
+
+  @override
+  String get itemStool => 'كرسي بلا ظهر';
+
+  @override
+  String get itemArmchair => 'كرسي بذراعين';
+
+  @override
+  String get itemSofa2 => 'أريكة لشخصين';
+
+  @override
+  String get itemSofa3 => 'أريكة لثلاثة أشخاص';
+
+  @override
+  String get itemTableDining => 'طاولة طعام';
+
+  @override
+  String get itemTableRound => 'طاولة مستديرة';
+
+  @override
+  String get itemTableCoffee => 'طاولة قهوة';
+
+  @override
+  String get itemMonitor24 => 'شاشة 24 بوصة';
+
+  @override
+  String get itemMonitor27 => 'شاشة 27 بوصة';
+
+  @override
+  String get itemMonitor32 => 'شاشة 32 بوصة';
+
+  @override
+  String get itemMonitor34Wide => 'شاشة عريضة 34 بوصة';
+
+  @override
+  String get itemMonitor49Wide => 'شاشة عريضة 49 بوصة';
+
+  @override
+  String get itemMonitor27Arm => 'شاشة 27 بوصة على ذراع';
+
+  @override
+  String get itemPcTower => 'حاسوب مكتبي';
+
+  @override
+  String get itemLaptop => 'حاسوب محمول';
+
+  @override
+  String get itemSpeaker => 'مكبر صوت';
+
+  @override
+  String get itemBedSingle => 'سرير مفرد';
+
+  @override
+  String get itemBedDouble => 'سرير مزدوج';
+
+  @override
+  String get itemWardrobe => 'خزانة ملابس';
+
+  @override
+  String get itemBookcase => 'مكتبة كتب';
+
+  @override
+  String get itemShelfWall => 'رف جداري';
+
+  @override
+  String get itemDrawers => 'وحدة أدراج';
+
+  @override
+  String get itemTvStand => 'طاولة تلفاز';
+
+  @override
+  String get itemRug => 'سجادة';
+
+  @override
+  String get itemPlantFloor => 'نبتة أرضية';
+
+  @override
+  String get itemPlantSmall => 'نبتة صغيرة';
+
+  @override
+  String get itemLampFloor => 'مصباح أرضي';
+
+  @override
+  String get itemLampDesk => 'مصباح مكتب';
+
+  @override
+  String get itemLedStrip => 'شريط إضاءة LED';
+
+  @override
+  String get itemCustom => 'غرض';
+
+  @override
+  String get categoryWork => 'مكاتب';
+
+  @override
+  String get categorySeating => 'مقاعد';
+
+  @override
+  String get categoryTables => 'طاولات';
+
+  @override
+  String get categoryScreens => 'شاشات وأجهزة';
+
+  @override
+  String get categoryBedroom => 'أسرّة';
+
+  @override
+  String get categoryStorage => 'تخزين';
+
+  @override
+  String get categoryDecor => 'ديكور وإضاءة';
+
+  @override
+  String get addItem => 'أضف أثاثًا';
+
+  @override
+  String get customItem => 'مقاس خاص بك';
+
+  @override
+  String get customItemHint => 'اكتب العرض والعمق والارتفاع لأي شيء.';
+
+  @override
+  String get itemWidth => 'عرض الغرض';
+
+  @override
+  String get itemDepth => 'عمق الغرض';
+
+  @override
+  String get itemHeight => 'ارتفاع الغرض';
+
+  @override
+  String get itemRaised => 'الارتفاع عن الأرض';
+
+  @override
+  String get screenDiagonal => 'قطر الشاشة';
+
+  @override
+  String get typeDiagonal => 'اكتب عدد البوصات، مثل 27.';
+
+  @override
+  String get add => 'إضافة';
+
+  @override
+  String get editSize => 'المقاس';
+
+  @override
+  String get rotate => 'تدوير';
+
+  @override
+  String get lock => 'قفل';
+
+  @override
+  String get unlock => 'فتح القفل';
+
+  @override
+  String get duplicate => 'تكرار';
+
+  @override
+  String get furniture => 'الأثاث';
+
+  @override
+  String spare(String length) {
+    return 'يتبقى $length';
+  }
+
+  @override
+  String get spareNothing => 'لا يتبقى شيء';
+
+  @override
+  String tooWide(String length) {
+    return 'أعرض بمقدار $length';
+  }
+
+  @override
+  String tooDeep(String length) {
+    return 'أعمق بمقدار $length';
+  }
+
+  @override
+  String tooTall(String length) {
+    return 'أطول بمقدار $length';
+  }
+
+  @override
+  String fitYes(String detail) {
+    return 'مناسب، $detail';
+  }
+
+  @override
+  String fitTight(String detail) {
+    return 'ضيق: $detail';
+  }
+
+  @override
+  String fitNo(String detail) {
+    return 'غير مناسب: $detail';
+  }
+
+  @override
+  String get fitTightHelp => 'قس هذه المساحة بشريط القياس للتأكد.';
+
+  @override
+  String overlapsWall(String length) {
+    return 'داخل الجدار بمقدار $length. حرّكه.';
+  }
+
+  @override
+  String overlapsItem(String name, String length) {
+    return 'في مكان $name نفسه. حرّكه $length.';
+  }
+
+  @override
+  String get blocksDoor => 'لا يمكن فتح أحد الأبواب أو الوصول إليه.';
+
+  @override
+  String coversWindow(String length) {
+    return 'يغطي $length من نافذة.';
+  }
+
+  @override
+  String sticksOut(String length) {
+    return 'يبرز $length عمّا يقف عليه.';
+  }
+
+  @override
+  String deliveryYes(String length) {
+    return 'يمر من الباب ويتبقى $length.';
+  }
+
+  @override
+  String deliveryTilted(String length) {
+    return 'يمر من الباب مائلًا ويتبقى $length.';
+  }
+
+  @override
+  String get deliveryTight => 'قد لا يمر من الباب. الفرق أصغر من أن نجزم.';
+
+  @override
+  String deliveryNo(String length) {
+    return 'أكبر من الباب بمقدار $length.';
+  }
+
+  @override
+  String get deliveryNoDoor => 'أضف الباب لمعرفة إن كان يمكن إدخاله.';
+
+  @override
+  String get deliveryEstimate =>
+      'تقدير لصندوق بهذا المقاس. لا يشمل الممرات والسلالم.';
+
+  @override
+  String noPlace(String name) {
+    return 'لا يوجد مكان فارغ لـ $name. وُضع في الوسط مؤقتًا.';
+  }
+
+  @override
+  String get problemItemSize => 'هذا المقاس غير ممكن. تحقق من الرقم والوحدة.';
+
+  @override
+  String sizeOf(String width, String depth, String height) {
+    return '$width × $depth × $height';
+  }
 }

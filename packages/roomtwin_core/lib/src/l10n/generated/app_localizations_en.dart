@@ -368,4 +368,288 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get problemNoSuchPart => 'That part of the room no longer exists.';
+
+  @override
+  String get itemDesk => 'Desk';
+
+  @override
+  String get itemDeskSmall => 'Small desk';
+
+  @override
+  String get itemDeskStanding => 'Standing desk';
+
+  @override
+  String get itemDeskCornerLeft => 'L-shaped desk, left';
+
+  @override
+  String get itemDeskCornerRight => 'L-shaped desk, right';
+
+  @override
+  String get itemChairOffice => 'Office chair';
+
+  @override
+  String get itemChairDining => 'Dining chair';
+
+  @override
+  String get itemStool => 'Stool';
+
+  @override
+  String get itemArmchair => 'Armchair';
+
+  @override
+  String get itemSofa2 => 'Two-seat sofa';
+
+  @override
+  String get itemSofa3 => 'Three-seat sofa';
+
+  @override
+  String get itemTableDining => 'Dining table';
+
+  @override
+  String get itemTableRound => 'Round table';
+
+  @override
+  String get itemTableCoffee => 'Coffee table';
+
+  @override
+  String get itemMonitor24 => '24-inch monitor';
+
+  @override
+  String get itemMonitor27 => '27-inch monitor';
+
+  @override
+  String get itemMonitor32 => '32-inch monitor';
+
+  @override
+  String get itemMonitor34Wide => '34-inch wide monitor';
+
+  @override
+  String get itemMonitor49Wide => '49-inch wide monitor';
+
+  @override
+  String get itemMonitor27Arm => '27-inch monitor on an arm';
+
+  @override
+  String get itemPcTower => 'PC tower';
+
+  @override
+  String get itemLaptop => 'Laptop';
+
+  @override
+  String get itemSpeaker => 'Speaker';
+
+  @override
+  String get itemBedSingle => 'Single bed';
+
+  @override
+  String get itemBedDouble => 'Double bed';
+
+  @override
+  String get itemWardrobe => 'Wardrobe';
+
+  @override
+  String get itemBookcase => 'Bookcase';
+
+  @override
+  String get itemShelfWall => 'Wall shelf';
+
+  @override
+  String get itemDrawers => 'Drawer unit';
+
+  @override
+  String get itemTvStand => 'TV stand';
+
+  @override
+  String get itemRug => 'Rug';
+
+  @override
+  String get itemPlantFloor => 'Floor plant';
+
+  @override
+  String get itemPlantSmall => 'Small plant';
+
+  @override
+  String get itemLampFloor => 'Floor lamp';
+
+  @override
+  String get itemLampDesk => 'Desk lamp';
+
+  @override
+  String get itemLedStrip => 'LED strip';
+
+  @override
+  String get itemCustom => 'Item';
+
+  @override
+  String get categoryWork => 'Desks';
+
+  @override
+  String get categorySeating => 'Seating';
+
+  @override
+  String get categoryTables => 'Tables';
+
+  @override
+  String get categoryScreens => 'Screens and tech';
+
+  @override
+  String get categoryBedroom => 'Beds';
+
+  @override
+  String get categoryStorage => 'Storage';
+
+  @override
+  String get categoryDecor => 'Decor and light';
+
+  @override
+  String get addItem => 'Add furniture';
+
+  @override
+  String get customItem => 'Your own size';
+
+  @override
+  String get customItemHint => 'Type the width, depth and height of anything.';
+
+  @override
+  String get itemWidth => 'Item width';
+
+  @override
+  String get itemDepth => 'Item depth';
+
+  @override
+  String get itemHeight => 'Item height';
+
+  @override
+  String get itemRaised => 'Height above floor';
+
+  @override
+  String get screenDiagonal => 'Screen diagonal';
+
+  @override
+  String get typeDiagonal => 'Type a number of inches, such as 27.';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get editSize => 'Edit size';
+
+  @override
+  String get rotate => 'Rotate';
+
+  @override
+  String get lock => 'Lock';
+
+  @override
+  String get unlock => 'Unlock';
+
+  @override
+  String get duplicate => 'Duplicate';
+
+  @override
+  String get furniture => 'Furniture';
+
+  @override
+  String spare(String length) {
+    return '$length to spare';
+  }
+
+  @override
+  String get spareNothing => 'nothing to spare';
+
+  @override
+  String tooWide(String length) {
+    return '$length too wide';
+  }
+
+  @override
+  String tooDeep(String length) {
+    return '$length too deep';
+  }
+
+  @override
+  String tooTall(String length) {
+    return '$length too tall';
+  }
+
+  @override
+  String fitYes(String detail) {
+    return 'Fits with $detail';
+  }
+
+  @override
+  String fitTight(String detail) {
+    return 'Tight: $detail';
+  }
+
+  @override
+  String fitNo(String detail) {
+    return 'Doesn\'t fit: $detail';
+  }
+
+  @override
+  String get fitTightHelp => 'Measure this space with a tape to be sure.';
+
+  @override
+  String overlapsWall(String length) {
+    return 'In the wall by $length. Move it.';
+  }
+
+  @override
+  String overlapsItem(String name, String length) {
+    return 'In the same place as $name. Move it $length.';
+  }
+
+  @override
+  String get blocksDoor => 'A door cannot open or be reached.';
+
+  @override
+  String coversWindow(String length) {
+    return 'Covers $length of a window.';
+  }
+
+  @override
+  String sticksOut(String length) {
+    return 'Sticks out $length past what it stands on.';
+  }
+
+  @override
+  String deliveryYes(String length) {
+    return 'Goes through the door with $length to spare.';
+  }
+
+  @override
+  String deliveryTilted(String length) {
+    return 'Goes through the door leaning over, $length to spare.';
+  }
+
+  @override
+  String get deliveryTight => 'May not go through the door. Too close to tell.';
+
+  @override
+  String deliveryNo(String length) {
+    return 'Too big for the door by $length.';
+  }
+
+  @override
+  String get deliveryNoDoor =>
+      'Add the door to check whether it can be carried in.';
+
+  @override
+  String get deliveryEstimate =>
+      'Estimate for a box this size. Corridors and stairs are not checked.';
+
+  @override
+  String noPlace(String name) {
+    return 'No free place for $name. It is in the middle for now.';
+  }
+
+  @override
+  String get problemItemSize =>
+      'That size is not possible. Check the number and its unit.';
+
+  @override
+  String sizeOf(String width, String depth, String height) {
+    return '$width × $depth × $height';
+  }
 }

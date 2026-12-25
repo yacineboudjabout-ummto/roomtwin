@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,7 +7,10 @@ import 'package:roomtwin_core/src/data/app_database.dart';
 import 'package:roomtwin_core/src/data/project_repository.dart';
 import 'package:roomtwin_core/src/data/providers.dart';
 import 'package:roomtwin_core/src/editor/room_editor.dart';
+import 'package:roomtwin_core/src/engine/furniture_engine.dart';
 import 'package:roomtwin_core/src/engine/room_engine.dart';
+import 'package:roomtwin_core/src/model/design.dart';
+import 'package:roomtwin_core/src/model/item.dart';
 import 'package:roomtwin_core/src/model/room.dart';
 
 import '../support/engine.dart';
@@ -37,8 +42,9 @@ void main() {
 
   RoomEditor editor() => container.read(roomEditorProvider(id).notifier);
   EditorState state() => container.read(roomEditorProvider(id)).value!;
-  Future<Room> saved() async =>
-      (await ProjectRepository(db).watchProject(id).first)!.room;
+  Future<Design> savedDesign() async =>
+      (await ProjectRepository(db).loadDesign(id))!;
+  Future<Room> saved() async => (await savedDesign()).room;
 
   test('every edit is saved at once', () async {
     await editor().edit((room) => setWallLength(room, 0, 5));
@@ -116,8 +122,52 @@ void main() {
   });
 
   test('a deleted project leaves an empty editor', () async {
+    final emptied = Completer<void>();
+    container.listen(roomEditorProvider(id), (_, next) {
+      if (next.hasValue && next.value == null) emptied.complete();
+    });
     await ProjectRepository(db).delete(id);
-    await pumpEventQueue();
-    expect(container.read(roomEditorProvider(id)).value, isNull);
+    await emptied.future.timeout(const Duration(seconds: 2));
+  });
+
+  group('furniture', () {
+    Item desk() => Item(
+      catalogId: 'desk',
+      size: const ItemSize(width: 1.4, depth: 0.7, height: 0.74),
+    );
+
+    test('is saved at once, with everything about it', () async {
+      final item = desk().copyWith(
+        x: 1.2,
+        z: 1.1,
+        rotation: 0.5,
+        locked: true,
+        customName: 'Mine',
+      );
+      await editor().editDesign((d) => d.copyWith(items: [item]));
+      expect((await savedDesign()).items, [item]);
+    });
+
+    test('and the room share one undo history', () async {
+      await editor().editDesign((d) => addItem(d, desk()).design);
+      await editor().edit((room) => setWallLength(room, 0, 5));
+      await editor().undo();
+      expect(state().design.items, hasLength(1));
+      await editor().undo();
+      expect(state().design.items, isEmpty);
+      expect((await savedDesign()).items, isEmpty);
+      await editor().redo();
+      expect((await savedDesign()).items, hasLength(1));
+    });
+
+    test('comes back in the same order after a restart', () async {
+      final items = [
+        for (var i = 0; i < 5; i++) desk().copyWith(x: i.toDouble(), z: 1),
+      ];
+      await editor().editDesign((d) => d.copyWith(items: items));
+      container.invalidate(roomEditorProvider(id));
+      final again = await container.read(roomEditorProvider(id).future);
+      expect(again!.design.items, items);
+    });
   });
 }

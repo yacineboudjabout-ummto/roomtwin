@@ -369,4 +369,290 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get problemNoSuchPart => 'Cette partie de la pièce n’existe plus.';
+
+  @override
+  String get itemDesk => 'Bureau';
+
+  @override
+  String get itemDeskSmall => 'Petit bureau';
+
+  @override
+  String get itemDeskStanding => 'Bureau assis-debout';
+
+  @override
+  String get itemDeskCornerLeft => 'Bureau d’angle, à gauche';
+
+  @override
+  String get itemDeskCornerRight => 'Bureau d’angle, à droite';
+
+  @override
+  String get itemChairOffice => 'Chaise de bureau';
+
+  @override
+  String get itemChairDining => 'Chaise';
+
+  @override
+  String get itemStool => 'Tabouret';
+
+  @override
+  String get itemArmchair => 'Fauteuil';
+
+  @override
+  String get itemSofa2 => 'Canapé 2 places';
+
+  @override
+  String get itemSofa3 => 'Canapé 3 places';
+
+  @override
+  String get itemTableDining => 'Table à manger';
+
+  @override
+  String get itemTableRound => 'Table ronde';
+
+  @override
+  String get itemTableCoffee => 'Table basse';
+
+  @override
+  String get itemMonitor24 => 'Écran 24 pouces';
+
+  @override
+  String get itemMonitor27 => 'Écran 27 pouces';
+
+  @override
+  String get itemMonitor32 => 'Écran 32 pouces';
+
+  @override
+  String get itemMonitor34Wide => 'Écran large 34 pouces';
+
+  @override
+  String get itemMonitor49Wide => 'Écran large 49 pouces';
+
+  @override
+  String get itemMonitor27Arm => 'Écran 27 pouces sur bras';
+
+  @override
+  String get itemPcTower => 'Tour PC';
+
+  @override
+  String get itemLaptop => 'Ordinateur portable';
+
+  @override
+  String get itemSpeaker => 'Enceinte';
+
+  @override
+  String get itemBedSingle => 'Lit simple';
+
+  @override
+  String get itemBedDouble => 'Lit double';
+
+  @override
+  String get itemWardrobe => 'Armoire';
+
+  @override
+  String get itemBookcase => 'Bibliothèque';
+
+  @override
+  String get itemShelfWall => 'Étagère murale';
+
+  @override
+  String get itemDrawers => 'Caisson à tiroirs';
+
+  @override
+  String get itemTvStand => 'Meuble TV';
+
+  @override
+  String get itemRug => 'Tapis';
+
+  @override
+  String get itemPlantFloor => 'Grande plante';
+
+  @override
+  String get itemPlantSmall => 'Petite plante';
+
+  @override
+  String get itemLampFloor => 'Lampadaire';
+
+  @override
+  String get itemLampDesk => 'Lampe de bureau';
+
+  @override
+  String get itemLedStrip => 'Ruban LED';
+
+  @override
+  String get itemCustom => 'Objet';
+
+  @override
+  String get categoryWork => 'Bureaux';
+
+  @override
+  String get categorySeating => 'Sièges';
+
+  @override
+  String get categoryTables => 'Tables';
+
+  @override
+  String get categoryScreens => 'Écrans et matériel';
+
+  @override
+  String get categoryBedroom => 'Lits';
+
+  @override
+  String get categoryStorage => 'Rangement';
+
+  @override
+  String get categoryDecor => 'Déco et lumière';
+
+  @override
+  String get addItem => 'Ajouter un meuble';
+
+  @override
+  String get customItem => 'Vos dimensions';
+
+  @override
+  String get customItemHint =>
+      'Saisissez la largeur, la profondeur et la hauteur.';
+
+  @override
+  String get itemWidth => 'Largeur de l’objet';
+
+  @override
+  String get itemDepth => 'Profondeur de l’objet';
+
+  @override
+  String get itemHeight => 'Hauteur de l’objet';
+
+  @override
+  String get itemRaised => 'Hauteur depuis le sol';
+
+  @override
+  String get screenDiagonal => 'Diagonale de l’écran';
+
+  @override
+  String get typeDiagonal => 'Saisissez un nombre de pouces, par exemple 27.';
+
+  @override
+  String get add => 'Ajouter';
+
+  @override
+  String get editSize => 'Modifier';
+
+  @override
+  String get rotate => 'Pivoter';
+
+  @override
+  String get lock => 'Verrouiller';
+
+  @override
+  String get unlock => 'Déverrouiller';
+
+  @override
+  String get duplicate => 'Dupliquer';
+
+  @override
+  String get furniture => 'Mobilier';
+
+  @override
+  String spare(String length) {
+    return '$length de marge';
+  }
+
+  @override
+  String get spareNothing => 'aucune marge';
+
+  @override
+  String tooWide(String length) {
+    return '$length de trop en largeur';
+  }
+
+  @override
+  String tooDeep(String length) {
+    return '$length de trop en profondeur';
+  }
+
+  @override
+  String tooTall(String length) {
+    return '$length de trop en hauteur';
+  }
+
+  @override
+  String fitYes(String detail) {
+    return 'Rentre avec $detail';
+  }
+
+  @override
+  String fitTight(String detail) {
+    return 'Juste : $detail';
+  }
+
+  @override
+  String fitNo(String detail) {
+    return 'Ne rentre pas : $detail';
+  }
+
+  @override
+  String get fitTightHelp => 'Mesurez cet espace au mètre pour en être sûr.';
+
+  @override
+  String overlapsWall(String length) {
+    return 'Dans le mur de $length. Déplacez-le.';
+  }
+
+  @override
+  String overlapsItem(String name, String length) {
+    return 'Au même endroit que $name. Déplacez-le de $length.';
+  }
+
+  @override
+  String get blocksDoor =>
+      'Une porte ne peut pas s’ouvrir ou n’est plus accessible.';
+
+  @override
+  String coversWindow(String length) {
+    return 'Cache $length d’une fenêtre.';
+  }
+
+  @override
+  String sticksOut(String length) {
+    return 'Dépasse de $length de son support.';
+  }
+
+  @override
+  String deliveryYes(String length) {
+    return 'Passe la porte avec $length de marge.';
+  }
+
+  @override
+  String deliveryTilted(String length) {
+    return 'Passe la porte en l’inclinant, $length de marge.';
+  }
+
+  @override
+  String get deliveryTight =>
+      'Passera peut-être la porte. Trop juste pour le dire.';
+
+  @override
+  String deliveryNo(String length) {
+    return 'Trop grand pour la porte de $length.';
+  }
+
+  @override
+  String get deliveryNoDoor => 'Ajoutez la porte pour savoir s’il peut entrer.';
+
+  @override
+  String get deliveryEstimate =>
+      'Estimation pour une boîte de cette taille. Couloirs et escaliers non vérifiés.';
+
+  @override
+  String noPlace(String name) {
+    return 'Pas de place libre pour $name. Il est au milieu pour l’instant.';
+  }
+
+  @override
+  String get problemItemSize =>
+      'Cette taille est impossible. Vérifiez le nombre et l’unité.';
+
+  @override
+  String sizeOf(String width, String depth, String height) {
+    return '$width × $depth × $height';
+  }
 }

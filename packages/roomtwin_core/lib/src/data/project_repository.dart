@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart';
 
+import '../model/design.dart';
+import '../model/item.dart';
 import '../model/room.dart';
 import 'app_database.dart';
 
@@ -32,19 +34,22 @@ class ProjectRepository {
 
   /// Emits null once the project is gone.
   Stream<ProjectDetail?> watchProject(int id) {
-    final query = _db.select(_db.projects).join([
-      innerJoin(_db.rooms, _db.rooms.projectId.equalsExp(_db.projects.id)),
-    ])..where(_db.projects.id.equals(id));
-    return query.watchSingleOrNull().asyncMap((row) async {
-      if (row == null) return null;
-      final project = row.readTable(_db.projects);
-      return (
-        id: project.id,
-        name: project.name,
-        isSample: project.isSample,
-        room: await _loadRoom(row.readTable(_db.rooms)),
-      );
-    });
+    final query = _db.select(_db.projects)..where((p) => p.id.equals(id));
+    // Read again in one transaction: the project may be deleted between this
+    // event and the moment its room is loaded.
+    return query.watchSingleOrNull().asyncMap(
+      (_) => _db.transaction(() async {
+        final project = await query.getSingleOrNull();
+        final room = await _roomOf(id);
+        if (project == null || room == null) return null;
+        return (
+          id: project.id,
+          name: project.name,
+          isSample: project.isSample,
+          room: await _loadRoom(room),
+        );
+      }),
+    );
   }
 
   Future<int> create({required String name, required Room room}) =>
@@ -62,24 +67,109 @@ class ProjectRepository {
             await _insert(name: name, room: room, isSample: true);
       });
 
-  /// Replaces the room of a project. Its layouts stay.
-  Future<void> saveRoom(int projectId, Room room) => _db.transaction(() async {
-    final row = await (_db.select(
-      _db.rooms,
-    )..where((r) => r.projectId.equals(projectId))).getSingleOrNull();
-    if (row == null) throw const ProjectGone();
-    await (_db.update(
-      _db.rooms,
-    )..where((r) => r.id.equals(row.id))).write(_roomColumns(projectId, room));
-    await (_db.delete(
-      _db.roomCorners,
-    )..where((c) => c.roomId.equals(row.id))).go();
-    await (_db.delete(
-      _db.openings,
-    )..where((o) => o.roomId.equals(row.id))).go();
-    await _insertParts(row.id, room);
-    await _touch(projectId, const ProjectsCompanion());
+  /// The room with the furniture of its first layout. Null when it is gone.
+  Future<Design?> loadDesign(int projectId) => _db.transaction(() async {
+    final room = await _roomOf(projectId);
+    if (room == null) return null;
+    final layout = await _layoutOf(room.id);
+    return Design(
+      room: await _loadRoom(room),
+      items: layout == null ? const [] : await _loadItems(layout.id),
+    );
   });
+
+  /// Replaces the room and its furniture. Other layouts stay.
+  Future<void> saveDesign(int projectId, Design design) =>
+      _db.transaction(() async {
+        final row = await _roomOf(projectId);
+        if (row == null) throw const ProjectGone();
+        final room = design.room;
+        await (_db.update(_db.rooms)..where((r) => r.id.equals(row.id))).write(
+          _roomColumns(projectId, room),
+        );
+        await (_db.delete(
+          _db.roomCorners,
+        )..where((c) => c.roomId.equals(row.id))).go();
+        await (_db.delete(
+          _db.openings,
+        )..where((o) => o.roomId.equals(row.id))).go();
+        await _insertParts(row.id, room);
+        await _saveItems(row.id, design.items);
+        await _touch(projectId, const ProjectsCompanion());
+      });
+
+  Future<RoomRow?> _roomOf(int projectId) => (_db.select(
+    _db.rooms,
+  )..where((r) => r.projectId.equals(projectId))).getSingleOrNull();
+
+  Future<LayoutRow?> _layoutOf(int roomId) =>
+      (_db.select(_db.layouts)
+            ..where((l) => l.roomId.equals(roomId))
+            ..orderBy([(l) => OrderingTerm.asc(l.id)])
+            ..limit(1))
+          .getSingleOrNull();
+
+  Future<void> _saveItems(int roomId, List<Item> items) async {
+    var layoutId = (await _layoutOf(roomId))?.id;
+    if (layoutId == null) {
+      if (items.isEmpty) return;
+      // Named by the user once there is more than one layout.
+      layoutId = await _db
+          .into(_db.layouts)
+          .insert(
+            LayoutsCompanion.insert(
+              roomId: roomId,
+              name: '',
+              createdAt: DateTime.now().toUtc(),
+            ),
+          );
+    }
+    final id = layoutId;
+    await (_db.delete(_db.items)..where((i) => i.layoutId.equals(id))).go();
+    await _db.batch(
+      (batch) => batch.insertAll(_db.items, [
+        for (final item in items)
+          ItemsCompanion.insert(
+            layoutId: id,
+            catalogId: Value(item.catalogId),
+            customName: Value(item.customName),
+            widthM: item.size.width,
+            depthM: item.size.depth,
+            heightM: item.size.height,
+            xM: item.x,
+            yM: item.y,
+            zM: item.z,
+            rotationRad: item.rotation,
+            locked: Value(item.locked),
+          ),
+      ]),
+    );
+  }
+
+  Future<List<Item>> _loadItems(int layoutId) async {
+    final rows =
+        await (_db.select(_db.items)
+              ..where((i) => i.layoutId.equals(layoutId))
+              ..orderBy([(i) => OrderingTerm.asc(i.id)]))
+            .get();
+    return [
+      for (final row in rows)
+        Item(
+          catalogId: row.catalogId,
+          customName: row.customName,
+          size: ItemSize(
+            width: row.widthM,
+            depth: row.depthM,
+            height: row.heightM,
+          ),
+          x: row.xM,
+          y: row.yM,
+          z: row.zM,
+          rotation: row.rotationRad,
+          locked: row.locked,
+        ),
+    ];
+  }
 
   Future<void> rename(int id, String name) =>
       _touch(id, ProjectsCompanion(name: Value(name)));

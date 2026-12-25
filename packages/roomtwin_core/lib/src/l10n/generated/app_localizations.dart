@@ -732,6 +732,504 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That part of the room no longer exists.'**
   String get problemNoSuchPart;
+
+  /// No description provided for @itemDesk.
+  ///
+  /// In en, this message translates to:
+  /// **'Desk'**
+  String get itemDesk;
+
+  /// No description provided for @itemDeskSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small desk'**
+  String get itemDeskSmall;
+
+  /// No description provided for @itemDeskStanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Standing desk'**
+  String get itemDeskStanding;
+
+  /// No description provided for @itemDeskCornerLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'L-shaped desk, left'**
+  String get itemDeskCornerLeft;
+
+  /// No description provided for @itemDeskCornerRight.
+  ///
+  /// In en, this message translates to:
+  /// **'L-shaped desk, right'**
+  String get itemDeskCornerRight;
+
+  /// No description provided for @itemChairOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Office chair'**
+  String get itemChairOffice;
+
+  /// No description provided for @itemChairDining.
+  ///
+  /// In en, this message translates to:
+  /// **'Dining chair'**
+  String get itemChairDining;
+
+  /// No description provided for @itemStool.
+  ///
+  /// In en, this message translates to:
+  /// **'Stool'**
+  String get itemStool;
+
+  /// No description provided for @itemArmchair.
+  ///
+  /// In en, this message translates to:
+  /// **'Armchair'**
+  String get itemArmchair;
+
+  /// No description provided for @itemSofa2.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-seat sofa'**
+  String get itemSofa2;
+
+  /// No description provided for @itemSofa3.
+  ///
+  /// In en, this message translates to:
+  /// **'Three-seat sofa'**
+  String get itemSofa3;
+
+  /// No description provided for @itemTableDining.
+  ///
+  /// In en, this message translates to:
+  /// **'Dining table'**
+  String get itemTableDining;
+
+  /// No description provided for @itemTableRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round table'**
+  String get itemTableRound;
+
+  /// No description provided for @itemTableCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'Coffee table'**
+  String get itemTableCoffee;
+
+  /// No description provided for @itemMonitor24.
+  ///
+  /// In en, this message translates to:
+  /// **'24-inch monitor'**
+  String get itemMonitor24;
+
+  /// No description provided for @itemMonitor27.
+  ///
+  /// In en, this message translates to:
+  /// **'27-inch monitor'**
+  String get itemMonitor27;
+
+  /// No description provided for @itemMonitor32.
+  ///
+  /// In en, this message translates to:
+  /// **'32-inch monitor'**
+  String get itemMonitor32;
+
+  /// No description provided for @itemMonitor34Wide.
+  ///
+  /// In en, this message translates to:
+  /// **'34-inch wide monitor'**
+  String get itemMonitor34Wide;
+
+  /// No description provided for @itemMonitor49Wide.
+  ///
+  /// In en, this message translates to:
+  /// **'49-inch wide monitor'**
+  String get itemMonitor49Wide;
+
+  /// No description provided for @itemMonitor27Arm.
+  ///
+  /// In en, this message translates to:
+  /// **'27-inch monitor on an arm'**
+  String get itemMonitor27Arm;
+
+  /// No description provided for @itemPcTower.
+  ///
+  /// In en, this message translates to:
+  /// **'PC tower'**
+  String get itemPcTower;
+
+  /// No description provided for @itemLaptop.
+  ///
+  /// In en, this message translates to:
+  /// **'Laptop'**
+  String get itemLaptop;
+
+  /// No description provided for @itemSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get itemSpeaker;
+
+  /// No description provided for @itemBedSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Single bed'**
+  String get itemBedSingle;
+
+  /// No description provided for @itemBedDouble.
+  ///
+  /// In en, this message translates to:
+  /// **'Double bed'**
+  String get itemBedDouble;
+
+  /// No description provided for @itemWardrobe.
+  ///
+  /// In en, this message translates to:
+  /// **'Wardrobe'**
+  String get itemWardrobe;
+
+  /// No description provided for @itemBookcase.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookcase'**
+  String get itemBookcase;
+
+  /// No description provided for @itemShelfWall.
+  ///
+  /// In en, this message translates to:
+  /// **'Wall shelf'**
+  String get itemShelfWall;
+
+  /// No description provided for @itemDrawers.
+  ///
+  /// In en, this message translates to:
+  /// **'Drawer unit'**
+  String get itemDrawers;
+
+  /// No description provided for @itemTvStand.
+  ///
+  /// In en, this message translates to:
+  /// **'TV stand'**
+  String get itemTvStand;
+
+  /// No description provided for @itemRug.
+  ///
+  /// In en, this message translates to:
+  /// **'Rug'**
+  String get itemRug;
+
+  /// No description provided for @itemPlantFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor plant'**
+  String get itemPlantFloor;
+
+  /// No description provided for @itemPlantSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small plant'**
+  String get itemPlantSmall;
+
+  /// No description provided for @itemLampFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'Floor lamp'**
+  String get itemLampFloor;
+
+  /// No description provided for @itemLampDesk.
+  ///
+  /// In en, this message translates to:
+  /// **'Desk lamp'**
+  String get itemLampDesk;
+
+  /// No description provided for @itemLedStrip.
+  ///
+  /// In en, this message translates to:
+  /// **'LED strip'**
+  String get itemLedStrip;
+
+  /// No description provided for @itemCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get itemCustom;
+
+  /// No description provided for @categoryWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Desks'**
+  String get categoryWork;
+
+  /// No description provided for @categorySeating.
+  ///
+  /// In en, this message translates to:
+  /// **'Seating'**
+  String get categorySeating;
+
+  /// No description provided for @categoryTables.
+  ///
+  /// In en, this message translates to:
+  /// **'Tables'**
+  String get categoryTables;
+
+  /// No description provided for @categoryScreens.
+  ///
+  /// In en, this message translates to:
+  /// **'Screens and tech'**
+  String get categoryScreens;
+
+  /// No description provided for @categoryBedroom.
+  ///
+  /// In en, this message translates to:
+  /// **'Beds'**
+  String get categoryBedroom;
+
+  /// No description provided for @categoryStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get categoryStorage;
+
+  /// No description provided for @categoryDecor.
+  ///
+  /// In en, this message translates to:
+  /// **'Decor and light'**
+  String get categoryDecor;
+
+  /// No description provided for @addItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add furniture'**
+  String get addItem;
+
+  /// No description provided for @customItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own size'**
+  String get customItem;
+
+  /// No description provided for @customItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the width, depth and height of anything.'**
+  String get customItemHint;
+
+  /// No description provided for @itemWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Item width'**
+  String get itemWidth;
+
+  /// No description provided for @itemDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'Item depth'**
+  String get itemDepth;
+
+  /// No description provided for @itemHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Item height'**
+  String get itemHeight;
+
+  /// No description provided for @itemRaised.
+  ///
+  /// In en, this message translates to:
+  /// **'Height above floor'**
+  String get itemRaised;
+
+  /// No description provided for @screenDiagonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen diagonal'**
+  String get screenDiagonal;
+
+  /// No description provided for @typeDiagonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a number of inches, such as 27.'**
+  String get typeDiagonal;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @editSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit size'**
+  String get editSize;
+
+  /// No description provided for @rotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate'**
+  String get rotate;
+
+  /// No description provided for @lock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get lock;
+
+  /// No description provided for @unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlock;
+
+  /// No description provided for @duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get duplicate;
+
+  /// No description provided for @furniture.
+  ///
+  /// In en, this message translates to:
+  /// **'Furniture'**
+  String get furniture;
+
+  /// No description provided for @spare.
+  ///
+  /// In en, this message translates to:
+  /// **'{length} to spare'**
+  String spare(String length);
+
+  /// No description provided for @spareNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing to spare'**
+  String get spareNothing;
+
+  /// No description provided for @tooWide.
+  ///
+  /// In en, this message translates to:
+  /// **'{length} too wide'**
+  String tooWide(String length);
+
+  /// No description provided for @tooDeep.
+  ///
+  /// In en, this message translates to:
+  /// **'{length} too deep'**
+  String tooDeep(String length);
+
+  /// No description provided for @tooTall.
+  ///
+  /// In en, this message translates to:
+  /// **'{length} too tall'**
+  String tooTall(String length);
+
+  /// No description provided for @fitYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Fits with {detail}'**
+  String fitYes(String detail);
+
+  /// No description provided for @fitTight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tight: {detail}'**
+  String fitTight(String detail);
+
+  /// No description provided for @fitNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn\'t fit: {detail}'**
+  String fitNo(String detail);
+
+  /// No description provided for @fitTightHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure this space with a tape to be sure.'**
+  String get fitTightHelp;
+
+  /// No description provided for @overlapsWall.
+  ///
+  /// In en, this message translates to:
+  /// **'In the wall by {length}. Move it.'**
+  String overlapsWall(String length);
+
+  /// No description provided for @overlapsItem.
+  ///
+  /// In en, this message translates to:
+  /// **'In the same place as {name}. Move it {length}.'**
+  String overlapsItem(String name, String length);
+
+  /// No description provided for @blocksDoor.
+  ///
+  /// In en, this message translates to:
+  /// **'A door cannot open or be reached.'**
+  String get blocksDoor;
+
+  /// No description provided for @coversWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Covers {length} of a window.'**
+  String coversWindow(String length);
+
+  /// No description provided for @sticksOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticks out {length} past what it stands on.'**
+  String sticksOut(String length);
+
+  /// No description provided for @deliveryYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes through the door with {length} to spare.'**
+  String deliveryYes(String length);
+
+  /// No description provided for @deliveryTilted.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes through the door leaning over, {length} to spare.'**
+  String deliveryTilted(String length);
+
+  /// No description provided for @deliveryTight.
+  ///
+  /// In en, this message translates to:
+  /// **'May not go through the door. Too close to tell.'**
+  String get deliveryTight;
+
+  /// No description provided for @deliveryNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Too big for the door by {length}.'**
+  String deliveryNo(String length);
+
+  /// No description provided for @deliveryNoDoor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the door to check whether it can be carried in.'**
+  String get deliveryNoDoor;
+
+  /// No description provided for @deliveryEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate for a box this size. Corridors and stairs are not checked.'**
+  String get deliveryEstimate;
+
+  /// No description provided for @noPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'No free place for {name}. It is in the middle for now.'**
+  String noPlace(String name);
+
+  /// No description provided for @problemItemSize.
+  ///
+  /// In en, this message translates to:
+  /// **'That size is not possible. Check the number and its unit.'**
+  String get problemItemSize;
+
+  /// No description provided for @sizeOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} × {depth} × {height}'**
+  String sizeOf(String width, String depth, String height);
 }
 
 class _AppLocalizationsDelegate
