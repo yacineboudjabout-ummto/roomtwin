@@ -1,6 +1,6 @@
 # 0004: Visual direction
 
-Status: proposed, 2026-12-25. Open `docs/design/direction.html` in a browser to see it.
+Status: accepted, 2026-12-25. Open `docs/design/direction.html` in a browser to see it.
 
 **Idea.** The table where someone plans before cutting. Light theme is cool drafting film with graphite lines. Dark theme is the deep green of a cutting mat.
 

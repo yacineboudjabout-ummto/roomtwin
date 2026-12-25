@@ -1,6 +1,6 @@
 # 0003: How uncertainty decides a fit
 
-Status: proposed, 2026-12-25
+Status: accepted, 2026-12-25
 
 ## The problem
 

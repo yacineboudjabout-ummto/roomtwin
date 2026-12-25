@@ -1,10 +1,10 @@
 # 0001: Renderer
 
-Status: proposed, 2026-12-25
+Status: accepted, 2026-12-25
 
 ## Decision
 
-Use Filament through `thermion_flutter` 0.8.0, behind our own `SceneRenderer` interface. Keep `flutter_scene` as the replacement. Confirm with frame times from a real phone before Phase 2 builds on it.
+Use Filament through `thermion_flutter` 0.8.0, behind our own `SceneRenderer` interface. Keep `flutter_scene` as the replacement. Confirm with frame times from a real phone during Phase 2. That check was moved there.
 
 ## What changed since the specification
 
