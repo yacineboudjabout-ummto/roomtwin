@@ -1,0 +1,140 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:roomtwin_core/src/data/app_database.dart';
+import 'package:roomtwin_core/src/data/project_repository.dart';
+
+import '../support/rooms.dart';
+
+void main() {
+  late AppDatabase db;
+  late ProjectRepository repository;
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+    repository = ProjectRepository(db);
+  });
+  tearDown(() => db.close());
+
+  test('a saved room comes back exactly as it was', () async {
+    final room = rectangularRoom();
+    final id = await repository.create(name: 'Bedroom', room: room);
+
+    final loaded = await repository.watchProject(id).first;
+
+    expect(loaded!.name, 'Bedroom');
+    expect(loaded.isSample, isFalse);
+    expect(loaded.room, room);
+  });
+
+  test('corner order survives, because it defines the walls', () async {
+    final room = rectangularRoom();
+    final id = await repository.create(name: 'A', room: room);
+    final loaded = await repository.watchProject(id).first;
+    expect(loaded!.room.corners, orderedEquals(room.corners));
+  });
+
+  test('the list updates by itself, newest first', () async {
+    final names = repository.watchProjects().map(
+      (list) => list.map((p) => p.name).toList(),
+    );
+    final seen = expectLater(
+      names,
+      emitsInOrder([
+        isEmpty,
+        ['First'],
+        ['Second', 'First'],
+      ]),
+    );
+    await pumpEventQueue();
+    await repository.create(name: 'First', room: rectangularRoom());
+    await pumpEventQueue();
+    await repository.create(name: 'Second', room: rectangularRoom());
+    await seen;
+  });
+
+  test('deleting a project removes everything that belonged to it', () async {
+    final id = await repository.create(name: 'A', room: rectangularRoom());
+    final roomId = (await db.select(db.rooms).getSingle()).id;
+    final layoutId = await db
+        .into(db.layouts)
+        .insert(
+          LayoutsCompanion.insert(
+            roomId: roomId,
+            name: 'Current',
+            createdAt: DateTime(2026),
+          ),
+        );
+    await db
+        .into(db.items)
+        .insert(
+          ItemsCompanion.insert(
+            layoutId: layoutId,
+            catalogId: const Value('desk'),
+            widthM: 1.6,
+            depthM: 0.8,
+            heightM: 0.74,
+            xM: 1,
+            yM: 0,
+            zM: 1,
+            rotationRad: 0,
+          ),
+        );
+
+    await repository.delete(id);
+
+    expect(await repository.watchProject(id).first, isNull);
+    for (final table in db.allTables) {
+      expect(
+        await db.select(table).get(),
+        isEmpty,
+        reason: table.actualTableName,
+      );
+    }
+  });
+
+  test('an item with a size of zero is refused by the database', () async {
+    await repository.create(name: 'A', room: rectangularRoom());
+    final roomId = (await db.select(db.rooms).getSingle()).id;
+    final layoutId = await db
+        .into(db.layouts)
+        .insert(
+          LayoutsCompanion.insert(
+            roomId: roomId,
+            name: 'L',
+            createdAt: DateTime(2026),
+          ),
+        );
+    await expectLater(
+      db
+          .into(db.items)
+          .insert(
+            ItemsCompanion.insert(
+              layoutId: layoutId,
+              widthM: 0,
+              depthM: 1,
+              heightM: 1,
+              xM: 0,
+              yM: 0,
+              zM: 0,
+              rotationRad: 0,
+            ),
+          ),
+      throwsA(isA<Exception>()),
+    );
+  });
+
+  test('opening the sample twice does not create two copies', () async {
+    final a = await repository.openSample(
+      name: 'Sample',
+      room: rectangularRoom(),
+    );
+    final b = await repository.openSample(
+      name: 'Sample',
+      room: rectangularRoom(),
+    );
+    expect(b, a);
+    final list = await repository.watchProjects().first;
+    expect(list.single.isSample, isTrue);
+  });
+}

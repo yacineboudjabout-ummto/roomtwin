@@ -1,0 +1,20 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - lib/src/engine/generated/**
+    - lib/src/l10n/generated/**
+    - test/data/generated/**
+    - build/**
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+linter:
+  rules:
+    - directives_ordering
+    - discarded_futures
+    - prefer_final_locals
+    - unawaited_futures
