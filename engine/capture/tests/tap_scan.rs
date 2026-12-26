@@ -1,0 +1,339 @@
+//! Scanning a room by marking its corners.
+
+mod common;
+
+use capture::{Anchor, Hint, Marked, Plane, Refusal, TapScan, Tracking};
+use common::*;
+use geometry::{RoomError, floor_area};
+use glam::{DVec2, DVec3};
+use proptest::prelude::*;
+
+const RECTANGLE: [(f64, f64); 4] = [(-1.0, -2.0), (3.2, -2.0), (3.2, 1.1), (-1.0, 1.1)];
+
+fn lengths(corners: &[DVec2]) -> Vec<f64> {
+    (0..corners.len())
+        .map(|i| corners[i].distance(corners[(i + 1) % corners.len()]))
+        .collect()
+}
+
+#[test]
+fn a_perfect_scan_gives_the_exact_room() {
+    let mut phone = Phone::new();
+    phone.walk(&RECTANGLE, 2.5);
+    let room = phone.scan.result(None).unwrap();
+    for (got, want) in lengths(&room.corners).iter().zip([4.2, 3.1, 4.2, 3.1]) {
+        assert!((got - want).abs() < 1e-6, "{got} {want}");
+    }
+    assert!((room.ceiling_height - 2.5).abs() < 1e-6);
+}
+
+#[test]
+fn the_room_starts_at_zero_with_its_first_wall_along_x() {
+    let turned: Vec<_> = RECTANGLE
+        .iter()
+        .map(|&(x, z)| {
+            let p = DVec2::from_angle(0.7).rotate(DVec2::new(x, z));
+            (p.x, p.y)
+        })
+        .collect();
+    let mut phone = Phone::new();
+    phone.walk(&turned, 2.5);
+    let corners = phone.scan.result(None).unwrap().corners;
+    assert!(corners[0].length() < 1e-9);
+    assert!((corners[1] - DVec2::new(4.2, 0.0)).length() < 1e-6);
+}
+
+#[test]
+fn walking_round_the_other_way_gives_the_same_room() {
+    let mut backwards = RECTANGLE;
+    backwards.reverse();
+    let mut phone = Phone::new();
+    phone.walk(&backwards, 2.5);
+    let corners = phone.scan.result(None).unwrap().corners;
+    assert!((floor_area(&corners).unwrap() - 13.02).abs() < 1e-6);
+    assert!(geometry::signed_area(&corners).unwrap() > 0.0);
+}
+
+#[test]
+fn hands_that_shake_still_give_a_room_within_its_stated_error() {
+    let mut phone = Phone::new();
+    phone.shake = 0.004;
+    phone.walk(&RECTANGLE, 2.5);
+    let room = phone.scan.result(None).unwrap();
+    let u = room.corner_uncertainty * 2f64.sqrt();
+    for (got, want) in lengths(&room.corners).iter().zip([4.2, 3.1, 4.2, 3.1]) {
+        assert!((got - want).abs() < u, "{got} {want} +-{u}");
+    }
+    assert!((room.ceiling_height - 2.5).abs() < room.ceiling_uncertainty);
+}
+
+#[test]
+fn an_l_shaped_room_works_too() {
+    let l = [
+        (0.0, 0.0),
+        (4.0, 0.0),
+        (4.0, 2.5),
+        (2.0, 2.5),
+        (2.0, 4.0),
+        (0.0, 4.0),
+    ];
+    let mut phone = Phone::new();
+    phone.walk(&l, 2.4);
+    let room = phone.scan.result(None).unwrap();
+    assert_eq!(room.corners.len(), 6);
+    assert!((floor_area(&room.corners).unwrap() - 13.0).abs() < 1e-6);
+}
+
+#[test]
+fn a_corner_far_away_is_less_certain_and_asks_to_step_closer() {
+    let mut phone = Phone::new();
+    let corner = DVec3::new(0.0, FLOOR, 0.0);
+    let near = phone.aim(DVec3::new(1.0, 0.0, 0.0), corner);
+    let far = phone.aim(DVec3::new(2.8, 0.0, 0.0), corner);
+    let too_far = phone.aim(DVec3::new(5.0, 0.0, 0.0), corner);
+    assert!(near.aim.unwrap().uncertainty < 0.02);
+    assert!(far.aim.unwrap().uncertainty > 2.0 * near.aim.unwrap().uncertainty);
+    assert_eq!(near.hint, Hint::MarkCorner);
+    assert_eq!(too_far.hint, Hint::StepCloser);
+    assert_eq!(phone.scan.mark(), Err(Refusal::TooFar));
+}
+
+#[test]
+fn nothing_can_be_marked_before_the_floor_is_found() {
+    let mut phone = Phone::new();
+    phone.planes.clear();
+    let view = phone.aim(DVec3::ZERO, DVec3::new(1.0, FLOOR, 0.0));
+    assert_eq!(view.hint, Hint::FindFloor);
+    assert!(view.aim.is_none());
+    assert_eq!(phone.scan.mark(), Err(Refusal::NoFloor));
+}
+
+#[test]
+fn a_table_is_not_the_floor() {
+    let table = Plane {
+        id: 2,
+        faces_up: true,
+        height: -0.65,
+        area: 6.0,
+    };
+    let ceiling = Plane {
+        id: 3,
+        faces_up: false,
+        height: -1.9,
+        area: 9.0,
+    };
+    let speck = Plane {
+        id: 4,
+        faces_up: true,
+        height: -2.5,
+        area: 0.02,
+    };
+    let mut phone = Phone::new();
+    phone.planes = vec![table, ceiling, speck, floor_plane()];
+    let view = phone.aim(DVec3::ZERO, DVec3::new(1.0, FLOOR, 0.0));
+    assert_eq!(view.floor, Some(FLOOR));
+}
+
+#[test]
+fn corners_marked_on_a_table_by_mistake_move_down_when_the_floor_is_found() {
+    let table = Plane {
+        id: 2,
+        faces_up: true,
+        height: -0.7,
+        area: 1.0,
+    };
+    let mut phone = Phone::new();
+    phone.planes = vec![table];
+    phone.mark_corner((0.0, 0.0), (2.0, 2.0));
+    phone.planes = vec![table, floor_plane()];
+    let view = phone.aim(DVec3::new(1.0, 0.0, 1.0), DVec3::new(2.0, FLOOR, 0.0));
+    assert!(
+        (view.corners[0] - DVec3::new(0.0, FLOOR, 0.0)).length() < 1e-6,
+        "{}",
+        view.corners[0]
+    );
+}
+
+#[test]
+fn marks_follow_the_phone_when_it_corrects_itself() {
+    let mut phone = Phone::new();
+    phone.mark_corner((0.0, 0.0), (2.0, 2.0));
+    // ARCore moves its anchors when it learns more about the room.
+    phone.anchors[0].position += DVec3::new(0.05, 0.0, -0.02);
+    let view = phone.aim(DVec3::new(1.0, 0.0, 1.0), DVec3::new(2.0, FLOOR, 0.0));
+    assert!((view.corners[0] - DVec3::new(0.05, FLOOR, -0.02)).length() < 1e-6);
+}
+
+#[test]
+fn a_moving_phone_has_to_hold_still_first() {
+    let mut phone = Phone::new();
+    let mut hint = None;
+    for i in 0..20 {
+        let x = f64::from(i) * 0.03;
+        hint = Some(
+            phone
+                .frame(looking(
+                    DVec3::new(0.0, 0.0, 1.0),
+                    DVec3::new(x, FLOOR, 0.0),
+                ))
+                .hint,
+        );
+    }
+    assert_eq!(hint, Some(Hint::HoldStill));
+    assert_eq!(phone.scan.mark(), Err(Refusal::Moving));
+}
+
+#[test]
+fn pointing_up_or_level_asks_for_the_floor() {
+    let mut phone = Phone::new();
+    let view = phone.aim(DVec3::ZERO, DVec3::new(1.0, 0.2, 0.0));
+    assert_eq!(view.hint, Hint::PointAtFloor);
+    assert_eq!(phone.scan.mark(), Err(Refusal::NotOnFloor));
+}
+
+#[test]
+fn trouble_with_tracking_comes_before_everything_else() {
+    let mut phone = Phone::new();
+    for (tracking, hint) in [
+        (Tracking::Starting, Hint::MoveSlowly),
+        (Tracking::TooFast, Hint::SlowDown),
+        (Tracking::TooDark, Hint::TooDark),
+        (Tracking::TooPlain, Hint::TooPlain),
+        (Tracking::Lost, Hint::Lost),
+    ] {
+        phone.tracking = tracking;
+        assert_eq!(
+            phone.aim(DVec3::ZERO, DVec3::new(1.0, FLOOR, 0.0)).hint,
+            hint
+        );
+        assert_eq!(phone.scan.mark(), Err(Refusal::NotTracking));
+    }
+}
+
+#[test]
+fn hints_do_not_flicker() {
+    let mut phone = Phone::new();
+    phone.aim(DVec3::new(1.0, 0.0, 0.0), DVec3::new(0.0, FLOOR, 0.0));
+    // One bad frame is not worth a new instruction.
+    phone.tracking = Tracking::TooFast;
+    let camera = looking(DVec3::new(1.0, 0.0, 0.0), DVec3::new(0.0, FLOOR, 0.0));
+    assert_eq!(phone.frame(camera).hint, Hint::MarkCorner);
+    phone.tracking = Tracking::Good;
+    assert_eq!(phone.frame(camera).hint, Hint::MarkCorner);
+}
+
+#[test]
+fn returning_to_the_first_corner_closes_the_room() {
+    let mut phone = Phone::new();
+    for c in &RECTANGLE[..3] {
+        phone.mark_corner(*c, (1.0, -0.5));
+    }
+    // 15 cm off is still the first corner.
+    let view = phone.aim(DVec3::new(0.0, 0.0, -1.3), DVec3::new(-0.9, FLOOR, -1.9));
+    assert_eq!(view.hint, Hint::CloseRoom);
+    assert!(view.aim.unwrap().closes);
+    assert_eq!(phone.scan.mark(), Ok(Marked::Closed));
+    assert_eq!(phone.scan.corner_count(), 3);
+}
+
+#[test]
+fn two_corners_cannot_be_closed_and_the_same_corner_cannot_be_marked_twice() {
+    let mut phone = Phone::new();
+    phone.mark_corner(RECTANGLE[0], (1.0, -0.5));
+    phone.aim(DVec3::new(0.0, 0.0, -1.3), DVec3::new(-1.0, FLOOR, -2.0));
+    assert_eq!(phone.scan.mark(), Err(Refusal::TooClose));
+}
+
+#[test]
+fn walls_that_would_cross_are_refused_when_closing() {
+    let mut phone = Phone::new();
+    for c in [(0.0, 0.0), (3.0, 3.0), (3.0, 0.0), (0.2, 2.6)] {
+        phone.mark_corner(c, (1.5, 1.4));
+    }
+    phone.aim(DVec3::new(0.8, 0.0, 0.8), DVec3::new(0.0, FLOOR, 0.0));
+    assert_eq!(phone.scan.mark(), Err(Refusal::Room(RoomError::WallsCross)));
+}
+
+#[test]
+fn undo_steps_back_through_ceiling_closing_and_corners() {
+    let mut phone = Phone::new();
+    phone.walk(&RECTANGLE, 2.5);
+    assert_eq!(phone.scan.undo(), None);
+    assert!(phone.scan.result(None).is_err(), "the ceiling is gone");
+    assert_eq!(phone.scan.undo(), None);
+    assert!(
+        phone.scan.result(Some(2.5)).is_err(),
+        "the room is open again"
+    );
+    let removed = phone.scan.undo();
+    assert_eq!(removed, Some(phone.anchors[3].id));
+    assert_eq!(phone.scan.corner_count(), 3);
+}
+
+#[test]
+fn the_ceiling_must_be_aimed_at_right_above_a_corner() {
+    let mut phone = Phone::new();
+    for c in RECTANGLE {
+        phone.mark_corner(c, (1.0, -0.5));
+    }
+    phone.mark_corner(RECTANGLE[0], (1.0, -0.5));
+    let eye = DVec3::new(1.0, 0.0, -0.5);
+    let view = phone.aim(eye, DVec3::new(1.0, 1.1, -2.0));
+    assert_eq!(view.hint, Hint::AimAboveCorner);
+    assert_eq!(phone.scan.mark(), Err(Refusal::NotAboveCorner));
+    let view = phone.aim(eye, DVec3::new(3.2, 1.1, -2.0));
+    assert_eq!(view.hint, Hint::MarkCeiling);
+    assert!((view.ceiling.unwrap().height - 2.5).abs() < 1e-6);
+}
+
+#[test]
+fn a_typed_ceiling_replaces_a_measured_one() {
+    let mut phone = Phone::new();
+    phone.walk(&RECTANGLE, 2.5);
+    let room = phone.scan.result(Some(2.41)).unwrap();
+    assert!((room.ceiling_height - 2.41).abs() < 1e-12);
+    assert!((room.ceiling_uncertainty - 0.005).abs() < 1e-12);
+}
+
+#[test]
+fn a_lost_anchor_keeps_its_last_place() {
+    let mut phone = Phone::new();
+    phone.mark_corner((0.0, 0.0), (2.0, 2.0));
+    phone.anchors.clear();
+    phone.anchors.push(Anchor {
+        id: 99,
+        position: DVec3::ONE,
+    });
+    let view = phone.aim(DVec3::new(1.0, 0.0, 1.0), DVec3::new(2.0, FLOOR, 0.0));
+    assert!((view.corners[0] - DVec3::new(0.0, FLOOR, 0.0)).length() < 1e-6);
+}
+
+#[test]
+fn an_empty_scan_has_no_result() {
+    assert!(TapScan::new(false).result(Some(2.5)).is_err());
+}
+
+proptest! {
+    #[test]
+    fn rooms_of_any_size_come_out_right(
+        w in 1.8f64..7.0, d in 1.8f64..7.0, h in 2.1f64..3.5,
+        x in -3.0f64..3.0, z in -3.0f64..3.0, turn in 0.0f64..6.3, shake in 0.0f64..0.003,
+    ) {
+        let corners: Vec<_> = [(0.0, 0.0), (w, 0.0), (w, d), (0.0, d)]
+            .iter()
+            .map(|&(a, b)| {
+                let p = DVec2::from_angle(turn).rotate(DVec2::new(a, b)) + DVec2::new(x, z);
+                (p.x, p.y)
+            })
+            .collect();
+        let mut phone = Phone::new();
+        phone.shake = shake;
+        phone.walk(&corners, h);
+        let room = phone.scan.result(None).unwrap();
+        let u = room.corner_uncertainty * 2f64.sqrt() + 1e-6;
+        for (got, want) in lengths(&room.corners).iter().zip([w, d, w, d]) {
+            prop_assert!((got - want).abs() < u);
+        }
+        prop_assert!((room.ceiling_height - h).abs() < room.ceiling_uncertainty + 1e-6);
+    }
+}
