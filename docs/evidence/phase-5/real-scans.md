@@ -11,10 +11,10 @@ Black and orange: surfaces the phone saw, above and below 1.2 m. Blue: where the
 | | Automatic | Marked corners, earlier scans |
 |---|---|---|
 | Width | 156 cm | 156, 157, 153 cm |
-| Length | 489 cm | 378 cm, or 488 cm with a side part of 110 cm |
+| Length | 489 cm | 378 cm, or 491 cm with a side part |
 | Ceiling | not clear, so the app asks | 283 to 302 cm |
 
-That the two lengths belong together is inferred from the 11:36 scan, which has walls of 376 cm and 110 cm in line.
+That the two lengths belong together is inferred from the 11:36 scan, which has walls of 381 cm and 110 cm in line, 491 cm in all.
 
 The side part was not walked into, so its opening is drawn as wall.
 
