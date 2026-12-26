@@ -252,6 +252,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     view: latest?.$2,
                     found: _scan.found,
                     isDepthMissing: _scan.isDepthMissing,
+                    isTooLow: _scan.isTooLow,
                     isHot: latest?.$1.isHot ?? false,
                     problem: _scan.problem,
                     onFinish: () => unawaited(_finishFound()),

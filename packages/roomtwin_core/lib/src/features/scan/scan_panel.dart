@@ -150,6 +150,7 @@ class AutoScanPanel extends StatelessWidget {
     required this.view,
     required this.found,
     required this.isDepthMissing,
+    required this.isTooLow,
     required this.isHot,
     required this.problem,
     required this.onFinish,
@@ -160,6 +161,7 @@ class AutoScanPanel extends StatelessWidget {
   final ScanView? view;
   final FoundRoom? found;
   final bool isDepthMissing;
+  final bool isTooLow;
   final bool isHot;
   final ScanProblem? problem;
   final VoidCallback onFinish;
@@ -188,6 +190,7 @@ class AutoScanPanel extends StatelessWidget {
                   view?.hint,
                   found,
                   isDepthMissing: isDepthMissing,
+                  isTooLow: isTooLow,
                 ),
                 style: text.titleMedium,
               ),

@@ -28,6 +28,7 @@ String autoHintText(
   ScanHint? hint,
   FoundRoom? found, {
   required bool isDepthMissing,
+  required bool isTooLow,
 }) => switch (hint) {
   null ||
   ScanHint.moveSlowly ||
@@ -37,6 +38,7 @@ String autoHintText(
   ScanHint.lost ||
   ScanHint.findFloor => hintText(l10n, hint ?? ScanHint.moveSlowly),
   _ when found == null && isDepthMissing => l10n.autoNoDepth,
+  _ when found == null && isTooLow => l10n.autoLookHigher,
   _ when found == null => l10n.autoLookAround,
   _ when found.walls.any((wall) => wall.guessed) => l10n.autoShowGuessed,
   _ => l10n.autoComplete,

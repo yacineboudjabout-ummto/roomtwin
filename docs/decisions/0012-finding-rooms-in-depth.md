@@ -24,6 +24,12 @@ Depth from motion sees little on blank walls. Where no wall was seen, the room e
 
 The app never presents a guessed wall as measured.
 
+## What the first real scans changed (2026-12-26, POCO X4 GT)
+
+- Depth images arrive later than the frame they belong to. Only a changed timestamp marks new data. Our first version threw them all away.
+- A scan held too low gave an outline that left out part of the user's own path. An outline must now contain at least 80% of the way, and too little seen above 1.2 m asks the user to look higher.
+- The ceiling was a blur, not a layer: 276 cm, where marked corners gave 283 to 302 cm. A ceiling without a clear layer is now asked for instead.
+
 ## When there is no room
 
 "Mark corners instead" continues in the same scan with the same floor. The specification also asks to keep good walls when moving to corner marking. That is not done yet: it would need marks that snap to found walls.
@@ -37,5 +43,6 @@ The app never presents a guessed wall as measured.
 
 ## Limits
 
+- An opening to another room that was not looked through is drawn as wall. The user can mark it as a passage.
 - A cupboard up to the ceiling looks like a wall, because it is one to the camera.
 - Tested noise is 0.2% to 2% of the distance squared, in metres. Real depth may be worse.
