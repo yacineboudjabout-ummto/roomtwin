@@ -120,12 +120,12 @@ rust.EngineRoom toEngineRoom(Room room) => rust.EngineRoom(
   ],
 );
 
-List<Corner> _corners(rust.EngineRoom room) => [
+List<Corner> cornersOf(rust.EngineRoom room) => [
   for (final p in room.corners) Corner(p.x, p.z),
 ];
 
 Room _drawn(rust.EngineRoom room) => Room(
-  corners: _corners(room),
+  corners: cornersOf(room),
   cornerUncertainty: _drawnCornerUncertainty,
   scaleUncertainty: 0,
   ceilingHeight: Measurement(
@@ -140,7 +140,7 @@ Room _drawn(rust.EngineRoom room) => Room(
 /// Rust keeps the order of the openings, so each one gets its new place and
 /// keeps its kind, hinge and swing.
 Room _edited(Room before, rust.EngineRoom after) => before.copyWith(
-  corners: _corners(after),
+  corners: cornersOf(after),
   openings: [
     for (final (index, o) in before.openings.indexed)
       o.copyWith(

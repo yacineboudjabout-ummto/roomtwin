@@ -18,4 +18,5 @@ String problemText(AppLocalizations l10n, EngineProblem problem) =>
       EngineProblem.cornerHoldsOpening => l10n.problemCornerHoldsOpening,
       EngineProblem.noSuchPart => l10n.problemNoSuchPart,
       EngineProblem.itemSizeOutOfRange => l10n.problemItemSize,
+      EngineProblem.scanUnfinished => l10n.problemScanUnfinished,
     };

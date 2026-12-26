@@ -652,6 +652,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette taille est impossible. Vérifiez le nombre et l’unité.';
 
   @override
+  String get problemScanUnfinished =>
+      'Le relevé n’est pas terminé. Marquez chaque coin et le plafond.';
+
+  @override
   String sizeOf(String width, String depth, String height) {
     return '$width × $depth × $height';
   }

@@ -1225,6 +1225,12 @@ abstract class AppLocalizations {
   /// **'That size is not possible. Check the number and its unit.'**
   String get problemItemSize;
 
+  /// No description provided for @problemScanUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan is not finished. Mark every corner and the ceiling.'**
+  String get problemScanUnfinished;
+
   /// No description provided for @sizeOf.
   ///
   /// In en, this message translates to:

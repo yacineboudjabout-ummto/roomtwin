@@ -380,6 +380,7 @@
     }
   },
   "problemItemSize": "That size is not possible. Check the number and its unit.",
+  "problemScanUnfinished": "The scan is not finished. Mark every corner and the ceiling.",
   "sizeOf": "{width} × {depth} × {height}",
   "@sizeOf": {
     "placeholders": {

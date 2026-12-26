@@ -1,5 +1,6 @@
 //! Errors as Dart sees them.
 
+use capture::ScanError;
 use geometry::{OutlineError, RoomError};
 
 /// What is wrong, for the UI to translate.
@@ -19,6 +20,7 @@ pub enum EngineProblem {
     CornerHoldsOpening,
     NoSuchPart,
     ItemSizeOutOfRange,
+    ScanUnfinished,
 }
 
 /// The problem, and an English detail for logs.
@@ -63,6 +65,18 @@ impl From<RoomError> for EngineFailure {
         Self {
             problem,
             detail: error.to_string(),
+        }
+    }
+}
+
+impl From<ScanError> for EngineFailure {
+    fn from(error: ScanError) -> Self {
+        match error {
+            ScanError::Room(error) => error.into(),
+            ScanError::NotClosed | ScanError::NoCeiling => Self {
+                problem: EngineProblem::ScanUnfinished,
+                detail: error.to_string(),
+            },
         }
     }
 }

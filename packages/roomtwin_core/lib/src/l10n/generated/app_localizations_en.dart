@@ -649,6 +649,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'That size is not possible. Check the number and its unit.';
 
   @override
+  String get problemScanUnfinished =>
+      'The scan is not finished. Mark every corner and the ceiling.';
+
+  @override
   String sizeOf(String width, String depth, String height) {
     return '$width × $depth × $height';
   }

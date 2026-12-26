@@ -337,3 +337,63 @@ proptest! {
         prop_assert!((room.ceiling_height - h).abs() < room.ceiling_uncertainty + 1e-6);
     }
 }
+
+/// Turns the phone away from its target a little more with every frame.
+fn turn_away(phone: &mut Phone, eye: DVec3, target: DVec3, frames: u32, step: f64) {
+    for i in 1..=frames {
+        let mut camera = looking(eye, target);
+        camera.rotation *= glam::DQuat::from_rotation_x(step * f64::from(i));
+        phone.frame(camera);
+    }
+}
+
+#[test]
+fn the_jolt_of_pressing_the_button_does_not_spoil_a_mark() {
+    let mut phone = Phone::new();
+    let (eye, target) = (DVec3::new(1.0, 0.0, 0.5), DVec3::new(0.0, FLOOR, 0.0));
+    phone.aim(eye, target);
+    // Four images, 0.13 s, in which the phone tips by 1.6 degrees.
+    turn_away(&mut phone, eye, target, 4, 0.007);
+    let Ok(Marked::Corner { at, .. }) = phone.scan.mark() else {
+        panic!("the mark was refused");
+    };
+    assert!(at.distance(target) < 0.005, "{at}");
+}
+
+#[test]
+fn a_target_left_behind_is_not_marked() {
+    let mut phone = Phone::new();
+    let (eye, target) = (DVec3::new(1.0, 0.0, 0.5), DVec3::new(0.0, FLOOR, 0.0));
+    phone.aim(eye, target);
+    turn_away(&mut phone, eye, target, 12, 0.02);
+    assert_eq!(phone.scan.mark(), Err(Refusal::Moving));
+}
+
+#[test]
+fn a_straightened_room_keeps_its_place_and_errors() {
+    let mut phone = Phone::new();
+    phone.walk(&[(1.0, 1.0), (5.0, 1.03), (4.98, 4.0), (1.0, 4.02)], 2.5);
+    let room = phone.scan.result(None).unwrap();
+    let square = room.clone().straightened();
+    assert!(square.corners[0].length() < 1e-9);
+    assert!(square.corners[1].y.abs() < 1e-9 && square.corners[1].x > 0.0);
+    assert!((square.corners[2].x - square.corners[1].x).abs() < 1e-9);
+    assert!((square.corners[2].y - square.corners[3].y).abs() < 1e-9);
+    assert_eq!(square.corner_uncertainty, room.corner_uncertainty);
+    assert_eq!(square.ceiling_height, room.ceiling_height);
+}
+
+#[test]
+fn a_live_wall_is_as_uncertain_as_the_finished_one() {
+    let mut phone = Phone::new();
+    let (first, second) = ((0.0, 0.0), (4.0, 0.0));
+    phone.mark_corner(first, (2.0, 1.5));
+    let eye = DVec3::new(3.0, 0.0, 0.7);
+    let aim = phone
+        .aim(eye, DVec3::new(second.0, FLOOR, second.1))
+        .aim
+        .unwrap();
+    assert!((aim.wall.unwrap() - 4.0).abs() < 1e-6);
+    // 3% of 4 m, and a little for each mark.
+    assert!(aim.wall_uncertainty > 0.12 && aim.wall_uncertainty < 0.14);
+}

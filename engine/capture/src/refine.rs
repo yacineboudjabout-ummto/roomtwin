@@ -1,14 +1,10 @@
 use std::f64::consts::FRAC_PI_2;
 
-use geometry::{RoomError, RoomShape, WallOpening};
+use geometry::{RoomError, RoomShape};
 use glam::DVec2;
 
 /// Walls this close to a right angle are meant to have one: 4 degrees.
 const SQUARE_WITHIN: f64 = 0.07;
-
-/// Straightening that moves a corner further than this has misunderstood the
-/// room, and is dropped.
-const MAX_MOVE_M: f64 = 0.15;
 
 /// How far the numbers of a room may be off.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -19,13 +15,16 @@ pub struct Calibration {
     pub scale: f64,
     /// Ceiling height, in metres.
     pub ceiling_m: f64,
-    /// What every length was multiplied by.
+    /// The ceiling height came from a tape, not from the scan.
+    pub ceiling_typed: bool,
+    /// What every scanned length was multiplied by.
     pub factor: f64,
 }
 
 /// Makes the whole room larger or smaller so that one wall has the length a
 /// tape measure gave. Corners stay as uncertain as they were: scaling cannot
-/// repair a mark that was off.
+/// repair a mark that was off. Doors, windows and a typed ceiling height came
+/// from a tape, so they keep their sizes.
 pub fn calibrate(
     room: &RoomShape,
     before: Calibration,
@@ -42,18 +41,12 @@ pub fn calibrate(
     let factor = real / room.wall_length(wall);
     let after = RoomShape {
         corners: room.corners.iter().map(|c| *c * factor).collect(),
-        ceiling_height: room.ceiling_height * factor,
-        openings: room
-            .openings
-            .iter()
-            .map(|o| WallOpening {
-                wall: o.wall,
-                offset: o.offset * factor,
-                width: o.width * factor,
-                height: o.height * factor,
-                sill: o.sill * factor,
-            })
-            .collect(),
+        ceiling_height: if before.ceiling_typed {
+            room.ceiling_height
+        } else {
+            room.ceiling_height * factor
+        },
+        openings: room.openings.clone(),
     };
     after.check()?;
     // The wall was marked at both ends, and the tape was read once.
@@ -61,15 +54,20 @@ pub fn calibrate(
     let scale = (error / real).min(before.scale);
     // The ceiling had its own aiming error and a share of the scale error.
     let aiming = before.ceiling_m.powi(2) - (before.scale * room.ceiling_height).powi(2);
-    let ceiling_m = (aiming.max(0.0) + (scale * after.ceiling_height).powi(2))
-        .sqrt()
-        .min(before.ceiling_m);
+    let ceiling_m = if before.ceiling_typed {
+        before.ceiling_m
+    } else {
+        (aiming.max(0.0) + (scale * after.ceiling_height).powi(2))
+            .sqrt()
+            .min(before.ceiling_m)
+    };
     Ok((
         after,
         Calibration {
             corner_m: before.corner_m,
             scale,
             ceiling_m,
+            ceiling_typed: before.ceiling_typed,
             factor,
         },
     ))
@@ -85,8 +83,9 @@ struct Line {
 }
 
 /// Makes corners exactly square where they almost are. Walls that really lean
-/// keep their direction.
-pub fn straighten(corners: &[DVec2]) -> Vec<DVec2> {
+/// keep their direction. When a corner would have to move further than
+/// `within`, the room is not what it seems and stays as it was.
+pub fn straighten(corners: &[DVec2], within: f64) -> Vec<DVec2> {
     let count = corners.len();
     if count < 3 {
         return corners.to_vec();
@@ -119,7 +118,7 @@ pub fn straighten(corners: &[DVec2]) -> Vec<DVec2> {
     let trusted = corners
         .iter()
         .zip(&after)
-        .all(|(a, b)| b.is_finite() && a.distance(*b) <= MAX_MOVE_M);
+        .all(|(a, b)| b.is_finite() && a.distance(*b) <= within);
     if trusted { after } else { corners.to_vec() }
 }
 

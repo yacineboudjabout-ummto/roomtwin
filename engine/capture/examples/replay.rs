@@ -4,7 +4,7 @@
 
 use std::process::ExitCode;
 
-use capture::{replay, straighten};
+use capture::replay;
 use geometry::{OutlineUncertainty, measure_outline};
 
 fn main() -> ExitCode {
@@ -58,7 +58,7 @@ fn main() -> ExitCode {
     };
     for (title, corners) in [
         ("Room as marked", room.corners.clone()),
-        ("Straightened", straighten(&room.corners)),
+        ("Straightened", room.clone().straightened().corners),
     ] {
         println!("\n{title}");
         match measure_outline(&corners, uncertainty) {

@@ -644,6 +644,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get problemItemSize => 'هذا المقاس غير ممكن. تحقق من الرقم والوحدة.';
 
   @override
+  String get problemScanUnfinished => 'لم يكتمل المسح. حدّد كل الزوايا والسقف.';
+
+  @override
   String sizeOf(String width, String depth, String height) {
     return '$width × $depth × $height';
   }

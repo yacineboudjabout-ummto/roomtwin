@@ -7,6 +7,7 @@ import 'api/failure.dart';
 import 'api/furniture.dart';
 import 'api/outline.dart';
 import 'api/room.dart';
+import 'api/scan.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -76,7 +77,7 @@ class EngineLibrary
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1812962765;
+  int get rustContentHash => -573372797;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -88,6 +89,24 @@ class EngineLibrary
 }
 
 abstract class EngineLibraryApi extends BaseApi {
+  MeasuredRoom crateApiScanRoomScanFinish({
+    required RoomScan that,
+    double? typedCeiling,
+  });
+
+  ScanMark crateApiScanRoomScanMark({required RoomScan that});
+
+  RoomScan crateApiScanRoomScanNew({required bool record});
+
+  ScanView crateApiScanRoomScanOnReport({
+    required RoomScan that,
+    required ScanReport report,
+  });
+
+  String crateApiScanRoomScanTakeRecording({required RoomScan that});
+
+  int? crateApiScanRoomScanUndo({required RoomScan that});
+
   EngineRoom crateApiRoomAddCorner({
     required EngineRoom room,
     required int wall,
@@ -116,6 +135,13 @@ abstract class EngineLibraryApi extends BaseApi {
   });
 
   EngineRoomMeshes crateApiRoomBuildRoomMeshes({required EngineRoom room});
+
+  MeasuredRoom crateApiScanCalibrateRoom({
+    required MeasuredRoom measured,
+    required bool ceilingTyped,
+    required int wall,
+    required double length,
+  });
 
   EngineDelivery? crateApiFurnitureCheckDelivery({
     required EngineRoom room,
@@ -224,6 +250,14 @@ abstract class EngineLibraryApi extends BaseApi {
     required int index,
     required int turns,
   });
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_RoomScan;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_RoomScan;
+
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_RoomScanPtr;
 }
 
 class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
@@ -234,6 +268,176 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     required super.generalizedFrbRustBinding,
     required super.portManager,
   });
+
+  @override
+  MeasuredRoom crateApiScanRoomScanFinish({
+    required RoomScan that,
+    double? typedCeiling,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+            that,
+            serializer,
+          );
+          sse_encode_opt_box_autoadd_f_64(typedCeiling, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_measured_room,
+          decodeErrorData: sse_decode_engine_failure,
+        ),
+        constMeta: kCrateApiScanRoomScanFinishConstMeta,
+        argValues: [that, typedCeiling],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiScanRoomScanFinishConstMeta => const TaskConstMeta(
+    debugName: "RoomScan_finish",
+    argNames: ["that", "typedCeiling"],
+  );
+
+  @override
+  ScanMark crateApiScanRoomScanMark({required RoomScan that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_scan_mark,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiScanRoomScanMarkConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiScanRoomScanMarkConstMeta =>
+      const TaskConstMeta(debugName: "RoomScan_mark", argNames: ["that"]);
+
+  @override
+  RoomScan crateApiScanRoomScanNew({required bool record}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(record, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiScanRoomScanNewConstMeta,
+        argValues: [record],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiScanRoomScanNewConstMeta =>
+      const TaskConstMeta(debugName: "RoomScan_new", argNames: ["record"]);
+
+  @override
+  ScanView crateApiScanRoomScanOnReport({
+    required RoomScan that,
+    required ScanReport report,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+            that,
+            serializer,
+          );
+          sse_encode_box_autoadd_scan_report(report, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_scan_view,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiScanRoomScanOnReportConstMeta,
+        argValues: [that, report],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiScanRoomScanOnReportConstMeta =>
+      const TaskConstMeta(
+        debugName: "RoomScan_on_report",
+        argNames: ["that", "report"],
+      );
+
+  @override
+  String crateApiScanRoomScanTakeRecording({required RoomScan that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiScanRoomScanTakeRecordingConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiScanRoomScanTakeRecordingConstMeta =>
+      const TaskConstMeta(
+        debugName: "RoomScan_take_recording",
+        argNames: ["that"],
+      );
+
+  @override
+  int? crateApiScanRoomScanUndo({required RoomScan that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_u_32,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiScanRoomScanUndoConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiScanRoomScanUndoConstMeta =>
+      const TaskConstMeta(debugName: "RoomScan_undo", argNames: ["that"]);
 
   @override
   EngineRoom crateApiRoomAddCorner({
@@ -248,7 +452,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_box_autoadd_engine_room(room, serializer);
           sse_encode_u_32(wall, serializer);
           sse_encode_f_64(offset, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_room,
@@ -281,7 +485,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_list_engine_door(doors, serializer);
           sse_encode_list_engine_item(items, serializer);
           sse_encode_box_autoadd_engine_item(item, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_added,
@@ -314,7 +518,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_f_64(width, serializer);
           sse_encode_f_64(depth, serializer);
           sse_encode_f_64(height, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_engine_item_mesh,
@@ -348,7 +552,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_f_64(width, serializer);
           sse_encode_f_64(depth, serializer);
           sse_encode_f_64(height, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_engine_item_mesh,
@@ -374,7 +578,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_engine_room(room, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_room_meshes,
@@ -391,6 +595,39 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
       const TaskConstMeta(debugName: "build_room_meshes", argNames: ["room"]);
 
   @override
+  MeasuredRoom crateApiScanCalibrateRoom({
+    required MeasuredRoom measured,
+    required bool ceilingTyped,
+    required int wall,
+    required double length,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_measured_room(measured, serializer);
+          sse_encode_bool(ceilingTyped, serializer);
+          sse_encode_u_32(wall, serializer);
+          sse_encode_f_64(length, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_measured_room,
+          decodeErrorData: sse_decode_engine_failure,
+        ),
+        constMeta: kCrateApiScanCalibrateRoomConstMeta,
+        argValues: [measured, ceilingTyped, wall, length],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiScanCalibrateRoomConstMeta => const TaskConstMeta(
+    debugName: "calibrate_room",
+    argNames: ["measured", "ceilingTyped", "wall", "length"],
+  );
+
+  @override
   EngineDelivery? crateApiFurnitureCheckDelivery({
     required EngineRoom room,
     required EngineItem item,
@@ -403,7 +640,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_box_autoadd_engine_room(room, serializer);
           sse_encode_box_autoadd_engine_item(item, serializer);
           sse_encode_box_autoadd_engine_accuracy(accuracy, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_engine_delivery,
@@ -439,7 +676,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_list_engine_item(items, serializer);
           sse_encode_u_32(index, serializer);
           sse_encode_box_autoadd_engine_accuracy(accuracy, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_fit,
@@ -464,7 +701,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_engine_room(room, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -495,7 +732,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_f_64(width, serializer);
           sse_encode_f_64(depth, serializer);
           sse_encode_f_64(height, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_engine_plan_shape,
@@ -530,7 +767,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_f_64(cutWidth, serializer);
           sse_encode_f_64(cutDepth, serializer);
           sse_encode_f_64(ceilingHeight, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_room,
@@ -561,7 +798,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_list_floor_point(corners, serializer);
           sse_encode_f_64(cornerUncertaintyM, serializer);
           sse_encode_f_64(scaleUncertainty, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_outline_report,
@@ -593,7 +830,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_f_64(diagonal, serializer);
           sse_encode_f_64(across, serializer);
           sse_encode_f_64(up, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_record_f_64_f_64,
@@ -625,7 +862,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_box_autoadd_engine_room(room, serializer);
           sse_encode_u_32(corner, serializer);
           sse_encode_box_autoadd_floor_point(to, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_room,
@@ -656,7 +893,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_list_engine_item(items, serializer);
           sse_encode_box_autoadd_engine_vector(eye, serializer);
           sse_encode_box_autoadd_engine_vector(direction, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_u_32,
@@ -691,7 +928,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_u_32(index, serializer);
           sse_encode_box_autoadd_floor_point(to, serializer);
           sse_encode_f_64(tolerance, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_placed,
@@ -722,7 +959,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_f_64(width, serializer);
           sse_encode_f_64(depth, serializer);
           sse_encode_f_64(ceilingHeight, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_room,
@@ -751,7 +988,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_engine_room(room, serializer);
           sse_encode_u_32(corner, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 24)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_room,
@@ -780,7 +1017,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_engine_item(items, serializer);
           sse_encode_u_32(index, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 25)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_engine_item,
@@ -818,7 +1055,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_f_64(width, serializer);
           sse_encode_f_64(depth, serializer);
           sse_encode_f_64(height, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 19)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 26)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_engine_item,
@@ -850,7 +1087,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_box_autoadd_engine_room(room, serializer);
           sse_encode_u_32(wall, serializer);
           sse_encode_f_64(length, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 20)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 27)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_room,
@@ -883,7 +1120,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_u_32(corner, serializer);
           sse_encode_box_autoadd_floor_point(to, serializer);
           sse_encode_f_64(tolerance, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_snapped_corner,
@@ -916,7 +1153,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_list_engine_item(items, serializer);
           sse_encode_u_32(index, serializer);
           sse_encode_i_32(turns, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 29)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_engine_item,
@@ -933,6 +1170,50 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     debugName: "turn_item",
     argNames: ["room", "items", "index", "turns"],
   );
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_RoomScan => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_RoomScan => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan;
+
+  @protected
+  RoomScan
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RoomScanImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  RoomScan
+  dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RoomScanImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  RoomScan
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RoomScanImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  RoomScan
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return RoomScanImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
 
   @protected
   String dco_decode_String(dynamic raw) {
@@ -977,6 +1258,12 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  EngineProblem dco_decode_box_autoadd_engine_problem(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_engine_problem(raw);
+  }
+
+  @protected
   EngineRoom dco_decode_box_autoadd_engine_room(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_engine_room(raw);
@@ -998,6 +1285,42 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   FloorPoint dco_decode_box_autoadd_floor_point(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_floor_point(raw);
+  }
+
+  @protected
+  MeasuredRoom dco_decode_box_autoadd_measured_room(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_measured_room(raw);
+  }
+
+  @protected
+  ScanAim dco_decode_box_autoadd_scan_aim(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_scan_aim(raw);
+  }
+
+  @protected
+  ScanAnchor dco_decode_box_autoadd_scan_anchor(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_scan_anchor(raw);
+  }
+
+  @protected
+  ScanCeiling dco_decode_box_autoadd_scan_ceiling(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_scan_ceiling(raw);
+  }
+
+  @protected
+  ScanRefusal dco_decode_box_autoadd_scan_refusal(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_scan_refusal(raw);
+  }
+
+  @protected
+  ScanReport dco_decode_box_autoadd_scan_report(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_scan_report(raw);
   }
 
   @protected
@@ -1327,6 +1650,12 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  PlatformInt64 dco_decode_i_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeI64(raw);
+  }
+
+  @protected
   List<EngineDoor> dco_decode_list_engine_door(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_engine_door).toList();
@@ -1393,6 +1722,38 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  List<ScanAnchor> dco_decode_list_scan_anchor(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_scan_anchor).toList();
+  }
+
+  @protected
+  List<ScanPlane> dco_decode_list_scan_plane(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_scan_plane).toList();
+  }
+
+  @protected
+  List<ScanPoint> dco_decode_list_scan_point(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_scan_point).toList();
+  }
+
+  @protected
+  MeasuredRoom dco_decode_measured_room(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return MeasuredRoom(
+      room: dco_decode_engine_room(arr[0]),
+      cornerUncertainty: dco_decode_f_64(arr[1]),
+      scaleUncertainty: dco_decode_f_64(arr[2]),
+      ceilingUncertainty: dco_decode_f_64(arr[3]),
+    );
+  }
+
+  @protected
   EngineCover? dco_decode_opt_box_autoadd_engine_cover(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_engine_cover(raw);
@@ -1411,9 +1772,39 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  EngineProblem? dco_decode_opt_box_autoadd_engine_problem(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_engine_problem(raw);
+  }
+
+  @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_f_64(raw);
+  }
+
+  @protected
+  ScanAim? dco_decode_opt_box_autoadd_scan_aim(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_scan_aim(raw);
+  }
+
+  @protected
+  ScanAnchor? dco_decode_opt_box_autoadd_scan_anchor(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_scan_anchor(raw);
+  }
+
+  @protected
+  ScanCeiling? dco_decode_opt_box_autoadd_scan_ceiling(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_scan_ceiling(raw);
+  }
+
+  @protected
+  ScanRefusal? dco_decode_opt_box_autoadd_scan_refusal(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_scan_refusal(raw);
   }
 
   @protected
@@ -1445,6 +1836,152 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  ScanAim dco_decode_scan_aim(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return ScanAim(
+      point: dco_decode_scan_point(arr[0]),
+      uncertainty: dco_decode_f_64(arr[1]),
+      closes: dco_decode_bool(arr[2]),
+      wall: dco_decode_opt_box_autoadd_f_64(arr[3]),
+      wallUncertainty: dco_decode_f_64(arr[4]),
+    );
+  }
+
+  @protected
+  ScanAnchor dco_decode_scan_anchor(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ScanAnchor(
+      id: dco_decode_u_32(arr[0]),
+      position: dco_decode_scan_point(arr[1]),
+    );
+  }
+
+  @protected
+  ScanCamera dco_decode_scan_camera(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return ScanCamera(
+      position: dco_decode_scan_point(arr[0]),
+      qx: dco_decode_f_64(arr[1]),
+      qy: dco_decode_f_64(arr[2]),
+      qz: dco_decode_f_64(arr[3]),
+      qw: dco_decode_f_64(arr[4]),
+      centreX: dco_decode_f_64(arr[5]),
+      centreY: dco_decode_f_64(arr[6]),
+    );
+  }
+
+  @protected
+  ScanCeiling dco_decode_scan_ceiling(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ScanCeiling(
+      corner: dco_decode_u_32(arr[0]),
+      height: dco_decode_f_64(arr[1]),
+      uncertainty: dco_decode_f_64(arr[2]),
+    );
+  }
+
+  @protected
+  ScanHint dco_decode_scan_hint(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ScanHint.values[raw as int];
+  }
+
+  @protected
+  ScanMark dco_decode_scan_mark(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ScanMark(
+      refusal: dco_decode_opt_box_autoadd_scan_refusal(arr[0]),
+      problem: dco_decode_opt_box_autoadd_engine_problem(arr[1]),
+      anchor: dco_decode_opt_box_autoadd_scan_anchor(arr[2]),
+    );
+  }
+
+  @protected
+  ScanPlane dco_decode_scan_plane(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return ScanPlane(
+      id: dco_decode_i_64(arr[0]),
+      facesUp: dco_decode_bool(arr[1]),
+      height: dco_decode_f_64(arr[2]),
+      area: dco_decode_f_64(arr[3]),
+    );
+  }
+
+  @protected
+  ScanPoint dco_decode_scan_point(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ScanPoint(
+      x: dco_decode_f_64(arr[0]),
+      y: dco_decode_f_64(arr[1]),
+      z: dco_decode_f_64(arr[2]),
+    );
+  }
+
+  @protected
+  ScanRefusal dco_decode_scan_refusal(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ScanRefusal.values[raw as int];
+  }
+
+  @protected
+  ScanReport dco_decode_scan_report(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return ScanReport(
+      seconds: dco_decode_f_64(arr[0]),
+      tracking: dco_decode_scan_tracking(arr[1]),
+      camera: dco_decode_scan_camera(arr[2]),
+      planes: dco_decode_list_scan_plane(arr[3]),
+      anchors: dco_decode_list_scan_anchor(arr[4]),
+    );
+  }
+
+  @protected
+  ScanTracking dco_decode_scan_tracking(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ScanTracking.values[raw as int];
+  }
+
+  @protected
+  ScanView dco_decode_scan_view(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return ScanView(
+      hint: dco_decode_scan_hint(arr[0]),
+      aim: dco_decode_opt_box_autoadd_scan_aim(arr[1]),
+      ceiling: dco_decode_opt_box_autoadd_scan_ceiling(arr[2]),
+      corners: dco_decode_list_scan_point(arr[3]),
+      closed: dco_decode_bool(arr[4]),
+      floor: dco_decode_opt_box_autoadd_f_64(arr[5]),
+    );
+  }
+
+  @protected
   SnappedCorner dco_decode_snapped_corner(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -1472,6 +2009,60 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   void dco_decode_unit(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return;
+  }
+
+  @protected
+  BigInt dco_decode_usize(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeU64(raw);
+  }
+
+  @protected
+  RoomScan
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return RoomScanImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  RoomScan
+  sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return RoomScanImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  RoomScan
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return RoomScanImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  RoomScan
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return RoomScanImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
   }
 
   @protected
@@ -1526,6 +2117,14 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  EngineProblem sse_decode_box_autoadd_engine_problem(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_engine_problem(deserializer));
+  }
+
+  @protected
   EngineRoom sse_decode_box_autoadd_engine_room(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_engine_room(deserializer));
@@ -1549,6 +2148,48 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   FloorPoint sse_decode_box_autoadd_floor_point(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_floor_point(deserializer));
+  }
+
+  @protected
+  MeasuredRoom sse_decode_box_autoadd_measured_room(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_measured_room(deserializer));
+  }
+
+  @protected
+  ScanAim sse_decode_box_autoadd_scan_aim(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_scan_aim(deserializer));
+  }
+
+  @protected
+  ScanAnchor sse_decode_box_autoadd_scan_anchor(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_scan_anchor(deserializer));
+  }
+
+  @protected
+  ScanCeiling sse_decode_box_autoadd_scan_ceiling(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_scan_ceiling(deserializer));
+  }
+
+  @protected
+  ScanRefusal sse_decode_box_autoadd_scan_refusal(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_scan_refusal(deserializer));
+  }
+
+  @protected
+  ScanReport sse_decode_box_autoadd_scan_report(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_scan_report(deserializer));
   }
 
   @protected
@@ -1874,6 +2515,12 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getPlatformInt64();
+  }
+
+  @protected
   List<EngineDoor> sse_decode_list_engine_door(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -1999,6 +2646,57 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  List<ScanAnchor> sse_decode_list_scan_anchor(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ScanAnchor>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_scan_anchor(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ScanPlane> sse_decode_list_scan_plane(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ScanPlane>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_scan_plane(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ScanPoint> sse_decode_list_scan_point(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ScanPoint>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_scan_point(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  MeasuredRoom sse_decode_measured_room(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_room = sse_decode_engine_room(deserializer);
+    var var_cornerUncertainty = sse_decode_f_64(deserializer);
+    var var_scaleUncertainty = sse_decode_f_64(deserializer);
+    var var_ceilingUncertainty = sse_decode_f_64(deserializer);
+    return MeasuredRoom(
+      room: var_room,
+      cornerUncertainty: var_cornerUncertainty,
+      scaleUncertainty: var_scaleUncertainty,
+      ceilingUncertainty: var_ceilingUncertainty,
+    );
+  }
+
+  @protected
   EngineCover? sse_decode_opt_box_autoadd_engine_cover(
     SseDeserializer deserializer,
   ) {
@@ -2038,11 +2736,74 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  EngineProblem? sse_decode_opt_box_autoadd_engine_problem(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_engine_problem(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_f_64(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  ScanAim? sse_decode_opt_box_autoadd_scan_aim(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_scan_aim(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  ScanAnchor? sse_decode_opt_box_autoadd_scan_anchor(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_scan_anchor(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  ScanCeiling? sse_decode_opt_box_autoadd_scan_ceiling(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_scan_ceiling(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  ScanRefusal? sse_decode_opt_box_autoadd_scan_refusal(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_scan_refusal(deserializer));
     } else {
       return null;
     }
@@ -2076,6 +2837,159 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  ScanAim sse_decode_scan_aim(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_point = sse_decode_scan_point(deserializer);
+    var var_uncertainty = sse_decode_f_64(deserializer);
+    var var_closes = sse_decode_bool(deserializer);
+    var var_wall = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_wallUncertainty = sse_decode_f_64(deserializer);
+    return ScanAim(
+      point: var_point,
+      uncertainty: var_uncertainty,
+      closes: var_closes,
+      wall: var_wall,
+      wallUncertainty: var_wallUncertainty,
+    );
+  }
+
+  @protected
+  ScanAnchor sse_decode_scan_anchor(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_u_32(deserializer);
+    var var_position = sse_decode_scan_point(deserializer);
+    return ScanAnchor(id: var_id, position: var_position);
+  }
+
+  @protected
+  ScanCamera sse_decode_scan_camera(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_position = sse_decode_scan_point(deserializer);
+    var var_qx = sse_decode_f_64(deserializer);
+    var var_qy = sse_decode_f_64(deserializer);
+    var var_qz = sse_decode_f_64(deserializer);
+    var var_qw = sse_decode_f_64(deserializer);
+    var var_centreX = sse_decode_f_64(deserializer);
+    var var_centreY = sse_decode_f_64(deserializer);
+    return ScanCamera(
+      position: var_position,
+      qx: var_qx,
+      qy: var_qy,
+      qz: var_qz,
+      qw: var_qw,
+      centreX: var_centreX,
+      centreY: var_centreY,
+    );
+  }
+
+  @protected
+  ScanCeiling sse_decode_scan_ceiling(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_corner = sse_decode_u_32(deserializer);
+    var var_height = sse_decode_f_64(deserializer);
+    var var_uncertainty = sse_decode_f_64(deserializer);
+    return ScanCeiling(
+      corner: var_corner,
+      height: var_height,
+      uncertainty: var_uncertainty,
+    );
+  }
+
+  @protected
+  ScanHint sse_decode_scan_hint(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return ScanHint.values[inner];
+  }
+
+  @protected
+  ScanMark sse_decode_scan_mark(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_refusal = sse_decode_opt_box_autoadd_scan_refusal(deserializer);
+    var var_problem = sse_decode_opt_box_autoadd_engine_problem(deserializer);
+    var var_anchor = sse_decode_opt_box_autoadd_scan_anchor(deserializer);
+    return ScanMark(
+      refusal: var_refusal,
+      problem: var_problem,
+      anchor: var_anchor,
+    );
+  }
+
+  @protected
+  ScanPlane sse_decode_scan_plane(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_i_64(deserializer);
+    var var_facesUp = sse_decode_bool(deserializer);
+    var var_height = sse_decode_f_64(deserializer);
+    var var_area = sse_decode_f_64(deserializer);
+    return ScanPlane(
+      id: var_id,
+      facesUp: var_facesUp,
+      height: var_height,
+      area: var_area,
+    );
+  }
+
+  @protected
+  ScanPoint sse_decode_scan_point(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_x = sse_decode_f_64(deserializer);
+    var var_y = sse_decode_f_64(deserializer);
+    var var_z = sse_decode_f_64(deserializer);
+    return ScanPoint(x: var_x, y: var_y, z: var_z);
+  }
+
+  @protected
+  ScanRefusal sse_decode_scan_refusal(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return ScanRefusal.values[inner];
+  }
+
+  @protected
+  ScanReport sse_decode_scan_report(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_seconds = sse_decode_f_64(deserializer);
+    var var_tracking = sse_decode_scan_tracking(deserializer);
+    var var_camera = sse_decode_scan_camera(deserializer);
+    var var_planes = sse_decode_list_scan_plane(deserializer);
+    var var_anchors = sse_decode_list_scan_anchor(deserializer);
+    return ScanReport(
+      seconds: var_seconds,
+      tracking: var_tracking,
+      camera: var_camera,
+      planes: var_planes,
+      anchors: var_anchors,
+    );
+  }
+
+  @protected
+  ScanTracking sse_decode_scan_tracking(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return ScanTracking.values[inner];
+  }
+
+  @protected
+  ScanView sse_decode_scan_view(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_hint = sse_decode_scan_hint(deserializer);
+    var var_aim = sse_decode_opt_box_autoadd_scan_aim(deserializer);
+    var var_ceiling = sse_decode_opt_box_autoadd_scan_ceiling(deserializer);
+    var var_corners = sse_decode_list_scan_point(deserializer);
+    var var_closed = sse_decode_bool(deserializer);
+    var var_floor = sse_decode_opt_box_autoadd_f_64(deserializer);
+    return ScanView(
+      hint: var_hint,
+      aim: var_aim,
+      ceiling: var_ceiling,
+      corners: var_corners,
+      closed: var_closed,
+      floor: var_floor,
+    );
+  }
+
+  @protected
   SnappedCorner sse_decode_snapped_corner(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_position = sse_decode_floor_point(deserializer);
@@ -2098,6 +3012,64 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   @protected
   void sse_decode_unit(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+  }
+
+  @protected
+  BigInt sse_decode_usize(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getBigUint64();
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    RoomScan self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as RoomScanImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    RoomScan self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as RoomScanImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    RoomScan self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as RoomScanImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    RoomScan self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as RoomScanImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
   }
 
   @protected
@@ -2158,6 +3130,15 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  void sse_encode_box_autoadd_engine_problem(
+    EngineProblem self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_engine_problem(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_engine_room(
     EngineRoom self,
     SseSerializer serializer,
@@ -2188,6 +3169,57 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_floor_point(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_measured_room(
+    MeasuredRoom self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_measured_room(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_scan_aim(ScanAim self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scan_aim(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_scan_anchor(
+    ScanAnchor self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scan_anchor(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_scan_ceiling(
+    ScanCeiling self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scan_ceiling(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_scan_refusal(
+    ScanRefusal self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scan_refusal(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_scan_report(
+    ScanReport self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scan_report(self, serializer);
   }
 
   @protected
@@ -2441,6 +3473,12 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putPlatformInt64(self);
+  }
+
+  @protected
   void sse_encode_list_engine_door(
     List<EngineDoor> self,
     SseSerializer serializer,
@@ -2567,6 +3605,51 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  void sse_encode_list_scan_anchor(
+    List<ScanAnchor> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_scan_anchor(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_scan_plane(
+    List<ScanPlane> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_scan_plane(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_scan_point(
+    List<ScanPoint> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_scan_point(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_measured_room(MeasuredRoom self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_engine_room(self.room, serializer);
+    sse_encode_f_64(self.cornerUncertainty, serializer);
+    sse_encode_f_64(self.scaleUncertainty, serializer);
+    sse_encode_f_64(self.ceilingUncertainty, serializer);
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_engine_cover(
     EngineCover? self,
     SseSerializer serializer,
@@ -2606,12 +3689,77 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_engine_problem(
+    EngineProblem? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_engine_problem(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_f_64(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_aim(
+    ScanAim? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_scan_aim(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_anchor(
+    ScanAnchor? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_scan_anchor(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_ceiling(
+    ScanCeiling? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_scan_ceiling(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_refusal(
+    ScanRefusal? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_scan_refusal(self, serializer);
     }
   }
 
@@ -2643,6 +3791,107 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  void sse_encode_scan_aim(ScanAim self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scan_point(self.point, serializer);
+    sse_encode_f_64(self.uncertainty, serializer);
+    sse_encode_bool(self.closes, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.wall, serializer);
+    sse_encode_f_64(self.wallUncertainty, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_anchor(ScanAnchor self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.id, serializer);
+    sse_encode_scan_point(self.position, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_camera(ScanCamera self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scan_point(self.position, serializer);
+    sse_encode_f_64(self.qx, serializer);
+    sse_encode_f_64(self.qy, serializer);
+    sse_encode_f_64(self.qz, serializer);
+    sse_encode_f_64(self.qw, serializer);
+    sse_encode_f_64(self.centreX, serializer);
+    sse_encode_f_64(self.centreY, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_ceiling(ScanCeiling self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.corner, serializer);
+    sse_encode_f_64(self.height, serializer);
+    sse_encode_f_64(self.uncertainty, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_hint(ScanHint self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_mark(ScanMark self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_box_autoadd_scan_refusal(self.refusal, serializer);
+    sse_encode_opt_box_autoadd_engine_problem(self.problem, serializer);
+    sse_encode_opt_box_autoadd_scan_anchor(self.anchor, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_plane(ScanPlane self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self.id, serializer);
+    sse_encode_bool(self.facesUp, serializer);
+    sse_encode_f_64(self.height, serializer);
+    sse_encode_f_64(self.area, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_point(ScanPoint self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_f_64(self.x, serializer);
+    sse_encode_f_64(self.y, serializer);
+    sse_encode_f_64(self.z, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_refusal(ScanRefusal self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_report(ScanReport self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_f_64(self.seconds, serializer);
+    sse_encode_scan_tracking(self.tracking, serializer);
+    sse_encode_scan_camera(self.camera, serializer);
+    sse_encode_list_scan_plane(self.planes, serializer);
+    sse_encode_list_scan_anchor(self.anchors, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_tracking(ScanTracking self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_scan_view(ScanView self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scan_hint(self.hint, serializer);
+    sse_encode_opt_box_autoadd_scan_aim(self.aim, serializer);
+    sse_encode_opt_box_autoadd_scan_ceiling(self.ceiling, serializer);
+    sse_encode_list_scan_point(self.corners, serializer);
+    sse_encode_bool(self.closed, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.floor, serializer);
+  }
+
+  @protected
   void sse_encode_snapped_corner(SnappedCorner self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_floor_point(self.position, serializer);
@@ -2665,4 +3914,51 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   void sse_encode_unit(void self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
   }
+
+  @protected
+  void sse_encode_usize(BigInt self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putBigUint64(self);
+  }
+}
+
+@sealed
+class RoomScanImpl extends RustOpaque implements RoomScan {
+  // Not to be used by end users
+  RoomScanImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  RoomScanImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount:
+        EngineLibrary.instance.api.rust_arc_increment_strong_count_RoomScan,
+    rustArcDecrementStrongCount:
+        EngineLibrary.instance.api.rust_arc_decrement_strong_count_RoomScan,
+    rustArcDecrementStrongCountPtr:
+        EngineLibrary.instance.api.rust_arc_decrement_strong_count_RoomScanPtr,
+  );
+
+  /// The finished room, made square where the marks allow it. A typed ceiling
+  /// height replaces a measured one.
+  MeasuredRoom finish({double? typedCeiling}) => EngineLibrary.instance.api
+      .crateApiScanRoomScanFinish(that: this, typedCeiling: typedCeiling);
+
+  /// Marks what the phone points at.
+  ScanMark mark() =>
+      EngineLibrary.instance.api.crateApiScanRoomScanMark(that: this);
+
+  /// Takes in one camera image and says what to show.
+  ScanView onReport({required ScanReport report}) => EngineLibrary.instance.api
+      .crateApiScanRoomScanOnReport(that: this, report: report);
+
+  /// What was recorded since the last call, one JSON value per line.
+  String takeRecording() =>
+      EngineLibrary.instance.api.crateApiScanRoomScanTakeRecording(that: this);
+
+  /// Takes back the last mark. Returns the anchor that is no longer needed.
+  int? undo() =>
+      EngineLibrary.instance.api.crateApiScanRoomScanUndo(that: this);
 }

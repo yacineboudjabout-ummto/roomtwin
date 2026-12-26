@@ -1,11 +1,12 @@
 use std::{collections::VecDeque, fmt};
 
-use geometry::{OutlineError, RoomError, RoomShape, Winding, winding};
+use geometry::{RoomError, RoomShape, Winding, winding};
 use glam::{DVec2, DVec3};
 
 use crate::{
     frame::{Frame, Plane, Ray, Tracking},
     record::{Event, Recorder},
+    refine::straighten,
 };
 
 /// How far a steady hand is off, in radians: 0.4 degrees. Design assumption,
@@ -46,6 +47,13 @@ const MIN_CEILING_M: f64 = 1.5;
 /// A mark is the average over this long, in seconds.
 const STEADY_S: f64 = 0.3;
 
+/// Pressing the button shakes the phone, so a mark may use the steadiest
+/// moment of this long before it, in seconds...
+const BEFORE_PRESS_S: f64 = 0.4;
+
+/// ...as long as the phone still points nearly the same way, in radians.
+const STILL_AIMED: f64 = 0.05;
+
 /// A new instruction must hold this long before it replaces the last one.
 const HINT_S: f64 = 0.15;
 
@@ -81,6 +89,8 @@ pub struct Aim {
     pub closes: bool,
     /// Length of the wall from the last corner to here.
     pub wall: Option<f64>,
+    /// How far that length may be off, in metres. Zero without a wall.
+    pub wall_uncertainty: f64,
 }
 
 /// Where the ceiling would be if it were marked now.
@@ -186,6 +196,39 @@ pub struct ScannedRoom {
     pub ceiling_uncertainty: f64,
 }
 
+impl ScannedRoom {
+    /// Makes corners square where the marks cannot tell them from square ones.
+    /// A room that is out of square by more than its error is left alone.
+    #[must_use]
+    pub fn straightened(self) -> Self {
+        // Two errors: about 95% of marks are closer than that.
+        let corners = straighten(&self.corners, 2.0 * self.corner_uncertainty);
+        let corners = from_first_corner(&corners);
+        let shape = RoomShape {
+            corners,
+            ceiling_height: self.ceiling_height,
+            openings: Vec::new(),
+        };
+        match shape.check() {
+            Ok(()) => Self {
+                corners: shape.corners,
+                ..self
+            },
+            Err(_) => self,
+        }
+    }
+}
+
+/// The same outline with its first corner at the origin and its first wall
+/// along x.
+fn from_first_corner(corners: &[DVec2]) -> Vec<DVec2> {
+    let first = corners.first().copied().unwrap_or_default();
+    let along = corners.get(1).map_or(DVec2::X, |c| *c - first);
+    let along = along.normalize_or(DVec2::X);
+    let turn = DVec2::new(along.x, -along.y);
+    corners.iter().map(|c| turn.rotate(*c - first)).collect()
+}
+
 /// A marked corner. The line of sight is kept, so the corner can be worked out
 /// again when the floor turns out to be lower.
 #[derive(Debug, Clone, Copy)]
@@ -278,7 +321,7 @@ impl TapScan {
             while self
                 .recent
                 .front()
-                .is_some_and(|(time, _)| *time < frame.time - STEADY_S)
+                .is_some_and(|(time, _)| *time < frame.time - STEADY_S - BEFORE_PRESS_S)
             {
                 self.recent.pop_front();
             }
@@ -399,28 +442,66 @@ impl TapScan {
         let count = self.corners.len();
         let closes = count >= 3 && self.place(0).distance(point) < CLOSE_WITHIN_M;
         let end = if closes { self.place(0) } else { point };
+        let uncertainty = ((along * along + sideways * sideways) / 2.0).sqrt();
+        let wall = (count > 0).then(|| self.place(count - 1).distance(end));
+        let end_error = if closes {
+            self.corners[0].uncertainty
+        } else {
+            uncertainty
+        };
         Some(Aim {
             point: end,
-            uncertainty: ((along * along + sideways * sideways) / 2.0).sqrt(),
+            uncertainty,
             closes,
-            wall: (count > 0).then(|| self.place(count - 1).distance(end)),
+            wall,
+            wall_uncertainty: wall.map_or(0.0, |length| {
+                self.corners[count - 1]
+                    .uncertainty
+                    .hypot(end_error)
+                    .hypot(SCALE_ERROR * length)
+            }),
         })
     }
 
-    /// The average line of sight, if the phone was held still long enough.
+    /// The average line of sight over the steadiest moment just now, if the
+    /// phone was held still long enough and has not left its target since.
     fn steady(&self) -> Option<Ray> {
-        let first = self.recent.front()?.0;
-        let last = self.recent.back()?.0;
-        if self.recent.len() < 4 || last - first < STEADY_S * 0.6 {
+        let now = self.recent.back()?.0;
+        let latest = self.latest?;
+        let mut best: Option<(f64, Ray)> = None;
+        for (end, (time, _)) in self.recent.iter().enumerate().rev() {
+            if *time < now - BEFORE_PRESS_S {
+                break;
+            }
+            if let Some((wobble, ray)) = self.window_ending_at(end)
+                && best.is_none_or(|(least, _)| wobble < least)
+            {
+                best = Some((wobble, ray));
+            }
+        }
+        best.map(|(_, ray)| ray)
+            .filter(|ray| ray.along.angle_between(latest.along) < STILL_AIMED)
+    }
+
+    /// The average over [`STEADY_S`], and how far the phone turned from it.
+    /// None when it moved too much.
+    fn window_ending_at(&self, end: usize) -> Option<(f64, Ray)> {
+        let last = self.recent[end].0;
+        let start = self
+            .recent
+            .partition_point(|(time, _)| *time < last - STEADY_S);
+        let rays: Vec<_> = self.recent.range(start..=end).map(|(_, r)| *r).collect();
+        if rays.len() < 4 || last - self.recent[start].0 < STEADY_S * 0.6 {
             return None;
         }
-        let rays: Vec<_> = self.recent.iter().map(|(_, ray)| *ray).collect();
         let mean = Ray::mean(&rays)?;
-        let still = rays.iter().all(|ray| {
-            ray.along.angle_between(mean.along) < AIM_ERROR * 1.5
-                && ray.from.distance(mean.from) < 0.04
-        });
-        still.then_some(mean)
+        let wobble = rays
+            .iter()
+            .map(|ray| ray.along.angle_between(mean.along))
+            .fold(0.0, f64::max);
+        let still =
+            wobble < AIM_ERROR * 1.5 && rays.iter().all(|ray| ray.from.distance(mean.from) < 0.04);
+        still.then_some((wobble, mean))
     }
 
     fn try_corner(&self) -> Result<(Ray, Aim), Refusal> {
@@ -538,11 +619,8 @@ impl TapScan {
             // The other way round, still starting at the same corner.
             corners[1..].reverse();
         }
-        let first = corners.first().copied().unwrap_or_default();
-        let along = corners.get(1).map_or(DVec2::X, |c| *c - first);
-        let turn = along.normalize_or(DVec2::X).conjugate();
         RoomShape {
-            corners: corners.iter().map(|c| turn.rotate(*c - first)).collect(),
+            corners: from_first_corner(&corners),
             ceiling_height,
             openings: Vec::new(),
         }
@@ -571,22 +649,5 @@ impl TapScan {
             ceiling_height: height,
             ceiling_uncertainty: uncertainty,
         })
-    }
-}
-
-impl From<OutlineError> for Refusal {
-    fn from(error: OutlineError) -> Self {
-        Self::Room(error.into())
-    }
-}
-
-trait Conjugate {
-    fn conjugate(self) -> Self;
-}
-
-impl Conjugate for DVec2 {
-    /// The opposite turn, for a direction used as a rotation.
-    fn conjugate(self) -> Self {
-        DVec2::new(self.x, -self.y)
     }
 }

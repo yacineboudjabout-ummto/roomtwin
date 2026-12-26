@@ -7,6 +7,7 @@ import 'api/failure.dart';
 import 'api/furniture.dart';
 import 'api/outline.dart';
 import 'api/room.dart';
+import 'api/scan.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -24,6 +25,34 @@ abstract class EngineLibraryApiImplPlatform
     required super.generalizedFrbRustBinding,
     required super.portManager,
   });
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_RoomScanPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScanPtr;
+
+  @protected
+  RoomScan
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    dynamic raw,
+  );
+
+  @protected
+  RoomScan
+  dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    dynamic raw,
+  );
+
+  @protected
+  RoomScan
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    dynamic raw,
+  );
+
+  @protected
+  RoomScan
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    dynamic raw,
+  );
 
   @protected
   String dco_decode_String(dynamic raw);
@@ -47,6 +76,9 @@ abstract class EngineLibraryApiImplPlatform
   EngineOverlap dco_decode_box_autoadd_engine_overlap(dynamic raw);
 
   @protected
+  EngineProblem dco_decode_box_autoadd_engine_problem(dynamic raw);
+
+  @protected
   EngineRoom dco_decode_box_autoadd_engine_room(dynamic raw);
 
   @protected
@@ -57,6 +89,24 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   FloorPoint dco_decode_box_autoadd_floor_point(dynamic raw);
+
+  @protected
+  MeasuredRoom dco_decode_box_autoadd_measured_room(dynamic raw);
+
+  @protected
+  ScanAim dco_decode_box_autoadd_scan_aim(dynamic raw);
+
+  @protected
+  ScanAnchor dco_decode_box_autoadd_scan_anchor(dynamic raw);
+
+  @protected
+  ScanCeiling dco_decode_box_autoadd_scan_ceiling(dynamic raw);
+
+  @protected
+  ScanRefusal dco_decode_box_autoadd_scan_refusal(dynamic raw);
+
+  @protected
+  ScanReport dco_decode_box_autoadd_scan_report(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
@@ -146,6 +196,9 @@ abstract class EngineLibraryApiImplPlatform
   int dco_decode_i_32(dynamic raw);
 
   @protected
+  PlatformInt64 dco_decode_i_64(dynamic raw);
+
+  @protected
   List<EngineDoor> dco_decode_list_engine_door(dynamic raw);
 
   @protected
@@ -179,6 +232,18 @@ abstract class EngineLibraryApiImplPlatform
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<ScanAnchor> dco_decode_list_scan_anchor(dynamic raw);
+
+  @protected
+  List<ScanPlane> dco_decode_list_scan_plane(dynamic raw);
+
+  @protected
+  List<ScanPoint> dco_decode_list_scan_point(dynamic raw);
+
+  @protected
+  MeasuredRoom dco_decode_measured_room(dynamic raw);
+
+  @protected
   EngineCover? dco_decode_opt_box_autoadd_engine_cover(dynamic raw);
 
   @protected
@@ -188,7 +253,22 @@ abstract class EngineLibraryApiImplPlatform
   EngineOverlap? dco_decode_opt_box_autoadd_engine_overlap(dynamic raw);
 
   @protected
+  EngineProblem? dco_decode_opt_box_autoadd_engine_problem(dynamic raw);
+
+  @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
+
+  @protected
+  ScanAim? dco_decode_opt_box_autoadd_scan_aim(dynamic raw);
+
+  @protected
+  ScanAnchor? dco_decode_opt_box_autoadd_scan_anchor(dynamic raw);
+
+  @protected
+  ScanCeiling? dco_decode_opt_box_autoadd_scan_ceiling(dynamic raw);
+
+  @protected
+  ScanRefusal? dco_decode_opt_box_autoadd_scan_refusal(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
@@ -198,6 +278,42 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   (double, double) dco_decode_record_f_64_f_64(dynamic raw);
+
+  @protected
+  ScanAim dco_decode_scan_aim(dynamic raw);
+
+  @protected
+  ScanAnchor dco_decode_scan_anchor(dynamic raw);
+
+  @protected
+  ScanCamera dco_decode_scan_camera(dynamic raw);
+
+  @protected
+  ScanCeiling dco_decode_scan_ceiling(dynamic raw);
+
+  @protected
+  ScanHint dco_decode_scan_hint(dynamic raw);
+
+  @protected
+  ScanMark dco_decode_scan_mark(dynamic raw);
+
+  @protected
+  ScanPlane dco_decode_scan_plane(dynamic raw);
+
+  @protected
+  ScanPoint dco_decode_scan_point(dynamic raw);
+
+  @protected
+  ScanRefusal dco_decode_scan_refusal(dynamic raw);
+
+  @protected
+  ScanReport dco_decode_scan_report(dynamic raw);
+
+  @protected
+  ScanTracking dco_decode_scan_tracking(dynamic raw);
+
+  @protected
+  ScanView dco_decode_scan_view(dynamic raw);
 
   @protected
   SnappedCorner dco_decode_snapped_corner(dynamic raw);
@@ -210,6 +326,33 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   void dco_decode_unit(dynamic raw);
+
+  @protected
+  BigInt dco_decode_usize(dynamic raw);
+
+  @protected
+  RoomScan
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RoomScan
+  sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RoomScan
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RoomScan
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    SseDeserializer deserializer,
+  );
 
   @protected
   String sse_decode_String(SseDeserializer deserializer);
@@ -239,6 +382,11 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  EngineProblem sse_decode_box_autoadd_engine_problem(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   EngineRoom sse_decode_box_autoadd_engine_room(SseDeserializer deserializer);
 
   @protected
@@ -251,6 +399,26 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   FloorPoint sse_decode_box_autoadd_floor_point(SseDeserializer deserializer);
+
+  @protected
+  MeasuredRoom sse_decode_box_autoadd_measured_room(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanAim sse_decode_box_autoadd_scan_aim(SseDeserializer deserializer);
+
+  @protected
+  ScanAnchor sse_decode_box_autoadd_scan_anchor(SseDeserializer deserializer);
+
+  @protected
+  ScanCeiling sse_decode_box_autoadd_scan_ceiling(SseDeserializer deserializer);
+
+  @protected
+  ScanRefusal sse_decode_box_autoadd_scan_refusal(SseDeserializer deserializer);
+
+  @protected
+  ScanReport sse_decode_box_autoadd_scan_report(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
@@ -340,6 +508,9 @@ abstract class EngineLibraryApiImplPlatform
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
+  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
+
+  @protected
   List<EngineDoor> sse_decode_list_engine_door(SseDeserializer deserializer);
 
   @protected
@@ -381,6 +552,18 @@ abstract class EngineLibraryApiImplPlatform
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<ScanAnchor> sse_decode_list_scan_anchor(SseDeserializer deserializer);
+
+  @protected
+  List<ScanPlane> sse_decode_list_scan_plane(SseDeserializer deserializer);
+
+  @protected
+  List<ScanPoint> sse_decode_list_scan_point(SseDeserializer deserializer);
+
+  @protected
+  MeasuredRoom sse_decode_measured_room(SseDeserializer deserializer);
+
+  @protected
   EngineCover? sse_decode_opt_box_autoadd_engine_cover(
     SseDeserializer deserializer,
   );
@@ -396,7 +579,30 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  EngineProblem? sse_decode_opt_box_autoadd_engine_problem(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
+
+  @protected
+  ScanAim? sse_decode_opt_box_autoadd_scan_aim(SseDeserializer deserializer);
+
+  @protected
+  ScanAnchor? sse_decode_opt_box_autoadd_scan_anchor(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanCeiling? sse_decode_opt_box_autoadd_scan_ceiling(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScanRefusal? sse_decode_opt_box_autoadd_scan_refusal(
+    SseDeserializer deserializer,
+  );
 
   @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
@@ -406,6 +612,42 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   (double, double) sse_decode_record_f_64_f_64(SseDeserializer deserializer);
+
+  @protected
+  ScanAim sse_decode_scan_aim(SseDeserializer deserializer);
+
+  @protected
+  ScanAnchor sse_decode_scan_anchor(SseDeserializer deserializer);
+
+  @protected
+  ScanCamera sse_decode_scan_camera(SseDeserializer deserializer);
+
+  @protected
+  ScanCeiling sse_decode_scan_ceiling(SseDeserializer deserializer);
+
+  @protected
+  ScanHint sse_decode_scan_hint(SseDeserializer deserializer);
+
+  @protected
+  ScanMark sse_decode_scan_mark(SseDeserializer deserializer);
+
+  @protected
+  ScanPlane sse_decode_scan_plane(SseDeserializer deserializer);
+
+  @protected
+  ScanPoint sse_decode_scan_point(SseDeserializer deserializer);
+
+  @protected
+  ScanRefusal sse_decode_scan_refusal(SseDeserializer deserializer);
+
+  @protected
+  ScanReport sse_decode_scan_report(SseDeserializer deserializer);
+
+  @protected
+  ScanTracking sse_decode_scan_tracking(SseDeserializer deserializer);
+
+  @protected
+  ScanView sse_decode_scan_view(SseDeserializer deserializer);
 
   @protected
   SnappedCorner sse_decode_snapped_corner(SseDeserializer deserializer);
@@ -418,6 +660,37 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   void sse_decode_unit(SseDeserializer deserializer);
+
+  @protected
+  BigInt sse_decode_usize(SseDeserializer deserializer);
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    RoomScan self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    RoomScan self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    RoomScan self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    RoomScan self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_String(String self, SseSerializer serializer);
@@ -456,6 +729,12 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_box_autoadd_engine_problem(
+    EngineProblem self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_engine_room(
     EngineRoom self,
     SseSerializer serializer,
@@ -473,6 +752,39 @@ abstract class EngineLibraryApiImplPlatform
   @protected
   void sse_encode_box_autoadd_floor_point(
     FloorPoint self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_measured_room(
+    MeasuredRoom self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_scan_aim(ScanAim self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_scan_anchor(
+    ScanAnchor self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_scan_ceiling(
+    ScanCeiling self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_scan_refusal(
+    ScanRefusal self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_scan_report(
+    ScanReport self,
     SseSerializer serializer,
   );
 
@@ -585,6 +897,9 @@ abstract class EngineLibraryApiImplPlatform
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_engine_door(
     List<EngineDoor> self,
     SseSerializer serializer,
@@ -651,6 +966,27 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_list_scan_anchor(
+    List<ScanAnchor> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_scan_plane(
+    List<ScanPlane> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_scan_point(
+    List<ScanPoint> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_measured_room(MeasuredRoom self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_engine_cover(
     EngineCover? self,
     SseSerializer serializer,
@@ -669,7 +1005,37 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_engine_problem(
+    EngineProblem? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_aim(
+    ScanAim? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_anchor(
+    ScanAnchor? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_ceiling(
+    ScanCeiling? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_scan_refusal(
+    ScanRefusal? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
@@ -684,6 +1050,42 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_scan_aim(ScanAim self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_anchor(ScanAnchor self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_camera(ScanCamera self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_ceiling(ScanCeiling self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_hint(ScanHint self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_mark(ScanMark self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_plane(ScanPlane self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_point(ScanPoint self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_refusal(ScanRefusal self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_report(ScanReport self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_tracking(ScanTracking self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_view(ScanView self, SseSerializer serializer);
+
+  @protected
   void sse_encode_snapped_corner(SnappedCorner self, SseSerializer serializer);
 
   @protected
@@ -694,6 +1096,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_usize(BigInt self, SseSerializer serializer);
 }
 
 // Section: wire_class
@@ -709,4 +1114,38 @@ class EngineLibraryWire implements BaseWire {
   /// The symbols are looked up in [dynamicLibrary].
   EngineLibraryWire(ffi.DynamicLibrary dynamicLibrary)
     : _lookup = dynamicLibrary.lookup;
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScanPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_roomtwin_core_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScanPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScanPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_roomtwin_core_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScanPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 }

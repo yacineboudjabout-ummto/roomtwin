@@ -188,5 +188,6 @@
   "deliveryEstimate": "Estimation pour une boîte de cette taille. Couloirs et escaliers non vérifiés.",
   "noPlace": "Pas de place libre pour {name}. Il est au milieu pour l’instant.",
   "problemItemSize": "Cette taille est impossible. Vérifiez le nombre et l’unité.",
+  "problemScanUnfinished": "Le relevé n’est pas terminé. Marquez chaque coin et le plafond.",
   "sizeOf": "{width} × {depth} × {height}"
 }
