@@ -35,6 +35,10 @@ void main() {
             'passage',
             'sizeOf',
             'categoryTables',
+            'latitude',
+            'longitude',
+            'colorOrange',
+            'colorTurquoise',
           ]),
         ),
       );
