@@ -18,7 +18,7 @@ class RoomLight {
     required this.ambient,
     required this.lamps,
     required this.exposure,
-    required this.sky,
+    required this.outside,
   });
 
   /// Lamps beyond [lampLimit] are left out, the weakest first.
@@ -26,7 +26,9 @@ class RoomLight {
     final room = design.room;
     final size = _RoomSize(room);
     final towards = Vector3(sky.towards.x, sky.towards.y, sky.towards.z);
-    final lamps = lampsIn(design.items, limit: lampLimit);
+    final lamps = areLampsLit(sky)
+        ? lampsIn(design.items, limit: lampLimit)
+        : const <LampLight>[];
     final lumens = lamps.fold(0.0, (sum, lamp) => sum + lamp.lumens);
 
     // Sky light after bouncing around: the average daylight factor of the
@@ -44,9 +46,12 @@ class RoomLight {
     final ambient = fromSky + fromSun + fromLamps + _never0;
 
     // Eyes get used to the dark, but not completely: evenings stay darker than
-    // days. The bright patch of sun counts a little.
-    final seen = ambient + fromSun + lumens / size.surfaces;
-    final dimmed = math.pow(seen / _brightRoom, 0.13).clamp(0.3, 1.0);
+    // days.
+    final seen = ambient + lumens / size.surfaces;
+    final dimmed = math
+        .pow(seen / _brightRoom, 0.2)
+        .clamp(0.25, 1.0)
+        .toDouble();
     return RoomLight(
       sun: sky.sunLux <= 0
           ? null
@@ -58,7 +63,7 @@ class RoomLight {
       ambient: AmbientLight(lux: ambient, gradient: Vector3(0.12, 0.18, 0.07)),
       lamps: lamps,
       exposure: seen / dimmed,
-      sky: sky,
+      outside: math.pow(sky.skyLux / 800, 0.2).clamp(0.12, 1.0).toDouble(),
     );
   }
 
@@ -80,7 +85,12 @@ class RoomLight {
 
   /// The light, in lux, that the picture shows at normal brightness.
   final double exposure;
-  final EngineSky sky;
+
+  /// How bright the surroundings are, from 0 to 1. Full from sunrise on.
+  final double outside;
+
+  /// Lamps come on at dusk, when the sun is lower than 4 degrees.
+  static bool areLampsLit(EngineSky sky) => sky.elevation < 0.07;
 }
 
 class _RoomSize {

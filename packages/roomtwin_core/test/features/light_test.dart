@@ -125,7 +125,8 @@ void main() {
     await tapText(tester, 'Noon');
     final noon = renderer.sun!;
     expect(find.textContaining('in the south'), findsOneWidget);
-    expect(renderer.lamps, hasLength(1));
+    // Lamps wait for the evening.
+    expect(renderer.lamps, isEmpty);
     final brightDay = renderer.exposure!;
 
     await tapText(tester, 'Morning');
@@ -135,6 +136,7 @@ void main() {
     await tapText(tester, 'Night');
     expect(renderer.sun, isNull);
     expect(find.text('The sun is down'), findsOneWidget);
+    expect(renderer.lamps, hasLength(1));
     expect(renderer.exposure, lessThan(brightDay));
     expect(renderer.glows.values.any((strength) => strength > 0), isTrue);
 

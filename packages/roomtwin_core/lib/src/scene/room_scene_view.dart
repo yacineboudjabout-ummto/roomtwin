@@ -78,6 +78,7 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
   final _items = <_ShownItem>[];
   _ShownItem? _halo;
   Color? _haloColor;
+  Color? _outside;
   bool _itemsQueued = false;
   bool _lightQueued = false;
 
@@ -189,23 +190,43 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
         await renderer.setAmbient(roomAmbient);
         await renderer.setExposure(roomAmbient.lux);
         await _showGlow(renderer, null);
+        await _showOutside(renderer, 1);
         return;
       }
       final minutes = widget.moment.value.minutes.clamp(0, day.length - 1);
+      final sky = day.skyOf(minutes);
       final light = RoomLight.of(
         widget.design,
-        day.skyOf(minutes),
+        sky,
         lampLimit: _quality == SceneQuality.full ? 8 : 3,
       );
       await renderer.setSun(light.sun);
       await renderer.setLamps(light.lamps);
       await renderer.setAmbient(light.ambient);
       await renderer.setExposure(light.exposure);
-      await _showGlow(renderer, light.exposure);
+      await _showGlow(
+        renderer,
+        RoomLight.areLampsLit(sky) ? light.exposure : null,
+      );
+      await _showOutside(renderer, light.outside);
     });
   }
 
-  /// Lets the shades of lamps shine. Null for a room without real light.
+  /// The surroundings darken with the evening.
+  Future<void> _showOutside(SceneRenderer renderer, double brightness) async {
+    final tokens = _tokens;
+    if (tokens == null) return;
+    final color = Color.lerp(
+      const Color(0xFF0A1220),
+      tokens.sceneBackground,
+      brightness,
+    )!;
+    if (color == _outside) return;
+    _outside = color;
+    await renderer.setBackground(color);
+  }
+
+  /// Lets the shades of lamps shine. Null when they are off.
   Future<void> _showGlow(SceneRenderer renderer, double? exposure) async {
     for (final (index, shown) in _items.indexed) {
       if (shown.glowing.isEmpty || index >= widget.design.items.length) {
@@ -215,7 +236,7 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
       final isOn = light != null && light.isOn && exposure != null;
       // A shade has about a tenth of a square metre.
       final strength = isOn
-          ? (light.lumens * 2.5 / exposure).clamp(0.2, 5.0)
+          ? (light.lumens * 1.5 / exposure).clamp(0.5, 3.0)
           : 0.0;
       for (final id in shown.glowing) {
         await renderer.setGlow(
@@ -242,7 +263,6 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
       ),
     ];
     _queue((renderer) async {
-      await renderer.setBackground(tokens.sceneBackground);
       final old = [..._shown];
       _shown.clear();
       for (final part in parts) {
@@ -448,6 +468,7 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
     if (_renderer != null) {
       _showRoom();
       _showItems();
+      _showLight();
     }
   }
 
@@ -492,6 +513,7 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
       _shown.clear();
       _items.clear();
       _halo = null;
+      _outside = null;
       _itemsQueued = false;
       _lightQueued = false;
       _cameraQueued = false;

@@ -1127,4 +1127,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get colorPink => 'وردي';
+
+  @override
+  String get lightWhen => 'يضيء من الغروب إلى الفجر';
 }

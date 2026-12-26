@@ -2070,6 +2070,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pink'**
   String get colorPink;
+
+  /// No description provided for @lightWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Shines from dusk to dawn'**
+  String get lightWhen;
 }
 
 class _AppLocalizationsDelegate

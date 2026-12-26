@@ -1139,4 +1139,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get colorPink => 'Pink';
+
+  @override
+  String get lightWhen => 'Shines from dusk to dawn';
 }

@@ -208,7 +208,7 @@ class ThermionSceneRenderer implements SceneRenderer {
   @override
   Future<void> setQuality(SceneQuality quality) async {
     _quality = quality;
-    await _viewer.setBloom(quality == SceneQuality.full, 0.12);
+    await _viewer.setBloom(quality == SceneQuality.full, 0.06);
     await _setShadows();
   }
 

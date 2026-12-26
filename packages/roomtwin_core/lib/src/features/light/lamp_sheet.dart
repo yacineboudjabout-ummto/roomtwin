@@ -86,6 +86,7 @@ class _LampSheetState extends ConsumerState<_LampSheet> {
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: Text(l10n.lightOn),
+          subtitle: Text(l10n.lightWhen),
           value: _light.isOn,
           onChanged: (isOn) => _save(_light.copyWith(isOn: isOn)),
         ),

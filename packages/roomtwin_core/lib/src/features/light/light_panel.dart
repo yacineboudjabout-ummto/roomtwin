@@ -33,6 +33,8 @@ class LightPanel extends StatelessWidget {
   final VoidCallback onPlace;
   final VoidCallback onDirection;
 
+  static final _link = TextButton.styleFrom(padding: EdgeInsets.zero);
+
   Future<void> _pickDay(BuildContext context) async {
     final now = moment.value;
     final day = await showDatePicker(
@@ -89,21 +91,24 @@ class LightPanel extends StatelessWidget {
                 ? l10n.glareSun(screen, times)
                 : l10n.glareReflection(screen, times),
           ),
-        const SizedBox(height: Gap.s),
+        const SizedBox(height: Gap.xs),
         Wrap(
-          spacing: Gap.s,
+          spacing: Gap.l,
           children: [
             TextButton(
+              style: _link,
               onPressed: () => _pickDay(context),
               child: Text(
                 MaterialLocalizations.of(context).formatMediumDate(day.day),
               ),
             ),
             TextButton(
+              style: _link,
               onPressed: onPlace,
               child: Text(city?.name(l10n) ?? l10n.ownPlace),
             ),
             TextButton(
+              style: _link,
               onPressed: onDirection,
               child: Text(l10n.planTopFaces(directionName(l10n, facing))),
             ),
@@ -208,8 +213,8 @@ class _Clock extends StatelessWidget {
           onChanged: (value) => onChanged(value.round()),
         ),
         Wrap(
-          spacing: Gap.s,
-          runSpacing: Gap.s,
+          spacing: 6,
+          runSpacing: Gap.xs,
           children: [
             for (final (name, at) in [
               (l10n.morning, day.morning),
@@ -217,7 +222,14 @@ class _Clock extends StatelessWidget {
               (l10n.evening, day.evening),
               (l10n.night, day.night),
             ])
-              OutlinedButton(onPressed: () => onChanged(at), child: Text(name)),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  // Four fit beside each other on most phones.
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                ),
+                onPressed: () => onChanged(at),
+                child: Text(name),
+              ),
           ],
         ),
       ],
