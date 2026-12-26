@@ -12,6 +12,7 @@ crate-type = ["cdylib", "staticlib"]
 capture.workspace = true
 furniture.workspace = true
 geometry.workspace = true
+layout.workspace = true
 reconstruct.workspace = true
 sun.workspace = true
 glam.workspace = true

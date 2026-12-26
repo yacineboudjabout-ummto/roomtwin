@@ -1152,4 +1152,307 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lightWhen => 'Éclaire du crépuscule à l’aube';
+
+  @override
+  String get layouts => 'Aménagements';
+
+  @override
+  String get suggestLayouts => 'Proposer des aménagements';
+
+  @override
+  String get layoutNow => 'Actuel';
+
+  @override
+  String get focusBalanced => 'Équilibré';
+
+  @override
+  String get focusWork => 'Pour travailler';
+
+  @override
+  String get focusOpen => 'Espace libre';
+
+  @override
+  String get focusCalm => 'Aspect soigné';
+
+  @override
+  String get searchingLayouts => 'Essai de nombreux aménagements';
+
+  @override
+  String get stopSearch => 'Arrêter';
+
+  @override
+  String get searchStopped => 'La recherche a été arrêtée.';
+
+  @override
+  String get tryOthers => 'En essayer d’autres';
+
+  @override
+  String get fewLayouts =>
+      'Aucun autre aménagement vraiment différent n’a été trouvé.';
+
+  @override
+  String get noLayoutTitle => 'Aucun aménagement trouvé';
+
+  @override
+  String obstacleOverlap(String item) {
+    return 'Il ne restait pas de place pour cet élément : $item. Retirez un meuble ou déverrouillez-en un.';
+  }
+
+  @override
+  String obstacleOutside(String item) {
+    return 'Cet élément ne tient pas entre les murs : $item.';
+  }
+
+  @override
+  String obstacleDoor(String item) {
+    return 'Cet élément bloque une porte où qu’il soit : $item.';
+  }
+
+  @override
+  String obstacleWindow(String item) {
+    return 'Cet élément cache une fenêtre où qu’il soit : $item.';
+  }
+
+  @override
+  String obstacleWay(String item) {
+    return 'Aucun passage assez large ne menait à cet élément : $item. Retirez un meuble ou déverrouillez-en un.';
+  }
+
+  @override
+  String obstacleTall(String item) {
+    return 'Cet élément est plus haut que la pièce : $item.';
+  }
+
+  @override
+  String get nothingToMove =>
+      'Il n’y a rien à déplacer. Ajoutez des meubles ou déverrouillez-en.';
+
+  @override
+  String get scoreErgonomics => 'Ergonomie';
+
+  @override
+  String get scoreMovement => 'Circulation';
+
+  @override
+  String get scoreLight => 'Lumière';
+
+  @override
+  String get scoreAirflow => 'Aération (estimation)';
+
+  @override
+  String get scoreAppearance => 'Apparence';
+
+  @override
+  String scoreAlone(String name, int value) {
+    return '$name : $value sur 100';
+  }
+
+  @override
+  String scoreAgainst(String name, int value, int now) {
+    return '$name : $value sur 100, actuellement $now';
+  }
+
+  @override
+  String get scoreLegend => 'Le repère vide montre la pièce actuelle.';
+
+  @override
+  String get better => 'Mieux qu’actuellement';
+
+  @override
+  String get worse => 'Moins bien qu’actuellement';
+
+  @override
+  String get sameAsNow => 'Tout est placé comme actuellement.';
+
+  @override
+  String spotWindow(String item, String change) {
+    return '$item près d’une fenêtre : $change';
+  }
+
+  @override
+  String spotCorner(String item, String change) {
+    return '$item dans un angle : $change';
+  }
+
+  @override
+  String spotWall(String item, String change) {
+    return '$item contre un mur : $change';
+  }
+
+  @override
+  String spotMiddle(String item, String change) {
+    return '$item loin des murs : $change';
+  }
+
+  @override
+  String glareLess(String before, String after) {
+    return 'les reflets passent de $before à $after par jour';
+  }
+
+  @override
+  String glareMore(String before, String after) {
+    return 'les reflets augmentent de $before à $after par jour';
+  }
+
+  @override
+  String get sideLightMore =>
+      'la lumière arrive davantage par le côté de l’écran';
+
+  @override
+  String get sideLightLess => 'la lumière arrive moins par le côté de l’écran';
+
+  @override
+  String chairSpaceMore(String before, String after) {
+    return 'la place pour la chaise passe de $before à $after';
+  }
+
+  @override
+  String chairSpaceLess(String before, String after) {
+    return 'la place pour la chaise se réduit de $before à $after';
+  }
+
+  @override
+  String eyesToScreen(String before, String after) {
+    return 'la distance des yeux à l’écran passe de $before à $after';
+  }
+
+  @override
+  String walkwayMore(String before, String after) {
+    return 'le passage le plus étroit s’élargit de $before à $after';
+  }
+
+  @override
+  String walkwayLess(String before, String after) {
+    return 'le passage le plus étroit se réduit de $before à $after';
+  }
+
+  @override
+  String openFloorMore(int before, int after) {
+    return 'le sol dégagé passe de $before % à $after %';
+  }
+
+  @override
+  String openFloorLess(int before, int after) {
+    return 'le sol dégagé se réduit de $before % à $after %';
+  }
+
+  @override
+  String get daylightMore => 'le bureau reçoit plus de lumière du jour';
+
+  @override
+  String get daylightLess => 'le bureau reçoit moins de lumière du jour';
+
+  @override
+  String get airMore =>
+      'l’air devrait mieux circuler entre les ouvertures (estimation)';
+
+  @override
+  String get airLess =>
+      'l’air devrait moins bien circuler entre les ouvertures (estimation)';
+
+  @override
+  String get viewMore => 'depuis la porte, la vue porte plus loin';
+
+  @override
+  String get viewLess => 'depuis la porte, la vue porte moins loin';
+
+  @override
+  String solvedProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Règle $count problèmes de la pièce actuelle',
+      one: 'Règle 1 problème de la pièce actuelle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get problems => 'Problèmes';
+
+  @override
+  String brokenOverlap(String item) {
+    return '$item : occupe la place d’autre chose';
+  }
+
+  @override
+  String brokenOutside(String item) {
+    return '$item : dépasse dans un mur';
+  }
+
+  @override
+  String brokenDoor(String item) {
+    return '$item : bloque une porte';
+  }
+
+  @override
+  String brokenWindow(String item) {
+    return '$item : cache une fenêtre';
+  }
+
+  @override
+  String brokenWay(String item) {
+    return '$item : aucun passage assez large n’y mène';
+  }
+
+  @override
+  String brokenTall(String item) {
+    return '$item : plus haut que la pièce';
+  }
+
+  @override
+  String measureBeforeMoving(String items) {
+    return 'Tient de justesse, mesurez avant de déplacer : $items';
+  }
+
+  @override
+  String get glareNotCounted =>
+      'Les reflets ne sont pas encore pris en compte. Indiquez le lieu et l’orientation de la pièce en 3D.';
+
+  @override
+  String get glareAveraged =>
+      'Les reflets sont une moyenne sur une année de jours clairs.';
+
+  @override
+  String get useLayout => 'Utiliser cet aménagement';
+
+  @override
+  String get keepLayout => 'Garder pour plus tard';
+
+  @override
+  String get layoutUsed => 'Les meubles ont été déplacés.';
+
+  @override
+  String layoutKept(String name) {
+    return 'Gardé : $name';
+  }
+
+  @override
+  String get keepIt => 'Le garder';
+
+  @override
+  String get ownLayout => 'Mon aménagement';
+
+  @override
+  String get deleteLayout => 'Supprimer l’aménagement';
+
+  @override
+  String deleteLayoutQuestion(String name) {
+    return 'Supprimer l’aménagement $name ?';
+  }
+
+  @override
+  String hoursOnly(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String minutesOnly(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String hoursAndMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
 }

@@ -1,7 +1,7 @@
 use furniture::Item;
 
 use crate::{
-    Brief, Layout, Measures, config,
+    Brief, Measures, Scores, config,
     score::ramp,
     shapes::{blocks, floor_point},
 };
@@ -29,14 +29,14 @@ pub enum Aspect {
     View,
 }
 
-/// What is different from the room as it is now.
+/// One difference between two arrangements.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Change {
     /// What changed.
     pub aspect: Aspect,
-    /// The value now.
+    /// The value in the first one.
     pub before: f64,
-    /// The value in the layout.
+    /// The value in the second one.
     pub after: f64,
     /// Points this adds to its score. Negative when it is worse.
     pub points: f64,
@@ -45,13 +45,14 @@ pub struct Change {
 /// Points for a value.
 type Worth<'a> = &'a dyn Fn(f64) -> f64;
 
-/// What a layout does better and worse than the room as it is now, the most
-/// important first.
-pub fn explain(before: &Measures, airflow: Option<f64>, layout: &Layout) -> Vec<Change> {
+/// What an arrangement does better and worse than another one, the most important
+/// first.
+pub fn explain(before: (&Scores, &Measures), after: (&Scores, &Measures)) -> Vec<Change> {
     use Aspect as A;
-    let after = &layout.measures;
+    let airflow = [before.0.airflow, after.0.airflow];
+    let (b, a) = (before.1, after.1);
     // With no glare to judge, daylight is the whole light score.
-    let light = if after.glare_minutes.is_some() {
+    let light = if a.glare_minutes.is_some() {
         50.0
     } else {
         100.0
@@ -62,7 +63,6 @@ pub fn explain(before: &Measures, airflow: Option<f64>, layout: &Layout) -> Vec<
     };
     let walk = |w: f64| ramp(w, config::WALKWAY_LEAST_M, config::WALKWAY_GOOD_M) * 50.0;
     let chair = |s: f64| ramp(s, config::CHAIR_LEAST_M, config::CHAIR_GOOD_M) * 40.0;
-    let (b, a) = (before, after);
     let all: [(Aspect, Option<f64>, Option<f64>, Worth<'_>); 9] = [
         (A::Glare, b.glare_minutes, a.glare_minutes, &|m| {
             -50.0 * (m / config::GLARE_WORST_MIN).min(1.0)
@@ -80,7 +80,7 @@ pub fn explain(before: &Measures, airflow: Option<f64>, layout: &Layout) -> Vec<
             (o / config::OPEN_GOOD).min(1.0) * 50.0
         }),
         (A::Daylight, b.daylight, a.daylight, &|d| d * light),
-        (A::Airflow, airflow, layout.scores.airflow, &|s| s * 0.5),
+        (A::Airflow, airflow[0], airflow[1], &|s| s * 0.5),
         (A::View, b.view, a.view, &|v| v * 20.0),
     ];
     let mut found: Vec<_> = all

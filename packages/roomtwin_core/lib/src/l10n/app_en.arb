@@ -640,5 +640,368 @@
   "colorBlue": "Blue",
   "colorPurple": "Purple",
   "colorPink": "Pink",
-  "lightWhen": "Shines from dusk to dawn"
+  "lightWhen": "Shines from dusk to dawn",
+  "layouts": "Layouts",
+  "suggestLayouts": "Suggest layouts",
+  "layoutNow": "Now",
+  "focusBalanced": "Balanced",
+  "focusWork": "For working",
+  "focusOpen": "Room to move",
+  "focusCalm": "Tidy look",
+  "searchingLayouts": "Trying many arrangements",
+  "stopSearch": "Stop",
+  "searchStopped": "The search was stopped.",
+  "tryOthers": "Try others",
+  "fewLayouts": "No other layout was found that is really different.",
+  "noLayoutTitle": "No layout was found",
+  "obstacleOverlap": "No free place was left for this item: {item}. Remove something, or unlock it.",
+  "@obstacleOverlap": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "obstacleOutside": "This item does not fit between the walls: {item}.",
+  "@obstacleOutside": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "obstacleDoor": "This item blocks a door wherever it goes: {item}.",
+  "@obstacleDoor": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "obstacleWindow": "This item covers a window wherever it goes: {item}.",
+  "@obstacleWindow": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "obstacleWay": "No way stayed wide enough to reach this item: {item}. Remove something, or unlock it.",
+  "@obstacleWay": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "obstacleTall": "This item is taller than the room: {item}.",
+  "@obstacleTall": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingToMove": "There is nothing to move. Add furniture, or unlock some.",
+  "scoreErgonomics": "Ergonomics",
+  "scoreMovement": "Movement",
+  "scoreLight": "Light",
+  "scoreAirflow": "Airflow estimate",
+  "scoreAppearance": "Appearance",
+  "scoreAlone": "{name}: {value} of 100",
+  "@scoreAlone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "scoreAgainst": "{name}: {value} of 100, now {now}",
+  "@scoreAgainst": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "int"
+      },
+      "now": {
+        "type": "int"
+      }
+    }
+  },
+  "scoreLegend": "The open mark shows the room as it is now.",
+  "better": "Better than now",
+  "worse": "Worse than now",
+  "sameAsNow": "Everything stands as it does now.",
+  "spotWindow": "{item} next to a window: {change}",
+  "@spotWindow": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "spotCorner": "{item} in a corner: {change}",
+  "@spotCorner": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "spotWall": "{item} against a wall: {change}",
+  "@spotWall": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "spotMiddle": "{item} away from the walls: {change}",
+  "@spotMiddle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "glareLess": "glare drops from {before} to {after} a day",
+  "@glareLess": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "glareMore": "glare rises from {before} to {after} a day",
+  "@glareMore": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "sideLightMore": "more light reaches the screen from the side",
+  "sideLightLess": "less light reaches the screen from the side",
+  "chairSpaceMore": "the space for the chair grows from {before} to {after}",
+  "@chairSpaceMore": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "chairSpaceLess": "the space for the chair shrinks from {before} to {after}",
+  "@chairSpaceLess": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "eyesToScreen": "eyes to screen changes from {before} to {after}",
+  "@eyesToScreen": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "walkwayMore": "the narrowest way widens from {before} to {after}",
+  "@walkwayMore": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "walkwayLess": "the narrowest way narrows from {before} to {after}",
+  "@walkwayLess": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "openFloorMore": "the open floor grows from {before}% to {after}%",
+  "@openFloorMore": {
+    "placeholders": {
+      "before": {
+        "type": "int"
+      },
+      "after": {
+        "type": "int"
+      }
+    }
+  },
+  "openFloorLess": "the open floor shrinks from {before}% to {after}%",
+  "@openFloorLess": {
+    "placeholders": {
+      "before": {
+        "type": "int"
+      },
+      "after": {
+        "type": "int"
+      }
+    }
+  },
+  "daylightMore": "the desk gets more daylight",
+  "daylightLess": "the desk gets less daylight",
+  "airMore": "air should pass more freely between the openings (estimate)",
+  "airLess": "air should pass less freely between the openings (estimate)",
+  "viewMore": "you see further into the room from the door",
+  "viewLess": "you see less far into the room from the door",
+  "solvedProblems": "{count, plural, one{Solves 1 problem of the room as it is now} other{Solves {count} problems of the room as it is now}}",
+  "@solvedProblems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "problems": "Problems",
+  "brokenOverlap": "{item}: stands in something else",
+  "@brokenOverlap": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "brokenOutside": "{item}: reaches into a wall",
+  "@brokenOutside": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "brokenDoor": "{item}: blocks a door",
+  "@brokenDoor": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "brokenWindow": "{item}: covers a window",
+  "@brokenWindow": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "brokenWay": "{item}: no way wide enough leads there",
+  "@brokenWay": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "brokenTall": "{item}: taller than the room",
+  "@brokenTall": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "measureBeforeMoving": "Only just fits, so measure before you move: {items}",
+  "@measureBeforeMoving": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "glareNotCounted": "Glare is not counted yet. Set the place and direction of the room in 3D.",
+  "glareAveraged": "Glare is an average over a year of clear days.",
+  "useLayout": "Use this layout",
+  "keepLayout": "Keep for later",
+  "layoutUsed": "The furniture was moved.",
+  "layoutKept": "Kept: {name}",
+  "@layoutKept": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepIt": "Keep it",
+  "ownLayout": "My layout",
+  "deleteLayout": "Delete layout",
+  "deleteLayoutQuestion": "Delete the layout {name}?",
+  "@deleteLayoutQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursOnly": "{hours} h",
+  "@hoursOnly": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesOnly": "{minutes} min",
+  "@minutesOnly": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursAndMinutes": "{hours} h {minutes} min",
+  "@hoursAndMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

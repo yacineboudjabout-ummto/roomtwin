@@ -2076,6 +2076,450 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shines from dusk to dawn'**
   String get lightWhen;
+
+  /// No description provided for @layouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Layouts'**
+  String get layouts;
+
+  /// No description provided for @suggestLayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest layouts'**
+  String get suggestLayouts;
+
+  /// No description provided for @layoutNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get layoutNow;
+
+  /// No description provided for @focusBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get focusBalanced;
+
+  /// No description provided for @focusWork.
+  ///
+  /// In en, this message translates to:
+  /// **'For working'**
+  String get focusWork;
+
+  /// No description provided for @focusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Room to move'**
+  String get focusOpen;
+
+  /// No description provided for @focusCalm.
+  ///
+  /// In en, this message translates to:
+  /// **'Tidy look'**
+  String get focusCalm;
+
+  /// No description provided for @searchingLayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'Trying many arrangements'**
+  String get searchingLayouts;
+
+  /// No description provided for @stopSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopSearch;
+
+  /// No description provided for @searchStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The search was stopped.'**
+  String get searchStopped;
+
+  /// No description provided for @tryOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Try others'**
+  String get tryOthers;
+
+  /// No description provided for @fewLayouts.
+  ///
+  /// In en, this message translates to:
+  /// **'No other layout was found that is really different.'**
+  String get fewLayouts;
+
+  /// No description provided for @noLayoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No layout was found'**
+  String get noLayoutTitle;
+
+  /// No description provided for @obstacleOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'No free place was left for this item: {item}. Remove something, or unlock it.'**
+  String obstacleOverlap(String item);
+
+  /// No description provided for @obstacleOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'This item does not fit between the walls: {item}.'**
+  String obstacleOutside(String item);
+
+  /// No description provided for @obstacleDoor.
+  ///
+  /// In en, this message translates to:
+  /// **'This item blocks a door wherever it goes: {item}.'**
+  String obstacleDoor(String item);
+
+  /// No description provided for @obstacleWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'This item covers a window wherever it goes: {item}.'**
+  String obstacleWindow(String item);
+
+  /// No description provided for @obstacleWay.
+  ///
+  /// In en, this message translates to:
+  /// **'No way stayed wide enough to reach this item: {item}. Remove something, or unlock it.'**
+  String obstacleWay(String item);
+
+  /// No description provided for @obstacleTall.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is taller than the room: {item}.'**
+  String obstacleTall(String item);
+
+  /// No description provided for @nothingToMove.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to move. Add furniture, or unlock some.'**
+  String get nothingToMove;
+
+  /// No description provided for @scoreErgonomics.
+  ///
+  /// In en, this message translates to:
+  /// **'Ergonomics'**
+  String get scoreErgonomics;
+
+  /// No description provided for @scoreMovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement'**
+  String get scoreMovement;
+
+  /// No description provided for @scoreLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get scoreLight;
+
+  /// No description provided for @scoreAirflow.
+  ///
+  /// In en, this message translates to:
+  /// **'Airflow estimate'**
+  String get scoreAirflow;
+
+  /// No description provided for @scoreAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get scoreAppearance;
+
+  /// No description provided for @scoreAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {value} of 100'**
+  String scoreAlone(String name, int value);
+
+  /// No description provided for @scoreAgainst.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {value} of 100, now {now}'**
+  String scoreAgainst(String name, int value, int now);
+
+  /// No description provided for @scoreLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'The open mark shows the room as it is now.'**
+  String get scoreLegend;
+
+  /// No description provided for @better.
+  ///
+  /// In en, this message translates to:
+  /// **'Better than now'**
+  String get better;
+
+  /// No description provided for @worse.
+  ///
+  /// In en, this message translates to:
+  /// **'Worse than now'**
+  String get worse;
+
+  /// No description provided for @sameAsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stands as it does now.'**
+  String get sameAsNow;
+
+  /// No description provided for @spotWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} next to a window: {change}'**
+  String spotWindow(String item, String change);
+
+  /// No description provided for @spotCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} in a corner: {change}'**
+  String spotCorner(String item, String change);
+
+  /// No description provided for @spotWall.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} against a wall: {change}'**
+  String spotWall(String item, String change);
+
+  /// No description provided for @spotMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} away from the walls: {change}'**
+  String spotMiddle(String item, String change);
+
+  /// No description provided for @glareLess.
+  ///
+  /// In en, this message translates to:
+  /// **'glare drops from {before} to {after} a day'**
+  String glareLess(String before, String after);
+
+  /// No description provided for @glareMore.
+  ///
+  /// In en, this message translates to:
+  /// **'glare rises from {before} to {after} a day'**
+  String glareMore(String before, String after);
+
+  /// No description provided for @sideLightMore.
+  ///
+  /// In en, this message translates to:
+  /// **'more light reaches the screen from the side'**
+  String get sideLightMore;
+
+  /// No description provided for @sideLightLess.
+  ///
+  /// In en, this message translates to:
+  /// **'less light reaches the screen from the side'**
+  String get sideLightLess;
+
+  /// No description provided for @chairSpaceMore.
+  ///
+  /// In en, this message translates to:
+  /// **'the space for the chair grows from {before} to {after}'**
+  String chairSpaceMore(String before, String after);
+
+  /// No description provided for @chairSpaceLess.
+  ///
+  /// In en, this message translates to:
+  /// **'the space for the chair shrinks from {before} to {after}'**
+  String chairSpaceLess(String before, String after);
+
+  /// No description provided for @eyesToScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'eyes to screen changes from {before} to {after}'**
+  String eyesToScreen(String before, String after);
+
+  /// No description provided for @walkwayMore.
+  ///
+  /// In en, this message translates to:
+  /// **'the narrowest way widens from {before} to {after}'**
+  String walkwayMore(String before, String after);
+
+  /// No description provided for @walkwayLess.
+  ///
+  /// In en, this message translates to:
+  /// **'the narrowest way narrows from {before} to {after}'**
+  String walkwayLess(String before, String after);
+
+  /// No description provided for @openFloorMore.
+  ///
+  /// In en, this message translates to:
+  /// **'the open floor grows from {before}% to {after}%'**
+  String openFloorMore(int before, int after);
+
+  /// No description provided for @openFloorLess.
+  ///
+  /// In en, this message translates to:
+  /// **'the open floor shrinks from {before}% to {after}%'**
+  String openFloorLess(int before, int after);
+
+  /// No description provided for @daylightMore.
+  ///
+  /// In en, this message translates to:
+  /// **'the desk gets more daylight'**
+  String get daylightMore;
+
+  /// No description provided for @daylightLess.
+  ///
+  /// In en, this message translates to:
+  /// **'the desk gets less daylight'**
+  String get daylightLess;
+
+  /// No description provided for @airMore.
+  ///
+  /// In en, this message translates to:
+  /// **'air should pass more freely between the openings (estimate)'**
+  String get airMore;
+
+  /// No description provided for @airLess.
+  ///
+  /// In en, this message translates to:
+  /// **'air should pass less freely between the openings (estimate)'**
+  String get airLess;
+
+  /// No description provided for @viewMore.
+  ///
+  /// In en, this message translates to:
+  /// **'you see further into the room from the door'**
+  String get viewMore;
+
+  /// No description provided for @viewLess.
+  ///
+  /// In en, this message translates to:
+  /// **'you see less far into the room from the door'**
+  String get viewLess;
+
+  /// No description provided for @solvedProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Solves 1 problem of the room as it is now} other{Solves {count} problems of the room as it is now}}'**
+  String solvedProblems(int count);
+
+  /// No description provided for @problems.
+  ///
+  /// In en, this message translates to:
+  /// **'Problems'**
+  String get problems;
+
+  /// No description provided for @brokenOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'{item}: stands in something else'**
+  String brokenOverlap(String item);
+
+  /// No description provided for @brokenOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'{item}: reaches into a wall'**
+  String brokenOutside(String item);
+
+  /// No description provided for @brokenDoor.
+  ///
+  /// In en, this message translates to:
+  /// **'{item}: blocks a door'**
+  String brokenDoor(String item);
+
+  /// No description provided for @brokenWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'{item}: covers a window'**
+  String brokenWindow(String item);
+
+  /// No description provided for @brokenWay.
+  ///
+  /// In en, this message translates to:
+  /// **'{item}: no way wide enough leads there'**
+  String brokenWay(String item);
+
+  /// No description provided for @brokenTall.
+  ///
+  /// In en, this message translates to:
+  /// **'{item}: taller than the room'**
+  String brokenTall(String item);
+
+  /// No description provided for @measureBeforeMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Only just fits, so measure before you move: {items}'**
+  String measureBeforeMoving(String items);
+
+  /// No description provided for @glareNotCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Glare is not counted yet. Set the place and direction of the room in 3D.'**
+  String get glareNotCounted;
+
+  /// No description provided for @glareAveraged.
+  ///
+  /// In en, this message translates to:
+  /// **'Glare is an average over a year of clear days.'**
+  String get glareAveraged;
+
+  /// No description provided for @useLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this layout'**
+  String get useLayout;
+
+  /// No description provided for @keepLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep for later'**
+  String get keepLayout;
+
+  /// No description provided for @layoutUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'The furniture was moved.'**
+  String get layoutUsed;
+
+  /// No description provided for @layoutKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept: {name}'**
+  String layoutKept(String name);
+
+  /// No description provided for @keepIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get keepIt;
+
+  /// No description provided for @ownLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'My layout'**
+  String get ownLayout;
+
+  /// No description provided for @deleteLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete layout'**
+  String get deleteLayout;
+
+  /// No description provided for @deleteLayoutQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the layout {name}?'**
+  String deleteLayoutQuestion(String name);
+
+  /// No description provided for @hoursOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String hoursOnly(int hours);
+
+  /// No description provided for @minutesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String minutesOnly(int minutes);
+
+  /// No description provided for @hoursAndMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String hoursAndMinutes(int hours, int minutes);
 }
 
 class _AppLocalizationsDelegate

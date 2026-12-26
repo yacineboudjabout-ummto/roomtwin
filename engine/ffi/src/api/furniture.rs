@@ -363,7 +363,7 @@ fn split(obstacle: Obstacle) -> (Option<u32>, Option<u32>) {
     }
 }
 
-fn to_swings(doors: &[EngineDoor]) -> Vec<DoorSwing> {
+pub(super) fn to_swings(doors: &[EngineDoor]) -> Vec<DoorSwing> {
     doors
         .iter()
         .map(|d| DoorSwing {
@@ -384,7 +384,7 @@ pub(super) fn to_items(items: Vec<EngineItem>) -> Result<Vec<Item>, EngineFailur
         .collect()
 }
 
-fn from_items(items: Vec<Item>) -> Vec<EngineItem> {
+pub(super) fn from_items(items: Vec<Item>) -> Vec<EngineItem> {
     items.into_iter().map(Into::into).collect()
 }
 

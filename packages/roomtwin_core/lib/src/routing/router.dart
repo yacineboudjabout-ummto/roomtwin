@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/layouts/layouts_screen.dart';
 import '../features/new_room/new_room_screen.dart';
 import '../features/projects/rooms_screen.dart';
 import '../features/room/room_screen.dart';
@@ -13,6 +14,7 @@ abstract final class Routes {
   static const newRoom = '/new';
   static const scan = '/scan';
   static String room(int id) => '/rooms/$id';
+  static String layouts(int id) => '/rooms/$id/layouts';
 }
 
 final routerProvider = Provider((ref) {
@@ -28,6 +30,14 @@ final routerProvider = Provider((ref) {
             builder: (_, state) => RoomScreen(
               projectId: int.tryParse(state.pathParameters['id']!) ?? -1,
             ),
+            routes: [
+              GoRoute(
+                path: 'layouts',
+                builder: (_, state) => LayoutsScreen(
+                  projectId: int.tryParse(state.pathParameters['id']!) ?? -1,
+                ),
+              ),
+            ],
           ),
           GoRoute(path: 'new', builder: (_, _) => const NewRoomScreen()),
           GoRoute(path: 'scan', builder: (_, _) => const ScanScreen()),

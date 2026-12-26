@@ -5,6 +5,7 @@
 
 import 'api/failure.dart';
 import 'api/furniture.dart';
+import 'api/layout.dart';
 import 'api/light.dart';
 import 'api/outline.dart';
 import 'api/room.dart';
@@ -32,12 +33,22 @@ abstract class EngineLibraryApiImplPlatform
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshotPtr;
 
   CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_LayoutSearchPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearchPtr;
+
+  CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_RoomScanPtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScanPtr;
 
   @protected
   DepthSnapshot
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    dynamic raw,
+  );
+
+  @protected
+  LayoutSearch
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
     dynamic raw,
   );
 
@@ -60,6 +71,12 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  LayoutSearch
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
+    dynamic raw,
+  );
+
+  @protected
   RoomScan
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
     dynamic raw,
@@ -68,6 +85,12 @@ abstract class EngineLibraryApiImplPlatform
   @protected
   DepthSnapshot
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    dynamic raw,
+  );
+
+  @protected
+  LayoutSearch
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
     dynamic raw,
   );
 
@@ -93,10 +116,19 @@ abstract class EngineLibraryApiImplPlatform
   EngineAccuracy dco_decode_box_autoadd_engine_accuracy(dynamic raw);
 
   @protected
+  EngineBrief dco_decode_box_autoadd_engine_brief(dynamic raw);
+
+  @protected
+  EngineBroken dco_decode_box_autoadd_engine_broken(dynamic raw);
+
+  @protected
   EngineCover dco_decode_box_autoadd_engine_cover(dynamic raw);
 
   @protected
   EngineDelivery dco_decode_box_autoadd_engine_delivery(dynamic raw);
+
+  @protected
+  EngineFocus dco_decode_box_autoadd_engine_focus(dynamic raw);
 
   @protected
   EngineItem dco_decode_box_autoadd_engine_item(dynamic raw);
@@ -112,6 +144,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   EngineRoom dco_decode_box_autoadd_engine_room(dynamic raw);
+
+  @protected
+  EngineSun dco_decode_box_autoadd_engine_sun(dynamic raw);
 
   @protected
   EngineVector dco_decode_box_autoadd_engine_vector(dynamic raw);
@@ -153,7 +188,19 @@ abstract class EngineLibraryApiImplPlatform
   EngineAdded dco_decode_engine_added(dynamic raw);
 
   @protected
+  EngineAspect dco_decode_engine_aspect(dynamic raw);
+
+  @protected
   EngineAxis dco_decode_engine_axis(dynamic raw);
+
+  @protected
+  EngineBrief dco_decode_engine_brief(dynamic raw);
+
+  @protected
+  EngineBroken dco_decode_engine_broken(dynamic raw);
+
+  @protected
+  EngineChange dco_decode_engine_change(dynamic raw);
 
   @protected
   EngineCover dco_decode_engine_cover(dynamic raw);
@@ -169,6 +216,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   EngineFit dco_decode_engine_fit(dynamic raw);
+
+  @protected
+  EngineFocus dco_decode_engine_focus(dynamic raw);
 
   @protected
   EngineGap dco_decode_engine_gap(dynamic raw);
@@ -187,6 +237,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   EngineItemMesh dco_decode_engine_item_mesh(dynamic raw);
+
+  @protected
+  EngineLayout dco_decode_engine_layout(dynamic raw);
 
   @protected
   EngineMeasured dco_decode_engine_measured(dynamic raw);
@@ -222,7 +275,22 @@ abstract class EngineLibraryApiImplPlatform
   EngineRoomMeshes dco_decode_engine_room_meshes(dynamic raw);
 
   @protected
+  EngineRule dco_decode_engine_rule(dynamic raw);
+
+  @protected
+  EngineScores dco_decode_engine_scores(dynamic raw);
+
+  @protected
   EngineSky dco_decode_engine_sky(dynamic raw);
+
+  @protected
+  EngineSpot dco_decode_engine_spot(dynamic raw);
+
+  @protected
+  EngineSuggestions dco_decode_engine_suggestions(dynamic raw);
+
+  @protected
+  EngineSun dco_decode_engine_sun(dynamic raw);
 
   @protected
   EngineVector dco_decode_engine_vector(dynamic raw);
@@ -252,6 +320,12 @@ abstract class EngineLibraryApiImplPlatform
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
+  List<EngineBroken> dco_decode_list_engine_broken(dynamic raw);
+
+  @protected
+  List<EngineChange> dco_decode_list_engine_change(dynamic raw);
+
+  @protected
   List<EngineDoor> dco_decode_list_engine_door(dynamic raw);
 
   @protected
@@ -267,6 +341,9 @@ abstract class EngineLibraryApiImplPlatform
   List<EngineItemMesh> dco_decode_list_engine_item_mesh(dynamic raw);
 
   @protected
+  List<EngineLayout> dco_decode_list_engine_layout(dynamic raw);
+
+  @protected
   List<EngineMeasured> dco_decode_list_engine_measured(dynamic raw);
 
   @protected
@@ -276,10 +353,16 @@ abstract class EngineLibraryApiImplPlatform
   List<EnginePlanShape> dco_decode_list_engine_plan_shape(dynamic raw);
 
   @protected
+  List<EngineSpot> dco_decode_list_engine_spot(dynamic raw);
+
+  @protected
   List<FloorPoint> dco_decode_list_floor_point(dynamic raw);
 
   @protected
   List<FoundWall> dco_decode_list_found_wall(dynamic raw);
+
+  @protected
+  List<List<EngineItem>> dco_decode_list_list_engine_item(dynamic raw);
 
   @protected
   Float32List dco_decode_list_prim_f_32_strict(dynamic raw);
@@ -318,16 +401,25 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  EngineBroken? dco_decode_opt_box_autoadd_engine_broken(dynamic raw);
+
+  @protected
   EngineCover? dco_decode_opt_box_autoadd_engine_cover(dynamic raw);
 
   @protected
   EngineDelivery? dco_decode_opt_box_autoadd_engine_delivery(dynamic raw);
 
   @protected
+  EngineFocus? dco_decode_opt_box_autoadd_engine_focus(dynamic raw);
+
+  @protected
   EngineOverlap? dco_decode_opt_box_autoadd_engine_overlap(dynamic raw);
 
   @protected
   EngineProblem? dco_decode_opt_box_autoadd_engine_problem(dynamic raw);
+
+  @protected
+  EngineSun? dco_decode_opt_box_autoadd_engine_sun(dynamic raw);
 
   @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
@@ -414,6 +506,12 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  LayoutSearch
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RoomScan
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
     SseDeserializer deserializer,
@@ -432,6 +530,12 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  LayoutSearch
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RoomScan
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
     SseDeserializer deserializer,
@@ -440,6 +544,12 @@ abstract class EngineLibraryApiImplPlatform
   @protected
   DepthSnapshot
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  LayoutSearch
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
     SseDeserializer deserializer,
   );
 
@@ -467,12 +577,23 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  EngineBrief sse_decode_box_autoadd_engine_brief(SseDeserializer deserializer);
+
+  @protected
+  EngineBroken sse_decode_box_autoadd_engine_broken(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   EngineCover sse_decode_box_autoadd_engine_cover(SseDeserializer deserializer);
 
   @protected
   EngineDelivery sse_decode_box_autoadd_engine_delivery(
     SseDeserializer deserializer,
   );
+
+  @protected
+  EngineFocus sse_decode_box_autoadd_engine_focus(SseDeserializer deserializer);
 
   @protected
   EngineItem sse_decode_box_autoadd_engine_item(SseDeserializer deserializer);
@@ -492,6 +613,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   EngineRoom sse_decode_box_autoadd_engine_room(SseDeserializer deserializer);
+
+  @protected
+  EngineSun sse_decode_box_autoadd_engine_sun(SseDeserializer deserializer);
 
   @protected
   EngineVector sse_decode_box_autoadd_engine_vector(
@@ -537,7 +661,19 @@ abstract class EngineLibraryApiImplPlatform
   EngineAdded sse_decode_engine_added(SseDeserializer deserializer);
 
   @protected
+  EngineAspect sse_decode_engine_aspect(SseDeserializer deserializer);
+
+  @protected
   EngineAxis sse_decode_engine_axis(SseDeserializer deserializer);
+
+  @protected
+  EngineBrief sse_decode_engine_brief(SseDeserializer deserializer);
+
+  @protected
+  EngineBroken sse_decode_engine_broken(SseDeserializer deserializer);
+
+  @protected
+  EngineChange sse_decode_engine_change(SseDeserializer deserializer);
 
   @protected
   EngineCover sse_decode_engine_cover(SseDeserializer deserializer);
@@ -553,6 +689,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   EngineFit sse_decode_engine_fit(SseDeserializer deserializer);
+
+  @protected
+  EngineFocus sse_decode_engine_focus(SseDeserializer deserializer);
 
   @protected
   EngineGap sse_decode_engine_gap(SseDeserializer deserializer);
@@ -571,6 +710,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   EngineItemMesh sse_decode_engine_item_mesh(SseDeserializer deserializer);
+
+  @protected
+  EngineLayout sse_decode_engine_layout(SseDeserializer deserializer);
 
   @protected
   EngineMeasured sse_decode_engine_measured(SseDeserializer deserializer);
@@ -606,7 +748,22 @@ abstract class EngineLibraryApiImplPlatform
   EngineRoomMeshes sse_decode_engine_room_meshes(SseDeserializer deserializer);
 
   @protected
+  EngineRule sse_decode_engine_rule(SseDeserializer deserializer);
+
+  @protected
+  EngineScores sse_decode_engine_scores(SseDeserializer deserializer);
+
+  @protected
   EngineSky sse_decode_engine_sky(SseDeserializer deserializer);
+
+  @protected
+  EngineSpot sse_decode_engine_spot(SseDeserializer deserializer);
+
+  @protected
+  EngineSuggestions sse_decode_engine_suggestions(SseDeserializer deserializer);
+
+  @protected
+  EngineSun sse_decode_engine_sun(SseDeserializer deserializer);
 
   @protected
   EngineVector sse_decode_engine_vector(SseDeserializer deserializer);
@@ -636,6 +793,16 @@ abstract class EngineLibraryApiImplPlatform
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
+  List<EngineBroken> sse_decode_list_engine_broken(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<EngineChange> sse_decode_list_engine_change(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<EngineDoor> sse_decode_list_engine_door(SseDeserializer deserializer);
 
   @protected
@@ -649,6 +816,11 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   List<EngineItemMesh> sse_decode_list_engine_item_mesh(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<EngineLayout> sse_decode_list_engine_layout(
     SseDeserializer deserializer,
   );
 
@@ -668,10 +840,18 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  List<EngineSpot> sse_decode_list_engine_spot(SseDeserializer deserializer);
+
+  @protected
   List<FloorPoint> sse_decode_list_floor_point(SseDeserializer deserializer);
 
   @protected
   List<FoundWall> sse_decode_list_found_wall(SseDeserializer deserializer);
+
+  @protected
+  List<List<EngineItem>> sse_decode_list_list_engine_item(
+    SseDeserializer deserializer,
+  );
 
   @protected
   Float32List sse_decode_list_prim_f_32_strict(SseDeserializer deserializer);
@@ -710,6 +890,11 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  EngineBroken? sse_decode_opt_box_autoadd_engine_broken(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   EngineCover? sse_decode_opt_box_autoadd_engine_cover(
     SseDeserializer deserializer,
   );
@@ -720,12 +905,22 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  EngineFocus? sse_decode_opt_box_autoadd_engine_focus(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   EngineOverlap? sse_decode_opt_box_autoadd_engine_overlap(
     SseDeserializer deserializer,
   );
 
   @protected
   EngineProblem? sse_decode_opt_box_autoadd_engine_problem(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  EngineSun? sse_decode_opt_box_autoadd_engine_sun(
     SseDeserializer deserializer,
   );
 
@@ -822,6 +1017,13 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
+    LayoutSearch self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
     RoomScan self,
     SseSerializer serializer,
@@ -843,6 +1045,13 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
+    LayoutSearch self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
     RoomScan self,
     SseSerializer serializer,
@@ -852,6 +1061,13 @@ abstract class EngineLibraryApiImplPlatform
   void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
     DepthSnapshot self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
+    LayoutSearch self,
     SseSerializer serializer,
   );
 
@@ -882,6 +1098,18 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_box_autoadd_engine_brief(
+    EngineBrief self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_engine_broken(
+    EngineBroken self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_engine_cover(
     EngineCover self,
     SseSerializer serializer,
@@ -890,6 +1118,12 @@ abstract class EngineLibraryApiImplPlatform
   @protected
   void sse_encode_box_autoadd_engine_delivery(
     EngineDelivery self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_engine_focus(
+    EngineFocus self,
     SseSerializer serializer,
   );
 
@@ -920,6 +1154,12 @@ abstract class EngineLibraryApiImplPlatform
   @protected
   void sse_encode_box_autoadd_engine_room(
     EngineRoom self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_engine_sun(
+    EngineSun self,
     SseSerializer serializer,
   );
 
@@ -990,7 +1230,19 @@ abstract class EngineLibraryApiImplPlatform
   void sse_encode_engine_added(EngineAdded self, SseSerializer serializer);
 
   @protected
+  void sse_encode_engine_aspect(EngineAspect self, SseSerializer serializer);
+
+  @protected
   void sse_encode_engine_axis(EngineAxis self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_brief(EngineBrief self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_broken(EngineBroken self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_change(EngineChange self, SseSerializer serializer);
 
   @protected
   void sse_encode_engine_cover(EngineCover self, SseSerializer serializer);
@@ -1009,6 +1261,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   void sse_encode_engine_fit(EngineFit self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_focus(EngineFocus self, SseSerializer serializer);
 
   @protected
   void sse_encode_engine_gap(EngineGap self, SseSerializer serializer);
@@ -1036,6 +1291,9 @@ abstract class EngineLibraryApiImplPlatform
     EngineItemMesh self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_engine_layout(EngineLayout self, SseSerializer serializer);
 
   @protected
   void sse_encode_engine_measured(
@@ -1080,7 +1338,25 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_engine_rule(EngineRule self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_scores(EngineScores self, SseSerializer serializer);
+
+  @protected
   void sse_encode_engine_sky(EngineSky self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_spot(EngineSpot self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_suggestions(
+    EngineSuggestions self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_engine_sun(EngineSun self, SseSerializer serializer);
 
   @protected
   void sse_encode_engine_vector(EngineVector self, SseSerializer serializer);
@@ -1108,6 +1384,18 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_engine_broken(
+    List<EngineBroken> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_engine_change(
+    List<EngineChange> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_engine_door(
@@ -1140,6 +1428,12 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_list_engine_layout(
+    List<EngineLayout> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_engine_measured(
     List<EngineMeasured> self,
     SseSerializer serializer,
@@ -1158,6 +1452,12 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_list_engine_spot(
+    List<EngineSpot> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_floor_point(
     List<FloorPoint> self,
     SseSerializer serializer,
@@ -1166,6 +1466,12 @@ abstract class EngineLibraryApiImplPlatform
   @protected
   void sse_encode_list_found_wall(
     List<FoundWall> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_list_engine_item(
+    List<List<EngineItem>> self,
     SseSerializer serializer,
   );
 
@@ -1231,6 +1537,12 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_engine_broken(
+    EngineBroken? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_engine_cover(
     EngineCover? self,
     SseSerializer serializer,
@@ -1243,6 +1555,12 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_engine_focus(
+    EngineFocus? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_engine_overlap(
     EngineOverlap? self,
     SseSerializer serializer,
@@ -1251,6 +1569,12 @@ abstract class EngineLibraryApiImplPlatform
   @protected
   void sse_encode_opt_box_autoadd_engine_problem(
     EngineProblem? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_engine_sun(
+    EngineSun? self,
     SseSerializer serializer,
   );
 
@@ -1394,6 +1718,40 @@ class EngineLibraryWire implements BaseWire {
       );
   late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot =
       _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshotPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearchPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_roomtwin_core_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearchPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearchPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_roomtwin_core_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearchPtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void

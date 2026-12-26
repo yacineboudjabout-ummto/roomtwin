@@ -44,7 +44,7 @@ import 'sheets.dart';
 
 enum _RoomMode { plan, scene, list }
 
-enum _MenuAction { rename, delete }
+enum _MenuAction { layouts, rename, delete }
 
 /// One room as a plan, in 3D, and as a list. All three edit the same room.
 class RoomScreen extends ConsumerStatefulWidget {
@@ -566,10 +566,15 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
             PopupMenuButton<_MenuAction>(
               tooltip: l10n.more,
               onSelected: (action) => unawaited(switch (action) {
+                _MenuAction.layouts => Future.sync(_openLayouts),
                 _MenuAction.rename => _rename(name),
                 _MenuAction.delete => _confirmDelete(name),
               }),
               itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: _MenuAction.layouts,
+                  child: Text(l10n.layouts),
+                ),
                 // The sample is named by the app, in every language.
                 if (project?.isSample == false)
                   PopupMenuItem(
@@ -773,6 +778,8 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
             if (_needsTape(room))
               l10n.measureOneWall: () => _measureLongestWall(room, report),
             l10n.addItem: _chooseItem,
+            if (design.items.isNotEmpty)
+              l10n.suggestLayouts: () async => _openLayouts(),
           },
         );
       case ItemTarget(:final index):
@@ -858,6 +865,12 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
         ),
       ],
     );
+  }
+
+  /// Suggestions, and layouts kept earlier.
+  void _openLayouts() {
+    setState(() => _selected = null);
+    context.go(Routes.layouts(widget.projectId));
   }
 
   Future<void> _rename(String name) => showNameSheet(

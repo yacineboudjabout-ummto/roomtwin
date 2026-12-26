@@ -9,6 +9,9 @@ typedef ProjectSummary = ({int id, String name, bool isSample});
 
 typedef ProjectDetail = ({int id, String name, bool isSample, Room room});
 
+/// A furniture arrangement the user kept.
+typedef SavedLayout = ({int id, String name, List<Item> items});
+
 /// The project was deleted while it was still open.
 class ProjectGone implements Exception {
   const ProjectGone();
@@ -98,6 +101,59 @@ class ProjectRepository {
         await _touch(projectId, const ProjectsCompanion());
       });
 
+  /// Arrangements the user kept, newest first. The furniture that stands in the
+  /// room is not among them.
+  Stream<List<SavedLayout>> watchLayouts(int projectId) => _db
+      .select(_db.layouts)
+      .join([innerJoin(_db.rooms, _db.rooms.id.equalsExp(_db.layouts.roomId))])
+      .watch()
+      .asyncMap(
+        (_) => _db.transaction(() async {
+          final room = await _roomOf(projectId);
+          if (room == null) return const <SavedLayout>[];
+          final rows =
+              await (_db.select(_db.layouts)
+                    ..where((l) => l.roomId.equals(room.id))
+                    ..orderBy([(l) => OrderingTerm.asc(l.id)]))
+                  .get();
+          return [
+            // The first one is what stands in the room.
+            for (final row in rows.skip(1).toList().reversed)
+              (id: row.id, name: row.name, items: await _loadItems(row.id)),
+          ];
+        }),
+      );
+
+  /// Keeps an arrangement beside the furniture in the room.
+  Future<void> saveLayout(
+    int projectId, {
+    required String name,
+    required List<Item> items,
+  }) => _db.transaction(() async {
+    final room = await _roomOf(projectId);
+    if (room == null) throw const ProjectGone();
+    // The first layout is what stands in the room, even if that is nothing.
+    if (await _layoutOf(room.id) == null) await _addLayout(room.id, '');
+    await _insertItems(await _addLayout(room.id, name), items);
+  });
+
+  Future<void> renameLayout(int id, String name) => (_db.update(
+    _db.layouts,
+  )..where((l) => l.id.equals(id))).write(LayoutsCompanion(name: Value(name)));
+
+  Future<void> deleteLayout(int id) =>
+      (_db.delete(_db.layouts)..where((l) => l.id.equals(id))).go();
+
+  Future<int> _addLayout(int roomId, String name) => _db
+      .into(_db.layouts)
+      .insert(
+        LayoutsCompanion.insert(
+          roomId: roomId,
+          name: name,
+          createdAt: DateTime.now().toUtc(),
+        ),
+      );
+
   Future<RoomRow?> _roomOf(int projectId) => (_db.select(
     _db.rooms,
   )..where((r) => r.projectId.equals(projectId))).getSingleOrNull();
@@ -110,45 +166,36 @@ class ProjectRepository {
           .getSingleOrNull();
 
   Future<void> _saveItems(int roomId, List<Item> items) async {
-    var layoutId = (await _layoutOf(roomId))?.id;
-    if (layoutId == null) {
-      if (items.isEmpty) return;
-      // Named by the user once there is more than one layout.
-      layoutId = await _db
-          .into(_db.layouts)
-          .insert(
-            LayoutsCompanion.insert(
-              roomId: roomId,
-              name: '',
-              createdAt: DateTime.now().toUtc(),
-            ),
-          );
-    }
-    final id = layoutId;
+    final known = (await _layoutOf(roomId))?.id;
+    if (known == null && items.isEmpty) return;
+    // It needs no name: only kept layouts are listed.
+    final id = known ?? await _addLayout(roomId, '');
     await (_db.delete(_db.items)..where((i) => i.layoutId.equals(id))).go();
-    await _db.batch(
-      (batch) => batch.insertAll(_db.items, [
-        for (final item in items)
-          ItemsCompanion.insert(
-            layoutId: id,
-            catalogId: Value(item.catalogId),
-            customName: Value(item.customName),
-            widthM: item.size.width,
-            depthM: item.size.depth,
-            heightM: item.size.height,
-            xM: item.x,
-            yM: item.y,
-            zM: item.z,
-            rotationRad: item.rotation,
-            locked: Value(item.locked),
-            lumens: Value(item.light?.lumens),
-            kelvin: Value(item.light?.kelvin),
-            lightColor: Value(item.light?.color),
-            lightOn: Value(item.light?.isOn),
-          ),
-      ]),
-    );
+    await _insertItems(id, items);
   }
+
+  Future<void> _insertItems(int id, List<Item> items) => _db.batch(
+    (batch) => batch.insertAll(_db.items, [
+      for (final item in items)
+        ItemsCompanion.insert(
+          layoutId: id,
+          catalogId: Value(item.catalogId),
+          customName: Value(item.customName),
+          widthM: item.size.width,
+          depthM: item.size.depth,
+          heightM: item.size.height,
+          xM: item.x,
+          yM: item.y,
+          zM: item.z,
+          rotationRad: item.rotation,
+          locked: Value(item.locked),
+          lumens: Value(item.light?.lumens),
+          kelvin: Value(item.light?.kelvin),
+          lightColor: Value(item.light?.color),
+          lightOn: Value(item.light?.isOn),
+        ),
+    ]),
+  );
 
   Future<List<Item>> _loadItems(int layoutId) async {
     final rows =

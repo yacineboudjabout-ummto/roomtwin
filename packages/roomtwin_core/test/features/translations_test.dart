@@ -39,6 +39,9 @@ void main() {
             'longitude',
             'colorOrange',
             'colorTurquoise',
+            'hoursOnly',
+            'minutesOnly',
+            'hoursAndMinutes',
           ]),
         ),
       );

@@ -31,6 +31,8 @@ class PlanPainter extends CustomPainter {
     required this.textDirection,
     this.selected,
     this.showHandles = true,
+    this.showDimensions = true,
+    this.showNames = true,
     this.items = const [],
     this.gapLabels = const [],
   });
@@ -45,6 +47,10 @@ class PlanPainter extends CustomPainter {
   final TextDirection textDirection;
   final PlanTarget? selected;
   final bool showHandles;
+  final bool showDimensions;
+
+  /// Of the furniture.
+  final bool showNames;
   final List<PlanItem> items;
 
   /// Distances around the selected item: left, right, back and front.
@@ -84,8 +90,10 @@ class PlanPainter extends CustomPainter {
     for (final (index, opening) in room.openings.indexed) {
       _opening(canvas, opening, selected == OpeningTarget(index));
     }
-    for (var i = 0; i < room.corners.length; i++) {
-      _dimension(canvas, i);
+    if (showDimensions) {
+      for (var i = 0; i < room.corners.length; i++) {
+        _dimension(canvas, i);
+      }
     }
     _items(canvas);
     if (showHandles) _handles(canvas);
@@ -288,6 +296,7 @@ class PlanPainter extends CustomPainter {
     for (final index in order) {
       _item(canvas, items[index], isSelected: index == chosen);
     }
+    if (!showNames) return;
     for (final index in order) {
       // The name of a desk would run through the monitor on it.
       if (index != chosen && _isCovered(index)) continue;
@@ -528,6 +537,7 @@ class PlanPainter extends CustomPainter {
       old.view != view ||
       old.tokens != tokens ||
       old.selected != selected ||
+      old.showDimensions != showDimensions ||
       old.labelStyle != labelStyle ||
       old.wallLabels.join('\n') != wallLabels.join('\n');
 }

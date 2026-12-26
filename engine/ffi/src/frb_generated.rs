@@ -27,6 +27,7 @@
 
 // Section: imports
 
+use crate::api::layout::*;
 use crate::api::scan::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
 use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
@@ -40,7 +41,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1382823228;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 143307306;
 
 // Section: executor
 
@@ -48,6 +49,182 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
+fn wire__crate__api__layout__LayoutSearch_new_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "LayoutSearch_new",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_brief = <crate::api::layout::EngineBrief>::sse_decode(&mut deserializer);
+            let api_seed = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, crate::api::failure::EngineFailure>((move || {
+                let output_ok = crate::api::layout::LayoutSearch::new(api_brief, api_seed)?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__layout__LayoutSearch_progress_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "LayoutSearch_progress",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LayoutSearch>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok =
+                    Ok::<_, ()>(crate::api::layout::LayoutSearch::progress(&*api_that_guard))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__layout__LayoutSearch_run_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "LayoutSearch_run",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LayoutSearch>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        Ok::<_, ()>(crate::api::layout::LayoutSearch::run(&*api_that_guard))?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__layout__LayoutSearch_stop_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "LayoutSearch_stop",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LayoutSearch>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>({
+                    crate::api::layout::LayoutSearch::stop(&*api_that_guard);
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__scan__RoomScan_depth_id_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -950,6 +1127,41 @@ fn wire__crate__api__furniture__item_plan_impl(
         },
     )
 }
+fn wire__crate__api__layout__judge_layouts_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "judge_layouts",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_brief = <crate::api::layout::EngineBrief>::sse_decode(&mut deserializer);
+            let api_others =
+                <Vec<Vec<crate::api::furniture::EngineItem>>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::failure::EngineFailure>((move || {
+                    let output_ok = crate::api::layout::judge_layouts(api_brief, api_others)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__room__l_shaped_room_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1475,6 +1687,9 @@ flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DepthSnapshot>
 );
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
+    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LayoutSearch>
+);
+flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RoomScan>
 );
 
@@ -1485,6 +1700,16 @@ impl SseDecode for DepthSnapshot {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <RustOpaqueMoi<
             flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DepthSnapshot>,
+        >>::sse_decode(deserializer);
+        return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
+    }
+}
+
+impl SseDecode for LayoutSearch {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <RustOpaqueMoi<
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LayoutSearch>,
         >>::sse_decode(deserializer);
         return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
     }
@@ -1502,6 +1727,16 @@ impl SseDecode for RoomScan {
 
 impl SseDecode
     for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DepthSnapshot>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <usize>::sse_decode(deserializer);
+        return decode_rust_opaque_moi(inner);
+    }
+}
+
+impl SseDecode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LayoutSearch>>
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1567,6 +1802,25 @@ impl SseDecode for crate::api::furniture::EngineAdded {
     }
 }
 
+impl SseDecode for crate::api::layout::EngineAspect {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::layout::EngineAspect::Glare,
+            1 => crate::api::layout::EngineAspect::WindowAngle,
+            2 => crate::api::layout::EngineAspect::ChairSpace,
+            3 => crate::api::layout::EngineAspect::ScreenDistance,
+            4 => crate::api::layout::EngineAspect::Walkway,
+            5 => crate::api::layout::EngineAspect::OpenFloor,
+            6 => crate::api::layout::EngineAspect::Daylight,
+            7 => crate::api::layout::EngineAspect::Airflow,
+            8 => crate::api::layout::EngineAspect::View,
+            _ => unreachable!("Invalid variant for EngineAspect: {}", inner),
+        };
+    }
+}
+
 impl SseDecode for crate::api::furniture::EngineAxis {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1576,6 +1830,52 @@ impl SseDecode for crate::api::furniture::EngineAxis {
             1 => crate::api::furniture::EngineAxis::Depth,
             2 => crate::api::furniture::EngineAxis::Height,
             _ => unreachable!("Invalid variant for EngineAxis: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::layout::EngineBrief {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_room = <crate::api::room::EngineRoom>::sse_decode(deserializer);
+        let mut var_doors = <Vec<crate::api::furniture::EngineDoor>>::sse_decode(deserializer);
+        let mut var_windows = <Vec<u32>>::sse_decode(deserializer);
+        let mut var_items = <Vec<crate::api::furniture::EngineItem>>::sse_decode(deserializer);
+        let mut var_sun = <Option<crate::api::layout::EngineSun>>::sse_decode(deserializer);
+        return crate::api::layout::EngineBrief {
+            room: var_room,
+            doors: var_doors,
+            windows: var_windows,
+            items: var_items,
+            sun: var_sun,
+        };
+    }
+}
+
+impl SseDecode for crate::api::layout::EngineBroken {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_item = <u32>::sse_decode(deserializer);
+        let mut var_rule = <crate::api::layout::EngineRule>::sse_decode(deserializer);
+        return crate::api::layout::EngineBroken {
+            item: var_item,
+            rule: var_rule,
+        };
+    }
+}
+
+impl SseDecode for crate::api::layout::EngineChange {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_aspect = <crate::api::layout::EngineAspect>::sse_decode(deserializer);
+        let mut var_before = <f64>::sse_decode(deserializer);
+        let mut var_after = <f64>::sse_decode(deserializer);
+        let mut var_points = <f64>::sse_decode(deserializer);
+        return crate::api::layout::EngineChange {
+            aspect: var_aspect,
+            before: var_before,
+            after: var_after,
+            points: var_points,
         };
     }
 }
@@ -1662,6 +1962,20 @@ impl SseDecode for crate::api::furniture::EngineFit {
             covers_window: var_coversWindow,
             sticks_out: var_sticksOut,
             settled_by: var_settledBy,
+        };
+    }
+}
+
+impl SseDecode for crate::api::layout::EngineFocus {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::layout::EngineFocus::Balanced,
+            1 => crate::api::layout::EngineFocus::Work,
+            2 => crate::api::layout::EngineFocus::Open,
+            3 => crate::api::layout::EngineFocus::Calm,
+            _ => unreachable!("Invalid variant for EngineFocus: {}", inner),
         };
     }
 }
@@ -1786,6 +2100,26 @@ impl SseDecode for crate::api::furniture::EngineItemMesh {
         return crate::api::furniture::EngineItemMesh {
             role: var_role,
             mesh: var_mesh,
+        };
+    }
+}
+
+impl SseDecode for crate::api::layout::EngineLayout {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_items = <Vec<crate::api::furniture::EngineItem>>::sse_decode(deserializer);
+        let mut var_focus = <Option<crate::api::layout::EngineFocus>>::sse_decode(deserializer);
+        let mut var_scores = <crate::api::layout::EngineScores>::sse_decode(deserializer);
+        let mut var_changes = <Vec<crate::api::layout::EngineChange>>::sse_decode(deserializer);
+        let mut var_broken = <Vec<crate::api::layout::EngineBroken>>::sse_decode(deserializer);
+        let mut var_spots = <Vec<crate::api::layout::EngineSpot>>::sse_decode(deserializer);
+        return crate::api::layout::EngineLayout {
+            items: var_items,
+            focus: var_focus,
+            scores: var_scores,
+            changes: var_changes,
+            broken: var_broken,
+            spots: var_spots,
         };
     }
 }
@@ -1965,6 +2299,40 @@ impl SseDecode for crate::api::room::EngineRoomMeshes {
     }
 }
 
+impl SseDecode for crate::api::layout::EngineRule {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::layout::EngineRule::Overlap,
+            1 => crate::api::layout::EngineRule::OutsideRoom,
+            2 => crate::api::layout::EngineRule::BlocksDoor,
+            3 => crate::api::layout::EngineRule::CoversWindow,
+            4 => crate::api::layout::EngineRule::NoWay,
+            5 => crate::api::layout::EngineRule::TooTall,
+            _ => unreachable!("Invalid variant for EngineRule: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::layout::EngineScores {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_ergonomics = <Option<f64>>::sse_decode(deserializer);
+        let mut var_movement = <f64>::sse_decode(deserializer);
+        let mut var_light = <Option<f64>>::sse_decode(deserializer);
+        let mut var_airflow = <Option<f64>>::sse_decode(deserializer);
+        let mut var_appearance = <f64>::sse_decode(deserializer);
+        return crate::api::layout::EngineScores {
+            ergonomics: var_ergonomics,
+            movement: var_movement,
+            light: var_light,
+            airflow: var_airflow,
+            appearance: var_appearance,
+        };
+    }
+}
+
 impl SseDecode for crate::api::light::EngineSky {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1981,6 +2349,48 @@ impl SseDecode for crate::api::light::EngineSky {
             sun_lux: var_sunLux,
             sun_kelvin: var_sunKelvin,
             sky_lux: var_skyLux,
+        };
+    }
+}
+
+impl SseDecode for crate::api::layout::EngineSpot {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::layout::EngineSpot::Window,
+            1 => crate::api::layout::EngineSpot::Corner,
+            2 => crate::api::layout::EngineSpot::Wall,
+            3 => crate::api::layout::EngineSpot::Middle,
+            _ => unreachable!("Invalid variant for EngineSpot: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::layout::EngineSuggestions {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_layouts = <Vec<crate::api::layout::EngineLayout>>::sse_decode(deserializer);
+        let mut var_obstacle = <Option<crate::api::layout::EngineBroken>>::sse_decode(deserializer);
+        let mut var_isStopped = <bool>::sse_decode(deserializer);
+        return crate::api::layout::EngineSuggestions {
+            layouts: var_layouts,
+            obstacle: var_obstacle,
+            is_stopped: var_isStopped,
+        };
+    }
+}
+
+impl SseDecode for crate::api::layout::EngineSun {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_place = <crate::api::light::EnginePlace>::sse_decode(deserializer);
+        let mut var_heading = <f64>::sse_decode(deserializer);
+        let mut var_year = <i32>::sse_decode(deserializer);
+        return crate::api::layout::EngineSun {
+            place: var_place,
+            heading: var_heading,
+            year: var_year,
         };
     }
 }
@@ -2077,6 +2487,30 @@ impl SseDecode for i64 {
     }
 }
 
+impl SseDecode for Vec<crate::api::layout::EngineBroken> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::layout::EngineBroken>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::layout::EngineChange> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::layout::EngineChange>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::furniture::EngineDoor> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2143,6 +2577,18 @@ impl SseDecode for Vec<crate::api::furniture::EngineItemMesh> {
     }
 }
 
+impl SseDecode for Vec<crate::api::layout::EngineLayout> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::layout::EngineLayout>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::outline::EngineMeasured> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2183,6 +2629,18 @@ impl SseDecode for Vec<crate::api::furniture::EnginePlanShape> {
     }
 }
 
+impl SseDecode for Vec<crate::api::layout::EngineSpot> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::layout::EngineSpot>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::outline::FloorPoint> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2202,6 +2660,20 @@ impl SseDecode for Vec<crate::api::scan::FoundWall> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::scan::FoundWall>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<Vec<crate::api::furniture::EngineItem>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<Vec<crate::api::furniture::EngineItem>>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -2329,6 +2801,17 @@ impl SseDecode for Option<DepthSnapshot> {
     }
 }
 
+impl SseDecode for Option<crate::api::layout::EngineBroken> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::layout::EngineBroken>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::furniture::EngineCover> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2355,6 +2838,17 @@ impl SseDecode for Option<crate::api::furniture::EngineDelivery> {
     }
 }
 
+impl SseDecode for Option<crate::api::layout::EngineFocus> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::layout::EngineFocus>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::furniture::EngineOverlap> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2375,6 +2869,17 @@ impl SseDecode for Option<crate::api::failure::EngineProblem> {
             return Some(<crate::api::failure::EngineProblem>::sse_decode(
                 deserializer,
             ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::layout::EngineSun> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::layout::EngineSun>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -2738,7 +3243,9 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        20 => wire__crate__api__scan__find_room_impl(port, ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__layout__LayoutSearch_run_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__scan__find_room_impl(port, ptr, rust_vec_len, data_len),
+        27 => wire__crate__api__layout__judge_layouts_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2751,46 +3258,49 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__api__scan__RoomScan_depth_id_impl(ptr, rust_vec_len, data_len),
-        2 => wire__crate__api__scan__RoomScan_depth_images_impl(ptr, rust_vec_len, data_len),
-        3 => wire__crate__api__scan__RoomScan_finish_impl(ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__scan__RoomScan_mark_impl(ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__scan__RoomScan_new_impl(ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__scan__RoomScan_on_report_impl(ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__scan__RoomScan_snapshot_impl(ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__scan__RoomScan_take_recording_impl(ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__scan__RoomScan_take_recording_problem_impl(
+        1 => wire__crate__api__layout__LayoutSearch_new_impl(ptr, rust_vec_len, data_len),
+        2 => wire__crate__api__layout__LayoutSearch_progress_impl(ptr, rust_vec_len, data_len),
+        4 => wire__crate__api__layout__LayoutSearch_stop_impl(ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__scan__RoomScan_depth_id_impl(ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__scan__RoomScan_depth_images_impl(ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__scan__RoomScan_finish_impl(ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__scan__RoomScan_mark_impl(ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__scan__RoomScan_new_impl(ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__scan__RoomScan_on_report_impl(ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__scan__RoomScan_snapshot_impl(ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__scan__RoomScan_take_recording_impl(ptr, rust_vec_len, data_len),
+        13 => wire__crate__api__scan__RoomScan_take_recording_problem_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        10 => wire__crate__api__scan__RoomScan_undo_impl(ptr, rust_vec_len, data_len),
-        11 => wire__crate__api__room__add_corner_impl(ptr, rust_vec_len, data_len),
-        12 => wire__crate__api__furniture__add_item_impl(ptr, rust_vec_len, data_len),
-        13 => wire__crate__api__furniture__build_item_drawing_impl(ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__furniture__build_item_meshes_impl(ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__room__build_room_meshes_impl(ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__scan__calibrate_room_impl(ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__furniture__check_delivery_impl(ptr, rust_vec_len, data_len),
-        18 => wire__crate__api__furniture__check_fit_impl(ptr, rust_vec_len, data_len),
-        19 => wire__crate__api__room__check_room_impl(ptr, rust_vec_len, data_len),
-        21 => wire__crate__api__light__glare_on_day_impl(ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__furniture__item_plan_impl(ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__room__l_shaped_room_impl(ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__scan__measure_found_room_impl(ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__outline__measure_outline_impl(ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__furniture__monitor_panel_impl(ptr, rust_vec_len, data_len),
-        27 => wire__crate__api__room__move_corner_impl(ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__furniture__pick_item_impl(ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__furniture__place_item_impl(ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__room__rectangle_room_impl(ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__room__remove_corner_impl(ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__furniture__remove_item_impl(ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__furniture__resize_item_impl(ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__room__set_wall_length_impl(ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__light__sky_at_impl(ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__room__snap_corner_impl(ptr, rust_vec_len, data_len),
-        37 => wire__crate__api__furniture__turn_item_impl(ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__scan__RoomScan_undo_impl(ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__room__add_corner_impl(ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__furniture__add_item_impl(ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__furniture__build_item_drawing_impl(ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__furniture__build_item_meshes_impl(ptr, rust_vec_len, data_len),
+        19 => wire__crate__api__room__build_room_meshes_impl(ptr, rust_vec_len, data_len),
+        20 => wire__crate__api__scan__calibrate_room_impl(ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__furniture__check_delivery_impl(ptr, rust_vec_len, data_len),
+        22 => wire__crate__api__furniture__check_fit_impl(ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__room__check_room_impl(ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__light__glare_on_day_impl(ptr, rust_vec_len, data_len),
+        26 => wire__crate__api__furniture__item_plan_impl(ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__room__l_shaped_room_impl(ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__scan__measure_found_room_impl(ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__outline__measure_outline_impl(ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__furniture__monitor_panel_impl(ptr, rust_vec_len, data_len),
+        32 => wire__crate__api__room__move_corner_impl(ptr, rust_vec_len, data_len),
+        33 => wire__crate__api__furniture__pick_item_impl(ptr, rust_vec_len, data_len),
+        34 => wire__crate__api__furniture__place_item_impl(ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__room__rectangle_room_impl(ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__room__remove_corner_impl(ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__furniture__remove_item_impl(ptr, rust_vec_len, data_len),
+        38 => wire__crate__api__furniture__resize_item_impl(ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__room__set_wall_length_impl(ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__light__sky_at_impl(ptr, rust_vec_len, data_len),
+        41 => wire__crate__api__room__snap_corner_impl(ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__furniture__turn_item_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2808,6 +3318,21 @@ impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<
 
 impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<DepthSnapshot>> for DepthSnapshot {
     fn into_into_dart(self) -> FrbWrapper<DepthSnapshot> {
+        self.into()
+    }
+}
+
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<LayoutSearch> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self.0)
+            .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<LayoutSearch> {}
+
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<LayoutSearch>> for LayoutSearch {
+    fn into_into_dart(self) -> FrbWrapper<LayoutSearch> {
         self.into()
     }
 }
@@ -2874,6 +3399,34 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::furniture::EngineAdded>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineAspect {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Glare => 0.into_dart(),
+            Self::WindowAngle => 1.into_dart(),
+            Self::ChairSpace => 2.into_dart(),
+            Self::ScreenDistance => 3.into_dart(),
+            Self::Walkway => 4.into_dart(),
+            Self::OpenFloor => 5.into_dart(),
+            Self::Daylight => 6.into_dart(),
+            Self::Airflow => 7.into_dart(),
+            Self::View => 8.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::layout::EngineAspect
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineAspect>
+    for crate::api::layout::EngineAspect
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineAspect {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::furniture::EngineAxis {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
@@ -2892,6 +3445,74 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::furniture::EngineAxis>
     for crate::api::furniture::EngineAxis
 {
     fn into_into_dart(self) -> crate::api::furniture::EngineAxis {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineBrief {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.room.into_into_dart().into_dart(),
+            self.doors.into_into_dart().into_dart(),
+            self.windows.into_into_dart().into_dart(),
+            self.items.into_into_dart().into_dart(),
+            self.sun.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::layout::EngineBrief
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineBrief>
+    for crate::api::layout::EngineBrief
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineBrief {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineBroken {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.item.into_into_dart().into_dart(),
+            self.rule.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::layout::EngineBroken
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineBroken>
+    for crate::api::layout::EngineBroken
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineBroken {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineChange {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.aspect.into_into_dart().into_dart(),
+            self.before.into_into_dart().into_dart(),
+            self.after.into_into_dart().into_dart(),
+            self.points.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::layout::EngineChange
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineChange>
+    for crate::api::layout::EngineChange
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineChange {
         self
     }
 }
@@ -3009,6 +3630,29 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::furniture::EngineFit>
     for crate::api::furniture::EngineFit
 {
     fn into_into_dart(self) -> crate::api::furniture::EngineFit {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineFocus {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Balanced => 0.into_dart(),
+            Self::Work => 1.into_dart(),
+            Self::Open => 2.into_dart(),
+            Self::Calm => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::layout::EngineFocus
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineFocus>
+    for crate::api::layout::EngineFocus
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineFocus {
         self
     }
 }
@@ -3175,6 +3819,31 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::furniture::EngineItemMesh>
     for crate::api::furniture::EngineItemMesh
 {
     fn into_into_dart(self) -> crate::api::furniture::EngineItemMesh {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineLayout {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.items.into_into_dart().into_dart(),
+            self.focus.into_into_dart().into_dart(),
+            self.scores.into_into_dart().into_dart(),
+            self.changes.into_into_dart().into_dart(),
+            self.broken.into_into_dart().into_dart(),
+            self.spots.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::layout::EngineLayout
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineLayout>
+    for crate::api::layout::EngineLayout
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineLayout {
         self
     }
 }
@@ -3436,6 +4105,55 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::room::EngineRoomMeshes>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineRule {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Overlap => 0.into_dart(),
+            Self::OutsideRoom => 1.into_dart(),
+            Self::BlocksDoor => 2.into_dart(),
+            Self::CoversWindow => 3.into_dart(),
+            Self::NoWay => 4.into_dart(),
+            Self::TooTall => 5.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::layout::EngineRule
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineRule>
+    for crate::api::layout::EngineRule
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineRule {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineScores {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.ergonomics.into_into_dart().into_dart(),
+            self.movement.into_into_dart().into_dart(),
+            self.light.into_into_dart().into_dart(),
+            self.airflow.into_into_dart().into_dart(),
+            self.appearance.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::layout::EngineScores
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineScores>
+    for crate::api::layout::EngineScores
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineScores {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::light::EngineSky {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -3454,6 +4172,70 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::light::EngineSky>
     for crate::api::light::EngineSky
 {
     fn into_into_dart(self) -> crate::api::light::EngineSky {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineSpot {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Window => 0.into_dart(),
+            Self::Corner => 1.into_dart(),
+            Self::Wall => 2.into_dart(),
+            Self::Middle => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::layout::EngineSpot
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineSpot>
+    for crate::api::layout::EngineSpot
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineSpot {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineSuggestions {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.layouts.into_into_dart().into_dart(),
+            self.obstacle.into_into_dart().into_dart(),
+            self.is_stopped.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::layout::EngineSuggestions
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineSuggestions>
+    for crate::api::layout::EngineSuggestions
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineSuggestions {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineSun {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.place.into_into_dart().into_dart(),
+            self.heading.into_into_dart().into_dart(),
+            self.year.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::layout::EngineSun {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineSun>
+    for crate::api::layout::EngineSun
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineSun {
         self
     }
 }
@@ -3907,6 +4689,13 @@ impl SseEncode for DepthSnapshot {
     }
 }
 
+impl SseEncode for LayoutSearch {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LayoutSearch>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
+    }
+}
+
 impl SseEncode for RoomScan {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3916,6 +4705,17 @@ impl SseEncode for RoomScan {
 
 impl SseEncode
     for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DepthSnapshot>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        let (ptr, size) = self.sse_encode_raw();
+        <usize>::sse_encode(ptr, serializer);
+        <i32>::sse_encode(size, serializer);
+    }
+}
+
+impl SseEncode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LayoutSearch>>
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3970,6 +4770,29 @@ impl SseEncode for crate::api::furniture::EngineAdded {
     }
 }
 
+impl SseEncode for crate::api::layout::EngineAspect {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::layout::EngineAspect::Glare => 0,
+                crate::api::layout::EngineAspect::WindowAngle => 1,
+                crate::api::layout::EngineAspect::ChairSpace => 2,
+                crate::api::layout::EngineAspect::ScreenDistance => 3,
+                crate::api::layout::EngineAspect::Walkway => 4,
+                crate::api::layout::EngineAspect::OpenFloor => 5,
+                crate::api::layout::EngineAspect::Daylight => 6,
+                crate::api::layout::EngineAspect::Airflow => 7,
+                crate::api::layout::EngineAspect::View => 8,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
 impl SseEncode for crate::api::furniture::EngineAxis {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3984,6 +4807,35 @@ impl SseEncode for crate::api::furniture::EngineAxis {
             },
             serializer,
         );
+    }
+}
+
+impl SseEncode for crate::api::layout::EngineBrief {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::room::EngineRoom>::sse_encode(self.room, serializer);
+        <Vec<crate::api::furniture::EngineDoor>>::sse_encode(self.doors, serializer);
+        <Vec<u32>>::sse_encode(self.windows, serializer);
+        <Vec<crate::api::furniture::EngineItem>>::sse_encode(self.items, serializer);
+        <Option<crate::api::layout::EngineSun>>::sse_encode(self.sun, serializer);
+    }
+}
+
+impl SseEncode for crate::api::layout::EngineBroken {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.item, serializer);
+        <crate::api::layout::EngineRule>::sse_encode(self.rule, serializer);
+    }
+}
+
+impl SseEncode for crate::api::layout::EngineChange {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::layout::EngineAspect>::sse_encode(self.aspect, serializer);
+        <f64>::sse_encode(self.before, serializer);
+        <f64>::sse_encode(self.after, serializer);
+        <f64>::sse_encode(self.points, serializer);
     }
 }
 
@@ -4036,6 +4888,24 @@ impl SseEncode for crate::api::furniture::EngineFit {
         <Option<crate::api::furniture::EngineCover>>::sse_encode(self.covers_window, serializer);
         <Option<f64>>::sse_encode(self.sticks_out, serializer);
         <Option<u32>>::sse_encode(self.settled_by, serializer);
+    }
+}
+
+impl SseEncode for crate::api::layout::EngineFocus {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::layout::EngineFocus::Balanced => 0,
+                crate::api::layout::EngineFocus::Work => 1,
+                crate::api::layout::EngineFocus::Open => 2,
+                crate::api::layout::EngineFocus::Calm => 3,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 
@@ -4140,6 +5010,18 @@ impl SseEncode for crate::api::furniture::EngineItemMesh {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <crate::api::furniture::EngineRole>::sse_encode(self.role, serializer);
         <crate::api::room::EngineMesh>::sse_encode(self.mesh, serializer);
+    }
+}
+
+impl SseEncode for crate::api::layout::EngineLayout {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::api::furniture::EngineItem>>::sse_encode(self.items, serializer);
+        <Option<crate::api::layout::EngineFocus>>::sse_encode(self.focus, serializer);
+        <crate::api::layout::EngineScores>::sse_encode(self.scores, serializer);
+        <Vec<crate::api::layout::EngineChange>>::sse_encode(self.changes, serializer);
+        <Vec<crate::api::layout::EngineBroken>>::sse_encode(self.broken, serializer);
+        <Vec<crate::api::layout::EngineSpot>>::sse_encode(self.spots, serializer);
     }
 }
 
@@ -4279,6 +5161,37 @@ impl SseEncode for crate::api::room::EngineRoomMeshes {
     }
 }
 
+impl SseEncode for crate::api::layout::EngineRule {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::layout::EngineRule::Overlap => 0,
+                crate::api::layout::EngineRule::OutsideRoom => 1,
+                crate::api::layout::EngineRule::BlocksDoor => 2,
+                crate::api::layout::EngineRule::CoversWindow => 3,
+                crate::api::layout::EngineRule::NoWay => 4,
+                crate::api::layout::EngineRule::TooTall => 5,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::layout::EngineScores {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<f64>>::sse_encode(self.ergonomics, serializer);
+        <f64>::sse_encode(self.movement, serializer);
+        <Option<f64>>::sse_encode(self.light, serializer);
+        <Option<f64>>::sse_encode(self.airflow, serializer);
+        <f64>::sse_encode(self.appearance, serializer);
+    }
+}
+
 impl SseEncode for crate::api::light::EngineSky {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -4288,6 +5201,42 @@ impl SseEncode for crate::api::light::EngineSky {
         <f64>::sse_encode(self.sun_lux, serializer);
         <f64>::sse_encode(self.sun_kelvin, serializer);
         <f64>::sse_encode(self.sky_lux, serializer);
+    }
+}
+
+impl SseEncode for crate::api::layout::EngineSpot {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::layout::EngineSpot::Window => 0,
+                crate::api::layout::EngineSpot::Corner => 1,
+                crate::api::layout::EngineSpot::Wall => 2,
+                crate::api::layout::EngineSpot::Middle => 3,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::layout::EngineSuggestions {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::api::layout::EngineLayout>>::sse_encode(self.layouts, serializer);
+        <Option<crate::api::layout::EngineBroken>>::sse_encode(self.obstacle, serializer);
+        <bool>::sse_encode(self.is_stopped, serializer);
+    }
+}
+
+impl SseEncode for crate::api::layout::EngineSun {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::light::EnginePlace>::sse_encode(self.place, serializer);
+        <f64>::sse_encode(self.heading, serializer);
+        <i32>::sse_encode(self.year, serializer);
     }
 }
 
@@ -4371,6 +5320,26 @@ impl SseEncode for i64 {
     }
 }
 
+impl SseEncode for Vec<crate::api::layout::EngineBroken> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::layout::EngineBroken>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::layout::EngineChange> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::layout::EngineChange>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::furniture::EngineDoor> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -4421,6 +5390,16 @@ impl SseEncode for Vec<crate::api::furniture::EngineItemMesh> {
     }
 }
 
+impl SseEncode for Vec<crate::api::layout::EngineLayout> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::layout::EngineLayout>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::outline::EngineMeasured> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -4451,6 +5430,16 @@ impl SseEncode for Vec<crate::api::furniture::EnginePlanShape> {
     }
 }
 
+impl SseEncode for Vec<crate::api::layout::EngineSpot> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::layout::EngineSpot>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::outline::FloorPoint> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -4467,6 +5456,16 @@ impl SseEncode for Vec<crate::api::scan::FoundWall> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::scan::FoundWall>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<Vec<crate::api::furniture::EngineItem>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <Vec<crate::api::furniture::EngineItem>>::sse_encode(item, serializer);
         }
     }
 }
@@ -4571,6 +5570,16 @@ impl SseEncode for Option<DepthSnapshot> {
     }
 }
 
+impl SseEncode for Option<crate::api::layout::EngineBroken> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::layout::EngineBroken>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::furniture::EngineCover> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -4591,6 +5600,16 @@ impl SseEncode for Option<crate::api::furniture::EngineDelivery> {
     }
 }
 
+impl SseEncode for Option<crate::api::layout::EngineFocus> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::layout::EngineFocus>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::furniture::EngineOverlap> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -4607,6 +5626,16 @@ impl SseEncode for Option<crate::api::failure::EngineProblem> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::failure::EngineProblem>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::layout::EngineSun> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::layout::EngineSun>::sse_encode(value, serializer);
         }
     }
 }
@@ -4905,6 +5934,7 @@ mod io {
     // Section: imports
 
     use super::*;
+    use crate::api::layout::*;
     use crate::api::scan::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
@@ -4928,6 +5958,20 @@ mod io {
         ptr: *const std::ffi::c_void,
     ) {
         MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DepthSnapshot>>::decrement_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_roomtwin_core_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LayoutSearch>>::increment_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_roomtwin_core_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLayoutSearch(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LayoutSearch>>::decrement_strong_count(ptr as _);
     }
 
     #[unsafe(no_mangle)]

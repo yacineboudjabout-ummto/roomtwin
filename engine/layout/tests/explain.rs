@@ -25,7 +25,10 @@ fn glare_that_disappears_is_a_reason() {
     }
     let before = judge(&brief, &brief.items);
     let after = &suggest(&brief, &AtomicBool::new(false)).unwrap()[0];
-    let changes = explain(&before.measures, before.scores.airflow, after);
+    let changes = explain(
+        (&before.scores, &before.measures),
+        (&after.scores, &after.measures),
+    );
     let glare = changes.iter().find(|c| c.aspect == Aspect::Glare).unwrap();
     assert_eq!(glare.before, before.measures.glare_minutes.unwrap());
     assert_eq!(glare.after, after.measures.glare_minutes.unwrap());
@@ -40,10 +43,11 @@ fn glare_that_disappears_is_a_reason() {
 fn the_same_layout_has_no_reasons_and_worse_things_are_told_too() {
     let brief = bedroom();
     let layout = &suggest(&brief, &AtomicBool::new(false)).unwrap()[0];
-    assert!(explain(&layout.measures, layout.scores.airflow, layout).is_empty());
+    let same = (&layout.scores, &layout.measures);
+    assert!(explain(same, same).is_empty());
     let mut better = layout.measures;
     better.open_floor = 1.0;
-    let changes = explain(&better, layout.scores.airflow, layout);
+    let changes = explain((&layout.scores, &better), same);
     assert_eq!(changes.len(), 1);
     assert_eq!(changes[0].aspect, Aspect::OpenFloor);
     assert!(changes[0].points < 0.0);

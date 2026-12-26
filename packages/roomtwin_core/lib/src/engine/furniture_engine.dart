@@ -27,7 +27,7 @@ export 'generated/api/furniture.dart'
 /// Checks one item against the room and everything in it.
 rust.EngineFit checkFit(Design design, int index) => rust.checkFit(
   room: toEngineRoom(design.room),
-  doors: _doors(design.room),
+  doors: toEngineDoors(design.room),
   items: toEngineItems(design.items),
   index: index,
   accuracy: _accuracy(design.room),
@@ -57,13 +57,13 @@ bool needsDelivery(Item item) => switch (kindOf(item.catalogId)) {
 ({Design design, bool found}) addItem(Design design, Item item) {
   final added = rust.addItem(
     room: toEngineRoom(design.room),
-    doors: _doors(design.room),
+    doors: toEngineDoors(design.room),
     items: toEngineItems(design.items),
     item: _itemToRust(item),
   );
   return (
     design: design.copyWith(
-      items: _fromRust([...design.items, item], added.items),
+      items: itemsFromRust([...design.items, item], added.items),
     ),
     found: added.found,
   );
@@ -86,14 +86,14 @@ bool needsDelivery(Item item) => switch (kindOf(item.catalogId)) {
     tolerance: tolerance,
   );
   return (
-    design: design.copyWith(items: _fromRust(design.items, placed.items)),
+    design: design.copyWith(items: itemsFromRust(design.items, placed.items)),
     snapped: placed.snapped,
   );
 }
 
 /// Turns an item by quarter [turns], counter-clockwise seen from above.
 Design turnItem(Design design, int index, int turns) => design.copyWith(
-  items: _fromRust(
+  items: itemsFromRust(
     design.items,
     rust.turnItem(
       room: toEngineRoom(design.room),
@@ -106,7 +106,7 @@ Design turnItem(Design design, int index, int turns) => design.copyWith(
 
 /// Changes a size. Sides that touch something keep touching it.
 Design resizeItem(Design design, int index, ItemSize size) => design.copyWith(
-  items: _fromRust(
+  items: itemsFromRust(
     design.items,
     rust.resizeItem(
       room: toEngineRoom(design.room),
@@ -121,7 +121,7 @@ Design resizeItem(Design design, int index, ItemSize size) => design.copyWith(
 
 /// Removes an item. What stood on it goes to whatever is below.
 Design removeItem(Design design, int index) => design.copyWith(
-  items: _fromRust(
+  items: itemsFromRust(
     [...design.items]..removeAt(index),
     rust.removeItem(items: toEngineItems(design.items), index: index),
   ),
@@ -174,7 +174,7 @@ rust.EngineAccuracy _accuracy(Room room) => rust.EngineAccuracy(
   guessedWalls: Uint32List.fromList([...room.guessedWalls]),
 );
 
-List<rust.EngineDoor> _doors(Room room) => [
+List<rust.EngineDoor> toEngineDoors(Room room) => [
   for (final (index, opening) in room.openings.indexed)
     if (opening.kind == OpeningKind.door)
       rust.EngineDoor(
@@ -203,7 +203,7 @@ List<rust.EngineItem> toEngineItems(List<Item> items) => [
 
 /// Rust keeps the order, so each item gets its new place and size and keeps
 /// its name and catalog id.
-List<Item> _fromRust(List<Item> before, List<rust.EngineItem> after) => [
+List<Item> itemsFromRust(List<Item> before, List<rust.EngineItem> after) => [
   for (final (index, item) in before.indexed)
     item.copyWith(
       size: ItemSize(

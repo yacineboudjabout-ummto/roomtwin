@@ -34,6 +34,10 @@ const snapReach = 12.0;
 /// Space around the room for its dimension lines.
 const _padding = 64.0;
 
+/// For a drawing without them. Walls are drawn outside the room.
+const _sketchPadding = 10.0;
+const _namedSketchPadding = 24.0;
+
 /// The room from above. Drag a corner or furniture to move it, or the floor to
 /// look around.
 class PlanView extends ConsumerStatefulWidget {
@@ -240,7 +244,20 @@ class PlanDrawing extends ConsumerWidget {
     this.view,
     this.selected,
     this.showHandles = true,
-  });
+  }) : _isSketch = false,
+       showNames = true;
+
+  /// Walls and furniture without measurements, for small sizes.
+  const PlanDrawing.sketch({
+    required this.room,
+    required this.items,
+    required this.fits,
+    super.key,
+    this.showNames = false,
+  }) : view = null,
+       selected = null,
+       showHandles = false,
+       _isSketch = true;
 
   final Room room;
   final List<Item> items;
@@ -250,6 +267,10 @@ class PlanDrawing extends ConsumerWidget {
   final PlanViewport? view;
   final PlanTarget? selected;
   final bool showHandles;
+
+  /// Of the furniture.
+  final bool showNames;
+  final bool _isSketch;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -269,7 +290,11 @@ class PlanDrawing extends ConsumerWidget {
               PlanViewport.fit(
                 room.corners,
                 constraints.biggest,
-                padding: _padding,
+                padding: !_isSketch
+                    ? _padding
+                    : showNames
+                    ? _namedSketchPadding
+                    : _sketchPadding,
               ),
           tokens: RoomTwinTokens.of(context),
           wallLabels: [
@@ -280,6 +305,8 @@ class PlanDrawing extends ConsumerWidget {
           textDirection: Directionality.of(context),
           selected: selected,
           showHandles: showHandles,
+          showDimensions: !_isSketch,
+          showNames: showNames,
           items: [
             for (final (index, item) in items.indexed)
               PlanItem(item, itemName(format.l10n, item), fits[index]),

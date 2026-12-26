@@ -177,6 +177,76 @@ void main() {
     },
   );
 
+  group('saved layouts', () {
+    const desk = Item(
+      catalogId: 'desk',
+      size: ItemSize(width: 1.4, depth: 0.7, height: 0.74),
+      x: 1,
+      z: 1,
+    );
+
+    Future<List<SavedLayout>> saved(int id) =>
+        repository.watchLayouts(id).first;
+
+    test('are kept beside the furniture in the room', () async {
+      final room = rectangularRoom();
+      final id = await repository.create(name: 'A', room: room);
+      await repository.saveDesign(id, Design(room: room, items: const [desk]));
+      final moved = desk.copyWith(x: 3);
+      await repository.saveLayout(
+        id,
+        name: 'Beside the window',
+        items: [moved],
+      );
+
+      expect((await repository.loadDesign(id))!.items, [desk]);
+      final layout = (await saved(id)).single;
+      expect(layout.name, 'Beside the window');
+      expect(layout.items, [moved]);
+
+      await repository.renameLayout(layout.id, 'Window');
+      expect((await saved(id)).single.name, 'Window');
+      await repository.deleteLayout(layout.id);
+      expect(await saved(id), isEmpty);
+      expect((await repository.loadDesign(id))!.items, [desk]);
+    });
+
+    test('never replace an empty room', () async {
+      final room = rectangularRoom();
+      final id = await repository.create(name: 'A', room: room);
+      await repository.saveLayout(id, name: 'First', items: const [desk]);
+      expect((await repository.loadDesign(id))!.items, isEmpty);
+      expect((await saved(id)).single.items, [desk]);
+    });
+
+    test('are listed newest first, and stay in their room', () async {
+      final room = rectangularRoom();
+      final a = await repository.create(name: 'A', room: room);
+      final b = await repository.create(name: 'B', room: room);
+      for (final name in ['1', '2']) {
+        await repository.saveLayout(a, name: name, items: const [desk]);
+      }
+      expect([for (final l in await saved(a)) l.name], ['2', '1']);
+      expect(await saved(b), isEmpty);
+      await expectLater(
+        repository.saveLayout(99, name: 'x', items: const [desk]),
+        throwsA(isA<ProjectGone>()),
+      );
+    });
+
+    test('tell listeners when they change', () async {
+      final room = rectangularRoom();
+      final id = await repository.create(name: 'A', room: room);
+      final counts = repository.watchLayouts(id).map((l) => l.length);
+      final seen = expectLater(counts, emitsInOrder([0, 1, 0]));
+      await pumpEventQueue();
+      await repository.saveLayout(id, name: 'x', items: const [desk]);
+      await pumpEventQueue();
+      await repository.deleteLayout((await saved(id)).single.id);
+      await seen;
+    });
+  });
+
   test('a project can be renamed', () async {
     final id = await repository.create(name: 'A', room: rectangularRoom());
     await repository.rename(id, 'Office');

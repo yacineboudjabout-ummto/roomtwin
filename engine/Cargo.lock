@@ -877,6 +877,7 @@ dependencies = [
  "geometry",
  "glam",
  "jni-sys",
+ "layout",
  "reconstruct",
  "sun",
 ]
