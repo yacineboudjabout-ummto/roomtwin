@@ -41,8 +41,9 @@ class ThermionSceneRenderer implements SceneRenderer {
   double _exposure = _normalLux;
 
   /// Filament's own exposure, f/16 at 1/125 s and ISO 100, shows a white wall
-  /// in this many lux as white.
-  static const double _normalLux = 32000;
+  /// in this many lux as white. Measured: a lamp of 1000 lumens lights a floor
+  /// 1 m below it as it should, see `integration_test/lamp_test.dart`.
+  static const double _normalLux = 32000 * math.pi;
 
   @override
   Widget buildView() => ThermionWidget(viewer: _viewer);
@@ -132,7 +133,9 @@ class ThermionSceneRenderer implements SceneRenderer {
       final ambient = await FFIIndirectLight.fromIrradianceHarmonics(
         FilamentApp.instance! as FFIFilamentApp,
         harmonics,
-        intensity: light.lux,
+        // For light from all sides, Filament wants the brightness of a white
+        // wall in it, not the light that falls on the wall.
+        intensity: light.lux / math.pi,
       );
       await _viewer.removeIbl();
       final scene = await _viewer.view.getScene();

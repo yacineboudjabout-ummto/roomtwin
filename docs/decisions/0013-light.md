@@ -19,8 +19,11 @@ It shows how light falls and changes. **It is not a measurement of brightness**,
 - The camera exposure follows the light like eyes do, but not completely, so evenings stay darker than days.
 - The tone mapper is Khronos PBR Neutral: it keeps colours, and only softens what is too bright.
 
+- Direct light and light from all sides use different units in Filament. Without a factor of pi between them, sun and lamps were three times too weak. `lamp_test.dart` shows it: 1 m under 1000 lumens, a grey floor should come out at about 161 of 255, and does at 155.
+
 ## Lamps and strips
 
+- Lamps shine from dusk to dawn, when the sun is lower than 4 degrees.
 - Lamps are small lights in lumens and kelvin. Until the user changes them, they have a common brightness for their kind (design assumption).
 - Filament has no light with a length. An LED strip is a glowing bar, bloom, and up to 4 small lights.
 - At most 8 small lights, and only the sun casts shadows. When two checks in a row find more than 30 ms per frame, the view drops to 3 lights, half the shadow detail and no bloom.
