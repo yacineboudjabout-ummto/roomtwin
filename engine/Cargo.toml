@@ -26,5 +26,9 @@ all = { level = "warn", priority = -1 }
 unwrap_used = "warn"
 expect_used = "warn"
 
+# Tests render thousands of depth images, which is very slow without this.
+[profile.dev]
+opt-level = 1
+
 [profile.release]
 lto = "thin"
