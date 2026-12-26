@@ -276,10 +276,25 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
       _isScanned(room) && room.typedWalls.isEmpty;
 
   /// Shows which wall is meant while its length is typed.
-  Future<void> _measureLongestWall(OutlineReport report) {
-    var longest = 0;
-    for (final (wall, length) in report.walls.indexed) {
-      if (length.value > report.walls[longest].value + 0.01) longest = wall;
+  Future<void> _measureLongestWall(Room room, OutlineReport report) {
+    final guessed = room.guessedWalls;
+    final count = room.corners.length;
+    // A guess, or a wall that ends at one, says nothing about the scale.
+    bool isKnown(int wall) => ![
+      wall,
+      wall + 1,
+      wall + count - 1,
+    ].any((other) => guessed.contains(other % count));
+    final known = [
+      for (var wall = 0; wall < count; wall++)
+        if (isKnown(wall)) wall,
+    ];
+    final walls = known.isEmpty ? [for (var i = 0; i < count; i++) i] : known;
+    var longest = walls.first;
+    for (final wall in walls) {
+      if (report.walls[wall].value > report.walls[longest].value + 0.01) {
+        longest = wall;
+      }
     }
     setState(() => _selected = WallTarget(longest));
     return _measureWall(longest);
@@ -616,6 +631,8 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           hint: switch (_mode) {
+            _RoomMode.plan when room.guessedWalls.isNotEmpty =>
+              l10n.guessedWallsHint,
             _ when _needsTape(room) => l10n.measureOneWallHint,
             _RoomMode.plan => l10n.planHint,
             _RoomMode.scene => l10n.sceneHint,
@@ -623,7 +640,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
           },
           actions: {
             if (_needsTape(room))
-              l10n.measureOneWall: () => _measureLongestWall(report),
+              l10n.measureOneWall: () => _measureLongestWall(room, report),
             l10n.addItem: _chooseItem,
           },
         );
@@ -638,6 +655,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
         );
       case WallTarget(index: final wall):
         final length = report.walls[wall];
+        final isGuess = room.guessedWalls.contains(wall);
         return _DockPart(
           label: l10n.wallNumber(wall + 1),
           measure: MeasureText.length(
@@ -645,7 +663,14 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
             length.uncertainty,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
+          hint: isGuess ? l10n.guessedWall : null,
           actions: {
+            if (isGuess)
+              l10n.wallIsRight: () => _applyAndTell(
+                (room) => room.copyWith(
+                  guessedWalls: {...room.guessedWalls}..remove(wall),
+                ),
+              ),
             l10n.typeLength: () => _editWall(report, wall),
             l10n.addOpening: () => _addOpening(report, wall),
             l10n.addCorner: () => _addCorner(report, wall),

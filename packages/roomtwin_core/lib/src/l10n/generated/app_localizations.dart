@@ -1620,6 +1620,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Measure wall {number} with a tape to be sure.'**
   String fitTightWall(int number);
+
+  /// No description provided for @problemNotEnoughSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Too little of the room was seen. Walk around and show the phone every wall.'**
+  String get problemNotEnoughSeen;
+
+  /// No description provided for @problemWallsNotClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The walls do not form a closed room yet. Show the phone the missing side.'**
+  String get problemWallsNotClosed;
+
+  /// No description provided for @autoLookAround.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk slowly and show the phone every wall, up to the ceiling.'**
+  String get autoLookAround;
+
+  /// No description provided for @autoShowGuessed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashed walls are guesses. Show them from closer, or finish now.'**
+  String get autoShowGuessed;
+
+  /// No description provided for @autoComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole room is found. You can finish.'**
+  String get autoComplete;
+
+  /// No description provided for @useThisRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this room'**
+  String get useThisRoom;
+
+  /// No description provided for @markCornersInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark corners instead'**
+  String get markCornersInstead;
+
+  /// No description provided for @lookingForRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for the room'**
+  String get lookingForRoom;
+
+  /// No description provided for @guessedWall.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not see this wall well. Where it stands is a guess.'**
+  String get guessedWall;
+
+  /// No description provided for @wallIsRight.
+  ///
+  /// In en, this message translates to:
+  /// **'It is right'**
+  String get wallIsRight;
+
+  /// No description provided for @guessedWallsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashed walls are guesses. Tap one to check it.'**
+  String get guessedWallsHint;
+
+  /// No description provided for @guessedMark.
+  ///
+  /// In en, this message translates to:
+  /// **'guess'**
+  String get guessedMark;
 }
 
 class _AppLocalizationsDelegate

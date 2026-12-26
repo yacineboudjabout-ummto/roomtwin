@@ -32,7 +32,7 @@ void main() {
     await db.close();
   });
 
-  test('version 2 keeps the rooms of version 1', () async {
+  test('the rooms of version 1 are kept', () async {
     final schema = await verifier.schemaAt(1);
     schema.rawDatabase.execute('''
       INSERT INTO projects (id, name, created_at, updated_at)
@@ -47,6 +47,7 @@ void main() {
     final design = await ProjectRepository(db).loadDesign(7);
     expect(design!.room.corners[2], const Corner(4, 3));
     expect(design.room.typedWalls, isEmpty);
+    expect(design.room.guessedWalls, isEmpty);
     await db.close();
   });
 }

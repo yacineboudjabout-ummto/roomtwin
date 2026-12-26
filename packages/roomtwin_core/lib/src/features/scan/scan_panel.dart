@@ -39,75 +39,36 @@ class ScanPanel extends StatelessWidget {
     final isFinished = view?.hint == ScanHint.finished;
     final isClosed = view?.closed ?? false;
     final corners = view?.corners.length ?? 0;
-    return ConstrainedBox(
-      // The point the phone aims at, in the middle, must stay visible.
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.42,
-      ),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: tokens.sheet,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.l, Gap.xl, Gap.l),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Large text scrolls. The buttons never move out of reach,
-                // because nobody can scroll while aiming.
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: _words(context, l10n, tokens),
-                  ),
+    return _PanelFrame(
+      words: _words(context, l10n, tokens),
+      buttons: [
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton(
+                onPressed: isFinished ? onFinish : onMark,
+                child: Text(
+                  isFinished
+                      ? l10n.createRoom
+                      : isClosed
+                      ? l10n.markCeiling
+                      : (view?.aim?.closes ?? false)
+                      ? l10n.closeRoom
+                      : l10n.markCorner,
                 ),
-                const SizedBox(height: Gap.m),
-                // Larger buttons would cover what the phone aims at.
-                MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: 1.5,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: FilledButton(
-                              onPressed: isFinished ? onFinish : onMark,
-                              child: Text(
-                                isFinished
-                                    ? l10n.createRoom
-                                    : isClosed
-                                    ? l10n.markCeiling
-                                    : (view?.aim?.closes ?? false)
-                                    ? l10n.closeRoom
-                                    : l10n.markCorner,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: Gap.s),
-                          IconButton(
-                            tooltip: l10n.undo,
-                            icon: const Icon(Icons.undo),
-                            onPressed: corners == 0 ? null : onUndo,
-                          ),
-                        ],
-                      ),
-                      if (isClosed && !isFinished)
-                        TextButton(
-                          onPressed: onTypeCeiling,
-                          child: Text(l10n.typeHeight),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
+            const SizedBox(width: Gap.s),
+            IconButton(
+              tooltip: l10n.undo,
+              icon: const Icon(Icons.undo),
+              onPressed: corners == 0 ? null : onUndo,
+            ),
+          ],
         ),
-      ),
+        if (isClosed && !isFinished)
+          TextButton(onPressed: onTypeCeiling, child: Text(l10n.typeHeight)),
+      ],
     );
   }
 
@@ -181,4 +142,129 @@ class ScanPanel extends StatelessWidget {
       ],
     );
   }
+}
+
+/// What the phone has found by itself, and the button to use it.
+class AutoScanPanel extends StatelessWidget {
+  const AutoScanPanel({
+    required this.view,
+    required this.found,
+    required this.isHot,
+    required this.problem,
+    required this.onFinish,
+    required this.onMarkCorners,
+    super.key,
+  });
+
+  final ScanView? view;
+  final FoundRoom? found;
+  final bool isHot;
+  final ScanProblem? problem;
+  final VoidCallback onFinish;
+  final VoidCallback onMarkCorners;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = RoomTwinTokens.of(context);
+    final text = Theme.of(context).textTheme;
+    final view = this.view;
+    final found = this.found;
+    final problem = this.problem;
+    return _PanelFrame(
+      words: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (problem != null)
+            ProblemLine(scanProblemText(l10n, problem))
+          else
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                autoHintText(l10n, view?.hint, found),
+                style: text.titleMedium,
+              ),
+            ),
+          if (isHot)
+            Padding(
+              padding: const EdgeInsets.only(top: Gap.xs),
+              child: Text(l10n.scanHot, style: text.bodyMedium),
+            ),
+          const SizedBox(height: Gap.m),
+          if (view != null && found != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Semantics(
+                label: l10n.scanMap,
+                child: CustomPaint(
+                  size: const Size(110, 84),
+                  painter: ScanMapPainter(
+                    view: view,
+                    found: found,
+                    tokens: tokens,
+                  ),
+                ),
+              ),
+            )
+          else
+            Text(l10n.lookingForRoom, style: text.bodyMedium),
+        ],
+      ),
+      buttons: [
+        FilledButton(
+          onPressed: found == null ? null : onFinish,
+          child: Text(l10n.useThisRoom),
+        ),
+        TextButton(
+          onPressed: onMarkCorners,
+          child: Text(l10n.markCornersInstead),
+        ),
+      ],
+    );
+  }
+}
+
+/// Keeps the point the phone aims at visible, and the buttons in reach.
+class _PanelFrame extends StatelessWidget {
+  const _PanelFrame({required this.words, required this.buttons});
+
+  final Widget words;
+  final List<Widget> buttons;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(
+      maxHeight: MediaQuery.sizeOf(context).height * 0.42,
+    ),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: RoomTwinTokens.of(context).sheet,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.l, Gap.xl, Gap.l),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Large text scrolls. The buttons never move out of reach,
+              // because nobody can scroll while aiming.
+              Flexible(child: SingleChildScrollView(child: words)),
+              const SizedBox(height: Gap.m),
+              // Larger buttons would cover what the phone aims at.
+              MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: buttons,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

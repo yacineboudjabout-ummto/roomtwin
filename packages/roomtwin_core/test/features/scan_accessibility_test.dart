@@ -73,6 +73,41 @@ void main() {
         handle.dispose();
       });
 
+      testWidgets('an automatic scan can be used ($language, ${theme.name})', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        final scanner = FakeScanner(hasDepth: true);
+        await pumpApp(
+          tester,
+          scanner: scanner,
+          findRoom: (_) async => foundBedroom(guessed: {1}),
+          textScale: 2,
+          size: size,
+          preferences: Preferences(languageCode: language, theme: theme),
+        );
+        await tester.ensureVisible(find.text(l10n.scanRoom));
+        await tester.tap(find.text(l10n.scanRoom));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.startScan));
+        await tester.pumpAndSettle();
+        await check(tester);
+        await scanner.session!.play(
+          tester,
+          scanner.phone.atCorner(SimulatedPhone.bedroom.first),
+        );
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pump();
+        await check(tester);
+        await tester.tap(find.text(l10n.useThisRoom));
+        await tester.pumpAndSettle();
+        await check(tester);
+        await tapWall(tester, 1);
+        expect(find.text(l10n.guessedWall), findsOneWidget);
+        await check(tester);
+        handle.dispose();
+      });
+
       testWidgets('problems can be read ($language, ${theme.name})', (
         tester,
       ) async {

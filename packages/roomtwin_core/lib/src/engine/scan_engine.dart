@@ -2,8 +2,12 @@ import '../model/room.dart';
 import 'generated/api/scan.dart' as rust;
 import 'room_engine.dart';
 
+export 'generated/api/outline.dart' show FloorPoint;
 export 'generated/api/scan.dart'
     show
+        DepthSnapshot,
+        FoundRoom,
+        FoundWall,
         RoomScan,
         ScanAim,
         ScanAnchor,
@@ -16,12 +20,40 @@ export 'generated/api/scan.dart'
         ScanRefusal,
         ScanReport,
         ScanTracking,
-        ScanView;
+        ScanUpright,
+        ScanView,
+        findRoom;
 
 /// The room of a finished scan. A typed ceiling height replaces a measured one.
 /// Throws EngineFailure when the scan is not finished or gives no real room.
-Room finishScan(rust.RoomScan scan, {double? typedCeiling}) {
-  final measured = scan.finish(typedCeiling: typedCeiling);
+Room finishScan(rust.RoomScan scan, {double? typedCeiling}) => _measured(
+  scan.finish(typedCeiling: typedCeiling),
+  tier: ScanTier.cornerTapping,
+  ceilingSource: typedCeiling == null
+      ? MeasurementSource.tapped
+      : MeasurementSource.typed,
+);
+
+/// The room found in depth images. Throws EngineFailure when its ceiling was
+/// not seen and is not typed either.
+Room finishFoundRoom(rust.FoundRoom found, {double? typedCeiling}) => _measured(
+  rust.measureFoundRoom(found: found, typedCeiling: typedCeiling),
+  tier: ScanTier.depth,
+  ceilingSource: typedCeiling == null
+      ? MeasurementSource.scanned
+      : MeasurementSource.typed,
+  guessedWalls: {
+    for (final (index, wall) in found.walls.indexed)
+      if (wall.guessed) index,
+  },
+);
+
+Room _measured(
+  rust.MeasuredRoom measured, {
+  required ScanTier tier,
+  required MeasurementSource ceilingSource,
+  Set<int> guessedWalls = const {},
+}) {
   return Room(
     corners: cornersOf(measured.room),
     cornerUncertainty: measured.cornerUncertainty,
@@ -29,12 +61,11 @@ Room finishScan(rust.RoomScan scan, {double? typedCeiling}) {
     ceilingHeight: Measurement(
       measured.room.ceilingHeight,
       uncertainty: measured.ceilingUncertainty,
-      source: typedCeiling == null
-          ? MeasurementSource.tapped
-          : MeasurementSource.typed,
+      source: ceilingSource,
     ),
     openings: const [],
-    scanTier: ScanTier.cornerTapping,
+    scanTier: tier,
+    guessedWalls: guessedWalls,
   );
 }
 
@@ -68,6 +99,7 @@ Room calibrateRoom(Room room, int wall, double length) {
     scanTier: room.scanTier,
     // Every other length changed with it.
     typedWalls: {wall},
+    guessedWalls: room.guessedWalls,
     heading: room.heading,
     latitude: room.latitude,
     longitude: room.longitude,

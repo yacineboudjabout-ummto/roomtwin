@@ -667,6 +667,101 @@ data class PlaneMessage (
   }
 }
 
+/**
+ * An upright flat surface seen from above, from one end to the other.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class UprightMessage (
+  val fromX: Double,
+  val fromZ: Double,
+  val toX: Double,
+  val toZ: Double
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): UprightMessage {
+      val fromX = pigeonVar_list[0] as Double
+      val fromZ = pigeonVar_list[1] as Double
+      val toX = pigeonVar_list[2] as Double
+      val toZ = pigeonVar_list[3] as Double
+      return UprightMessage(fromX, fromZ, toX, toZ)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      fromX,
+      fromZ,
+      toX,
+      toZ,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as UprightMessage
+    return MessagesPigeonUtils.deepEquals(this.fromX, other.fromX) && MessagesPigeonUtils.deepEquals(this.fromZ, other.fromZ) && MessagesPigeonUtils.deepEquals(this.toX, other.toX) && MessagesPigeonUtils.deepEquals(this.toZ, other.toZ)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.fromX)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.fromZ)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.toX)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.toZ)
+    return result
+  }
+  override fun toString(): String {
+    return "UprightMessage(fromX=$fromX, fromZ=$fromZ, toX=$toX, toZ=$toZ)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class CameraMessage (
+  val textureId: Long,
+  /** Depth images are sent to the measuring engine. */
+  val hasDepth: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): CameraMessage {
+      val textureId = pigeonVar_list[0] as Long
+      val hasDepth = pigeonVar_list[1] as Boolean
+      return CameraMessage(textureId, hasDepth)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      textureId,
+      hasDepth,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as CameraMessage
+    return MessagesPigeonUtils.deepEquals(this.textureId, other.textureId) && MessagesPigeonUtils.deepEquals(this.hasDepth, other.hasDepth)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.textureId)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.hasDepth)
+    return result
+  }
+  override fun toString(): String {
+    return "CameraMessage(textureId=$textureId, hasDepth=$hasDepth)"
+  }
+}
+
 /** Generated class from Pigeon that represents data sent in messages. */
 data class AnchorMessage (
   val id: Long,
@@ -730,6 +825,7 @@ data class FrameMessage (
   val focalY: Double,
   val planes: List<PlaneMessage>,
   val anchors: List<AnchorMessage>,
+  val uprights: List<UprightMessage>,
   val isHot: Boolean
 )
  {
@@ -748,8 +844,9 @@ data class FrameMessage (
       val focalY = pigeonVar_list[10] as Double
       val planes = pigeonVar_list[11] as List<PlaneMessage>
       val anchors = pigeonVar_list[12] as List<AnchorMessage>
-      val isHot = pigeonVar_list[13] as Boolean
-      return FrameMessage(seconds, tracking, position, qx, qy, qz, qw, centreX, centreY, focalX, focalY, planes, anchors, isHot)
+      val uprights = pigeonVar_list[13] as List<UprightMessage>
+      val isHot = pigeonVar_list[14] as Boolean
+      return FrameMessage(seconds, tracking, position, qx, qy, qz, qw, centreX, centreY, focalX, focalY, planes, anchors, uprights, isHot)
     }
   }
   fun toList(): List<Any?> {
@@ -767,6 +864,7 @@ data class FrameMessage (
       focalY,
       planes,
       anchors,
+      uprights,
       isHot,
     )
   }
@@ -778,7 +876,7 @@ data class FrameMessage (
       return true
     }
     val other = other as FrameMessage
-    return MessagesPigeonUtils.deepEquals(this.seconds, other.seconds) && MessagesPigeonUtils.deepEquals(this.tracking, other.tracking) && MessagesPigeonUtils.deepEquals(this.position, other.position) && MessagesPigeonUtils.deepEquals(this.qx, other.qx) && MessagesPigeonUtils.deepEquals(this.qy, other.qy) && MessagesPigeonUtils.deepEquals(this.qz, other.qz) && MessagesPigeonUtils.deepEquals(this.qw, other.qw) && MessagesPigeonUtils.deepEquals(this.centreX, other.centreX) && MessagesPigeonUtils.deepEquals(this.centreY, other.centreY) && MessagesPigeonUtils.deepEquals(this.focalX, other.focalX) && MessagesPigeonUtils.deepEquals(this.focalY, other.focalY) && MessagesPigeonUtils.deepEquals(this.planes, other.planes) && MessagesPigeonUtils.deepEquals(this.anchors, other.anchors) && MessagesPigeonUtils.deepEquals(this.isHot, other.isHot)
+    return MessagesPigeonUtils.deepEquals(this.seconds, other.seconds) && MessagesPigeonUtils.deepEquals(this.tracking, other.tracking) && MessagesPigeonUtils.deepEquals(this.position, other.position) && MessagesPigeonUtils.deepEquals(this.qx, other.qx) && MessagesPigeonUtils.deepEquals(this.qy, other.qy) && MessagesPigeonUtils.deepEquals(this.qz, other.qz) && MessagesPigeonUtils.deepEquals(this.qw, other.qw) && MessagesPigeonUtils.deepEquals(this.centreX, other.centreX) && MessagesPigeonUtils.deepEquals(this.centreY, other.centreY) && MessagesPigeonUtils.deepEquals(this.focalX, other.focalX) && MessagesPigeonUtils.deepEquals(this.focalY, other.focalY) && MessagesPigeonUtils.deepEquals(this.planes, other.planes) && MessagesPigeonUtils.deepEquals(this.anchors, other.anchors) && MessagesPigeonUtils.deepEquals(this.uprights, other.uprights) && MessagesPigeonUtils.deepEquals(this.isHot, other.isHot)
   }
 
   override fun hashCode(): Int {
@@ -796,11 +894,12 @@ data class FrameMessage (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.focalY)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.planes)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.anchors)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.uprights)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.isHot)
     return result
   }
   override fun toString(): String {
-    return "FrameMessage(seconds=$seconds, tracking=$tracking, position=$position, qx=$qx, qy=$qy, qz=$qz, qw=$qw, centreX=$centreX, centreY=$centreY, focalX=$focalX, focalY=$focalY, planes=$planes, anchors=$anchors, isHot=$isHot)"
+    return "FrameMessage(seconds=$seconds, tracking=$tracking, position=$position, qx=$qx, qy=$qy, qz=$qz, qw=$qw, centreX=$centreX, centreY=$centreY, focalX=$focalX, focalY=$focalY, planes=$planes, anchors=$anchors, uprights=$uprights, isHot=$isHot)"
   }
 }
 private open class MessagesPigeonCodec : StandardMessageCodec() {
@@ -833,10 +932,20 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
       }
       134.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          AnchorMessage.fromList(it)
+          UprightMessage.fromList(it)
         }
       }
       135.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          CameraMessage.fromList(it)
+        }
+      }
+      136.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          AnchorMessage.fromList(it)
+        }
+      }
+      137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           FrameMessage.fromList(it)
         }
@@ -866,12 +975,20 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(133)
         writeValue(stream, value.toList())
       }
-      is AnchorMessage -> {
+      is UprightMessage -> {
         stream.write(134)
         writeValue(stream, value.toList())
       }
-      is FrameMessage -> {
+      is CameraMessage -> {
         stream.write(135)
+        writeValue(stream, value.toList())
+      }
+      is AnchorMessage -> {
+        stream.write(136)
+        writeValue(stream, value.toList())
+      }
+      is FrameMessage -> {
+        stream.write(137)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -897,8 +1014,13 @@ interface ScannerHostApi {
   fun openPrivacyPolicy()
   /** A folder other apps cannot read, but a computer can. Null without storage. */
   fun recordingDirectory(): String?
-  /** Starts the camera. Returns the id of the texture it draws to. */
-  fun start(callback: (Result<Long>) -> Unit)
+  /** Starts the camera. */
+  fun start(callback: (Result<CameraMessage>) -> Unit)
+  /**
+   * Sends depth images to this scan of the measuring engine from now on, or
+   * nowhere when null.
+   */
+  fun sendDepthTo(scan: Long?)
   /** Size of the camera picture on the screen, in physical pixels. */
   fun resize(width: Long, height: Long)
   fun addAnchor(anchor: AnchorMessage)
@@ -1023,7 +1145,7 @@ interface ScannerHostApi {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.room_scanner.ScannerHostApi.start$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { _, reply ->
-            api.start{ result: Result<Long> ->
+            api.start{ result: Result<CameraMessage> ->
               val error = result.exceptionOrNull()
               if (error != null) {
                 reply.reply(MessagesPigeonUtils.wrapError(error))
@@ -1032,6 +1154,24 @@ interface ScannerHostApi {
                 reply.reply(MessagesPigeonUtils.wrapResult(data))
               }
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.room_scanner.ScannerHostApi.sendDepthTo$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val scanArg = args[0] as Long?
+            val wrapped: List<Any?> = try {
+              api.sendDepthTo(scanArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

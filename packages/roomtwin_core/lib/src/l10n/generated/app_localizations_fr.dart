@@ -890,4 +890,47 @@ class AppLocalizationsFr extends AppLocalizations {
   String fitTightWall(int number) {
     return 'Mesurez le mur $number au mètre ruban pour en être sûr.';
   }
+
+  @override
+  String get problemNotEnoughSeen =>
+      'La pièce n’a pas été assez vue. Marchez et montrez chaque mur au téléphone.';
+
+  @override
+  String get problemWallsNotClosed =>
+      'Les murs ne forment pas encore une pièce fermée. Montrez le côté manquant.';
+
+  @override
+  String get autoLookAround =>
+      'Marchez lentement et montrez chaque mur, jusqu’au plafond.';
+
+  @override
+  String get autoShowGuessed =>
+      'Les murs en pointillés sont devinés. Montrez-les de plus près ou terminez.';
+
+  @override
+  String get autoComplete =>
+      'Toute la pièce est trouvée. Vous pouvez terminer.';
+
+  @override
+  String get useThisRoom => 'Utiliser cette pièce';
+
+  @override
+  String get markCornersInstead => 'Marquer les coins à la place';
+
+  @override
+  String get lookingForRoom => 'Recherche de la pièce';
+
+  @override
+  String get guessedWall =>
+      'La caméra n’a pas bien vu ce mur. Sa position est devinée.';
+
+  @override
+  String get wallIsRight => 'C’est juste';
+
+  @override
+  String get guessedWallsHint =>
+      'Les murs en pointillés sont devinés. Touchez-en un pour le vérifier.';
+
+  @override
+  String get guessedMark => 'deviné';
 }

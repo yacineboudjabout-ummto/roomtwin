@@ -51,6 +51,9 @@ class RoomCorners extends Table {
   /// The wall from this corner to the next was measured with a tape.
   BoolColumn get wallTyped => boolean().withDefault(const Constant(false))();
 
+  /// The camera did not see that wall well enough. Its place is a guess.
+  BoolColumn get wallGuessed => boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column<Object>> get primaryKey => {roomId, position};
 }
@@ -130,13 +133,15 @@ class AppDatabase extends _$AppDatabase {
   /// Raise this with every change to a table, then run
   /// `dart run drift_dev make-migrations`.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: stepByStep(
       from1To2: (m, schema) =>
           m.addColumn(schema.roomCorners, schema.roomCorners.wallTyped),
+      from2To3: (m, schema) =>
+          m.addColumn(schema.roomCorners, schema.roomCorners.wallGuessed),
     ),
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

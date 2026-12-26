@@ -87,6 +87,8 @@ pub struct EngineAccuracy {
     pub item_m: f64,
     /// Walls whose length was read from a tape measure.
     pub typed_walls: Vec<u32>,
+    /// Walls that were not seen, only guessed.
+    pub guessed_walls: Vec<u32>,
 }
 
 /// The size of an item that decides.
@@ -339,6 +341,7 @@ impl EngineAccuracy {
             ceiling_m: self.ceiling_m,
             item_m: self.item_m,
             typed_walls: &indices(&self.typed_walls),
+            guessed_walls: &indices(&self.guessed_walls),
         })
     }
 }

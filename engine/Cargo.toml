@@ -12,8 +12,10 @@ publish = false
 capture = { path = "capture" }
 geometry = { path = "geometry" }
 furniture = { path = "furniture" }
+reconstruct = { path = "reconstruct" }
 glam = "=0.34.4"
 proptest = "=1.12.0"
+jni-sys = "=0.4.1"
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
 

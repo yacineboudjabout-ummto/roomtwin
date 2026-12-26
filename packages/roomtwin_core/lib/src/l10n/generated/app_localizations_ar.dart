@@ -874,4 +874,44 @@ class AppLocalizationsAr extends AppLocalizations {
   String fitTightWall(int number) {
     return 'قِس الجدار $number بالشريط للتأكد.';
   }
+
+  @override
+  String get problemNotEnoughSeen =>
+      'لم يُرَ من الغرفة ما يكفي. تجوّل وأرِ الهاتف كل الجدران.';
+
+  @override
+  String get problemWallsNotClosed =>
+      'لا تشكّل الجدران غرفة مغلقة بعد. أرِ الهاتف الجانب الناقص.';
+
+  @override
+  String get autoLookAround => 'امشِ ببطء وأرِ الهاتف كل جدار حتى السقف.';
+
+  @override
+  String get autoShowGuessed =>
+      'الجدران المتقطعة تخمين. أرِها من مسافة أقرب أو أنهِ الآن.';
+
+  @override
+  String get autoComplete => 'عُثر على الغرفة كلها. يمكنك الإنهاء.';
+
+  @override
+  String get useThisRoom => 'استخدم هذه الغرفة';
+
+  @override
+  String get markCornersInstead => 'حدّد الزوايا بدلًا من ذلك';
+
+  @override
+  String get lookingForRoom => 'جارٍ البحث عن الغرفة';
+
+  @override
+  String get guessedWall => 'لم ترَ الكاميرا هذا الجدار جيدًا. موضعه تخمين.';
+
+  @override
+  String get wallIsRight => 'إنه صحيح';
+
+  @override
+  String get guessedWallsHint =>
+      'الجدران المتقطعة تخمين. المس أحدها للتحقق منه.';
+
+  @override
+  String get guessedMark => 'تخمين';
 }

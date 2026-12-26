@@ -881,4 +881,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String fitTightWall(int number) {
     return 'Measure wall $number with a tape to be sure.';
   }
+
+  @override
+  String get problemNotEnoughSeen =>
+      'Too little of the room was seen. Walk around and show the phone every wall.';
+
+  @override
+  String get problemWallsNotClosed =>
+      'The walls do not form a closed room yet. Show the phone the missing side.';
+
+  @override
+  String get autoLookAround =>
+      'Walk slowly and show the phone every wall, up to the ceiling.';
+
+  @override
+  String get autoShowGuessed =>
+      'Dashed walls are guesses. Show them from closer, or finish now.';
+
+  @override
+  String get autoComplete => 'The whole room is found. You can finish.';
+
+  @override
+  String get useThisRoom => 'Use this room';
+
+  @override
+  String get markCornersInstead => 'Mark corners instead';
+
+  @override
+  String get lookingForRoom => 'Looking for the room';
+
+  @override
+  String get guessedWall =>
+      'The camera could not see this wall well. Where it stands is a guess.';
+
+  @override
+  String get wallIsRight => 'It is right';
+
+  @override
+  String get guessedWallsHint =>
+      'Dashed walls are guesses. Tap one to check it.';
+
+  @override
+  String get guessedMark => 'guess';
 }

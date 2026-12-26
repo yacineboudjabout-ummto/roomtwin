@@ -18,6 +18,7 @@ class FakeScanner implements RoomScanner {
     this.access = const [CameraAccess.granted],
     this.startProblem,
     this.recordings,
+    this.hasDepth = false,
   });
 
   final ScannerSupport support;
@@ -27,6 +28,7 @@ class FakeScanner implements RoomScanner {
   final List<CameraAccess> access;
   ScannerProblem? startProblem;
   final Directory? recordings;
+  final bool hasDepth;
 
   final phone = SimulatedPhone();
   int installs = 0;
@@ -61,14 +63,20 @@ class FakeScanner implements RoomScanner {
   Future<ScanSession> start() async {
     final problem = startProblem;
     if (problem != null) throw ScannerException(problem, 'refused by the test');
-    return session = FakeSession(phone);
+    return session = FakeSession(phone, hasDepth: hasDepth);
   }
 }
 
 class FakeSession implements ScanSession {
-  FakeSession(this.phone);
+  FakeSession(this.phone, {this.hasDepth = false});
 
   final SimulatedPhone phone;
+  @override
+  final bool hasDepth;
+
+  /// The scan that would get the depth images.
+  int? depthGoesTo;
+
   final _frames = StreamController<ScanFrame>();
   final _seen = ValueNotifier<ScanFrame?>(null);
   bool stopped = false;
@@ -96,6 +104,9 @@ class FakeSession implements ScanSession {
       painter: frame == null ? null : _RoomPicture(frame),
     ),
   );
+
+  @override
+  Future<void> sendDepthTo(int? scan) async => depthGoesTo = scan;
 
   @override
   Future<void> addAnchor(ScanAnchor anchor) async =>

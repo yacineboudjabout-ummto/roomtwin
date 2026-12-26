@@ -12,8 +12,12 @@ crate-type = ["cdylib", "staticlib"]
 capture.workspace = true
 furniture.workspace = true
 geometry.workspace = true
+reconstruct.workspace = true
 glam.workspace = true
 flutter_rust_bridge = "=2.13.0"
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni-sys.workspace = true
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

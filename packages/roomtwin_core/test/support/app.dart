@@ -7,6 +7,9 @@ import 'package:roomtwin_core/roomtwin_core.dart';
 import 'package:roomtwin_core/src/data/app_database.dart';
 import 'package:roomtwin_core/src/data/preferences_repository.dart';
 import 'package:roomtwin_core/src/data/providers.dart';
+import 'package:roomtwin_core/src/features/scan/scan_controller.dart';
+import 'package:roomtwin_core/src/model/room.dart';
+import 'package:roomtwin_core/src/plan/plan_view.dart';
 
 import 'fake_renderer.dart';
 import 'fake_scanner.dart';
@@ -19,6 +22,7 @@ Future<AppDatabase> pumpApp(
   Size size = const Size(360, 740),
   CreateSceneRenderer? createRenderer,
   RoomScanner? scanner,
+  FindRoom? findRoom,
   Future<void> Function(AppDatabase db)? fill,
 }) async {
   final db = AppDatabase(
@@ -53,6 +57,7 @@ Future<AppDatabase> pumpApp(
           createRenderer ?? () async => FakeRenderer(),
         ),
         roomScannerProvider.overrideWithValue(scanner ?? FakeScanner()),
+        if (findRoom != null) findRoomProvider.overrideWithValue(findRoom),
       ],
       child: const RoomTwinApp(),
     ),
@@ -63,3 +68,16 @@ Future<AppDatabase> pumpApp(
 
 /// Like `pageBack`, but works in every language.
 Future<void> goBack(WidgetTester tester) => tester.tap(find.byType(BackButton));
+
+/// Taps the middle of a wall on the plan.
+Future<void> tapWall(WidgetTester tester, int wall) async {
+  final plan = find.byType(PlanView);
+  final state = tester.state<PlanViewState>(plan);
+  final corners = tester.widget<PlanView>(plan).design.room.corners;
+  final (a, b) = (corners[wall], corners[(wall + 1) % corners.length]);
+  await tester.tapAt(
+    tester.getTopLeft(plan) +
+        state.viewport.toScreen(Corner((a.x + b.x) / 2, (a.z + b.z) / 2)),
+  );
+  await tester.pumpAndSettle();
+}

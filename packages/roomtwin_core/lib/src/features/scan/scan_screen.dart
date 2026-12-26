@@ -28,8 +28,10 @@ class ScanScreen extends ConsumerStatefulWidget {
 }
 
 class _ScanScreenState extends ConsumerState<ScanScreen> {
-  late final _scan = ScanController(ref.read(roomScannerProvider))
-    ..addListener(_onChanged);
+  late final _scan = ScanController(
+    ref.read(roomScannerProvider),
+    ref.read(findRoomProvider),
+  )..addListener(_onChanged);
   bool _isUpright = false;
 
   @override
@@ -76,6 +78,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     );
     if (id != null && mounted) context.go(Routes.room(id));
   }
+
+  Future<void> _finishFound() =>
+      _scan.found?.ceiling == null ? _typeCeiling() : _save(_scan.finish());
 
   Future<void> _typeCeiling() async {
     Room? room;
@@ -132,7 +137,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         body: _body(),
       ),
       builder: (context, _, screen) => PopScope(
-        canPop: !(isScanning && _scan.hasMarks),
+        canPop: !(isScanning && _scan.hasProgress),
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) unawaited(_confirmLeave());
         },
@@ -231,6 +236,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                     painter: ScanOverlayPainter(
                       frame: latest.$1,
                       view: latest.$2,
+                      found: _scan.found,
+                      showAim: !_scan.isAutomatic,
                       tokens: tokens,
                     ),
                   ),
@@ -240,15 +247,24 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           alignment: Alignment.bottomCenter,
           child: ValueListenableBuilder(
             valueListenable: _scan.latest,
-            builder: (context, latest, _) => ScanPanel(
-              view: latest?.$2,
-              isHot: latest?.$1.isHot ?? false,
-              problem: _scan.problem,
-              onMark: _mark,
-              onUndo: _scan.undo,
-              onTypeCeiling: () => unawaited(_typeCeiling()),
-              onFinish: () => unawaited(_save(_scan.finish())),
-            ),
+            builder: (context, latest, _) => _scan.isAutomatic
+                ? AutoScanPanel(
+                    view: latest?.$2,
+                    found: _scan.found,
+                    isHot: latest?.$1.isHot ?? false,
+                    problem: _scan.problem,
+                    onFinish: () => unawaited(_finishFound()),
+                    onMarkCorners: _scan.markCorners,
+                  )
+                : ScanPanel(
+                    view: latest?.$2,
+                    isHot: latest?.$1.isHot ?? false,
+                    problem: _scan.problem,
+                    onMark: _mark,
+                    onUndo: _scan.undo,
+                    onTypeCeiling: () => unawaited(_typeCeiling()),
+                    onFinish: () => unawaited(_save(_scan.finish())),
+                  ),
           ),
         ),
       ],

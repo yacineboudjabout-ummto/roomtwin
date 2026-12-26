@@ -18,4 +18,11 @@ class PlaneAreaTest {
         assertEquals(0.0, area(), 0.0)
         assertEquals(0.0, area(1f, 1f, 2f, 2f), 1e-9)
     }
+
+    @Test
+    fun `an upright surface runs between its furthest points`() {
+        val wall = furthestApart(listOf(1.0 to 2.0, 4.0 to 2.01, 4.0 to 2.0, 1.1 to 2.0))
+        assertEquals(UprightMessage(1.0, 2.0, 4.0, 2.01), wall)
+        assertEquals(null, furthestApart(listOf(1.0 to 1.0)))
+    }
 }

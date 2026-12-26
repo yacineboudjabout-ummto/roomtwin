@@ -32,6 +32,25 @@ class PlaneMessage {
   double area;
 }
 
+/// An upright flat surface seen from above, from one end to the other.
+class UprightMessage {
+  UprightMessage(this.fromX, this.fromZ, this.toX, this.toZ);
+
+  double fromX;
+  double fromZ;
+  double toX;
+  double toZ;
+}
+
+class CameraMessage {
+  CameraMessage(this.textureId, this.hasDepth);
+
+  int textureId;
+
+  /// Depth images are sent to the measuring engine.
+  bool hasDepth;
+}
+
 class AnchorMessage {
   AnchorMessage(this.id, this.position);
 
@@ -55,6 +74,7 @@ class FrameMessage {
     required this.focalY,
     required this.planes,
     required this.anchors,
+    required this.uprights,
     required this.isHot,
   });
 
@@ -77,6 +97,7 @@ class FrameMessage {
   double focalY;
   List<PlaneMessage> planes;
   List<AnchorMessage> anchors;
+  List<UprightMessage> uprights;
   bool isHot;
 }
 
@@ -100,9 +121,13 @@ abstract class ScannerHostApi {
   /// A folder other apps cannot read, but a computer can. Null without storage.
   String? recordingDirectory();
 
-  /// Starts the camera. Returns the id of the texture it draws to.
+  /// Starts the camera.
   @asyncCallback
-  int start();
+  CameraMessage start();
+
+  /// Sends depth images to this scan of the measuring engine from now on, or
+  /// nowhere when null.
+  void sendDepthTo(int? scan);
 
   /// Size of the camera picture on the screen, in physical pixels.
   void resize(int width, int height);

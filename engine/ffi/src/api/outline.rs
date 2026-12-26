@@ -45,6 +45,7 @@ pub fn measure_outline(
     corner_uncertainty_m: f64,
     scale_uncertainty: f64,
     typed_walls: Vec<u32>,
+    guessed_walls: Vec<u32>,
 ) -> Result<OutlineReport, EngineFailure> {
     let corners: Vec<_> = corners.iter().map(|p| DVec2::new(p.x, p.z)).collect();
     let measured = geometry::measure_outline(
@@ -54,6 +55,7 @@ pub fn measure_outline(
             scale: scale_uncertainty,
         },
     )?
+    .with_guessed_walls(&indices(&guessed_walls))
     .with_typed_walls(&indices(&typed_walls));
     Ok(OutlineReport {
         area: measured.area.into(),

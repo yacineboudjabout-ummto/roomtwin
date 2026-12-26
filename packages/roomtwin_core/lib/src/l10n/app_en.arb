@@ -489,5 +489,17 @@
         "type": "int"
       }
     }
-  }
+  },
+  "problemNotEnoughSeen": "Too little of the room was seen. Walk around and show the phone every wall.",
+  "problemWallsNotClosed": "The walls do not form a closed room yet. Show the phone the missing side.",
+  "autoLookAround": "Walk slowly and show the phone every wall, up to the ceiling.",
+  "autoShowGuessed": "Dashed walls are guesses. Show them from closer, or finish now.",
+  "autoComplete": "The whole room is found. You can finish.",
+  "useThisRoom": "Use this room",
+  "markCornersInstead": "Mark corners instead",
+  "lookingForRoom": "Looking for the room",
+  "guessedWall": "The camera could not see this wall well. Where it stands is a guess.",
+  "wallIsRight": "It is right",
+  "guessedWallsHint": "Dashed walls are guesses. Tap one to check it.",
+  "guessedMark": "guess"
 }

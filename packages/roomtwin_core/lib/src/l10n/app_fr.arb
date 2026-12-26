@@ -253,5 +253,17 @@
   "onlyThisWall": "Ce mur seulement",
   "calibrationFar": "C’est {percent} % d’écart avec le scan. Vérifiez le mètre ruban et qu’il s’agit bien du mur {number}. Enregistrez de nouveau pour l’utiliser.",
   "measureWall": "Mesurer le mur {number}",
-  "fitTightWall": "Mesurez le mur {number} au mètre ruban pour en être sûr."
+  "fitTightWall": "Mesurez le mur {number} au mètre ruban pour en être sûr.",
+  "problemNotEnoughSeen": "La pièce n’a pas été assez vue. Marchez et montrez chaque mur au téléphone.",
+  "problemWallsNotClosed": "Les murs ne forment pas encore une pièce fermée. Montrez le côté manquant.",
+  "autoLookAround": "Marchez lentement et montrez chaque mur, jusqu’au plafond.",
+  "autoShowGuessed": "Les murs en pointillés sont devinés. Montrez-les de plus près ou terminez.",
+  "autoComplete": "Toute la pièce est trouvée. Vous pouvez terminer.",
+  "useThisRoom": "Utiliser cette pièce",
+  "markCornersInstead": "Marquer les coins à la place",
+  "lookingForRoom": "Recherche de la pièce",
+  "guessedWall": "La caméra n’a pas bien vu ce mur. Sa position est devinée.",
+  "wallIsRight": "C’est juste",
+  "guessedWallsHint": "Les murs en pointillés sont devinés. Touchez-en un pour le vérifier.",
+  "guessedMark": "deviné"
 }

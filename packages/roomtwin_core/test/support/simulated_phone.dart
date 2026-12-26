@@ -43,6 +43,7 @@ class SimulatedPhone {
             const ScanPlane(id: 1, facesUp: true, height: floor, area: 4),
         ],
         anchors: [...anchors.values],
+        uprights: const [],
       ),
       focalX: 2.8,
       focalY: 1.4,
@@ -79,3 +80,18 @@ class SimulatedPhone {
       ),
   ];
 }
+
+/// The bedroom as the depth engine reports it.
+FoundRoom foundBedroom({Set<int> guessed = const {}, double? ceiling = 2.5}) =>
+    FoundRoom(
+      walls: [
+        for (final (index, (x, z)) in SimulatedPhone.bedroom.indexed)
+          FoundWall(
+            from: ScanPoint(x: x, y: SimulatedPhone.floor, z: z),
+            guessed: guessed.contains(index),
+          ),
+      ],
+      ceiling: ceiling,
+      cornerUncertainty: 0.03,
+      scaleUncertainty: 0.03,
+    );

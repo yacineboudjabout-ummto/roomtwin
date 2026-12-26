@@ -15,10 +15,18 @@ class ScanOverlayPainter extends CustomPainter {
     required this.frame,
     required this.view,
     required this.tokens,
+    this.found,
+    this.showAim = true,
   });
 
   final ScanFrame frame;
   final ScanView view;
+
+  /// Walls found automatically.
+  final FoundRoom? found;
+
+  /// The user has to aim at something.
+  final bool showAim;
   final RoomTwinTokens tokens;
 
   static const _light = Color(0xFFF7FAF9);
@@ -28,8 +36,9 @@ class ScanOverlayPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final camera = CameraView(frame, size);
     final corners = [for (final c in view.corners) c.toVector()];
-    final aim = view.aim;
+    final aim = showAim ? view.aim : null;
     final ceiling = view.ceiling;
+    _foundWalls(canvas, camera);
 
     void line(Vector3 from, Vector3 to) {
       final seen = camera.lineToScreen(from, to);
@@ -70,7 +79,34 @@ class ScanOverlayPainter extends CustomPainter {
             ..strokeWidth = 2,
         );
     }
-    _reticle(canvas, size.center(Offset.zero));
+    if (showAim) _reticle(canvas, size.center(Offset.zero));
+  }
+
+  /// Along the floor, and up at every corner. Guesses are dashed.
+  void _foundWalls(Canvas canvas, CameraView camera) {
+    final walls = found?.walls ?? const <FoundWall>[];
+    final up = Vector3(0, found?.ceiling ?? 2.3, 0);
+    for (final (index, wall) in walls.indexed) {
+      final from = wall.from.toVector();
+      final to = walls[(index + 1) % walls.length].from.toVector();
+      final edges = [(from, from + up)];
+      if (wall.guessed) {
+        final steps = (from.distanceTo(to) / 0.3).ceil();
+        for (var i = 0; i < steps; i++) {
+          final step = (to - from) / steps.toDouble();
+          final start = from + step * i.toDouble();
+          edges.add((start, start + step * 0.5));
+        }
+      } else {
+        edges
+          ..add((from, to))
+          ..add((from + up, to + up));
+      }
+      for (final (a, b) in edges) {
+        final seen = camera.lineToScreen(a, b);
+        if (seen != null) _line(canvas, seen.$1, seen.$2);
+      }
+    }
   }
 
   /// A dark edge keeps lines visible on light floors.
@@ -100,20 +136,31 @@ class ScanOverlayPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(ScanOverlayPainter old) =>
-      old.view != view || old.frame != frame || old.tokens != tokens;
+      old.view != view ||
+      old.frame != frame ||
+      old.found != found ||
+      old.showAim != showAim ||
+      old.tokens != tokens;
 }
 
 /// The marked corners from above, so the user sees what is still missing.
 class ScanMapPainter extends CustomPainter {
-  const ScanMapPainter({required this.view, required this.tokens});
+  const ScanMapPainter({required this.view, required this.tokens, this.found});
 
   final ScanView view;
+  final FoundRoom? found;
   final RoomTwinTokens tokens;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final aim = view.aim?.point;
-    final corners = [for (final c in view.corners) Offset(c.x, c.z)];
+    final walls = found?.walls;
+    final aim = walls == null ? view.aim?.point : null;
+    final corners = [
+      if (walls == null)
+        for (final c in view.corners) Offset(c.x, c.z)
+      else
+        for (final wall in walls) Offset(wall.from.x, wall.from.z),
+    ];
     final all = [...corners, if (aim != null) Offset(aim.x, aim.z)];
     if (all.isEmpty) return;
     var bounds = Rect.fromPoints(all.first, all.first);
@@ -125,20 +172,22 @@ class ScanMapPainter extends CustomPainter {
     Offset place(Offset p) =>
         size.center(Offset.zero) + (p - bounds.center) * scale;
 
-    final path = Path();
-    for (final (index, corner) in corners.indexed) {
-      final at = place(corner);
-      index == 0 ? path.moveTo(at.dx, at.dy) : path.lineTo(at.dx, at.dy);
+    final isClosed = view.closed || walls != null;
+    for (var i = 0; i < corners.length - (isClosed ? 0 : 1); i++) {
+      final (a, b) = (
+        place(corners[i]),
+        place(corners[(i + 1) % corners.length]),
+      );
+      final isGuess = walls?[i].guessed ?? false;
+      canvas.drawLine(
+        a,
+        b,
+        Paint()
+          ..color = isGuess ? tokens.pencil : tokens.ink
+          ..strokeWidth = isGuess ? 1 : 2.5
+          ..strokeCap = StrokeCap.round,
+      );
     }
-    if (view.closed) path.close();
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = tokens.ink
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..strokeJoin = StrokeJoin.round,
-    );
     if (aim != null) {
       final to = place(Offset(aim.x, aim.z));
       if (corners.isNotEmpty) {
@@ -159,5 +208,5 @@ class ScanMapPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(ScanMapPainter old) =>
-      old.view != view || old.tokens != tokens;
+      old.view != view || old.found != found || old.tokens != tokens;
 }

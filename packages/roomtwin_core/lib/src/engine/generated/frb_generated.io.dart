@@ -27,8 +27,18 @@ abstract class EngineLibraryApiImplPlatform
   });
 
   CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_DepthSnapshotPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshotPtr;
+
+  CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_RoomScanPtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScanPtr;
+
+  @protected
+  DepthSnapshot
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    dynamic raw,
+  );
 
   @protected
   RoomScan
@@ -43,8 +53,20 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  DepthSnapshot
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    dynamic raw,
+  );
+
+  @protected
   RoomScan
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    dynamic raw,
+  );
+
+  @protected
+  DepthSnapshot
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
     dynamic raw,
   );
 
@@ -59,6 +81,12 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  DepthSnapshot
+  dco_decode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    dynamic raw,
+  );
 
   @protected
   EngineAccuracy dco_decode_box_autoadd_engine_accuracy(dynamic raw);
@@ -89,6 +117,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   FloorPoint dco_decode_box_autoadd_floor_point(dynamic raw);
+
+  @protected
+  FoundRoom dco_decode_box_autoadd_found_room(dynamic raw);
 
   @protected
   MeasuredRoom dco_decode_box_autoadd_measured_room(dynamic raw);
@@ -193,6 +224,12 @@ abstract class EngineLibraryApiImplPlatform
   FloorPoint dco_decode_floor_point(dynamic raw);
 
   @protected
+  FoundRoom dco_decode_found_room(dynamic raw);
+
+  @protected
+  FoundWall dco_decode_found_wall(dynamic raw);
+
+  @protected
   int dco_decode_i_32(dynamic raw);
 
   @protected
@@ -223,6 +260,9 @@ abstract class EngineLibraryApiImplPlatform
   List<FloorPoint> dco_decode_list_floor_point(dynamic raw);
 
   @protected
+  List<FoundWall> dco_decode_list_found_wall(dynamic raw);
+
+  @protected
   Float32List dco_decode_list_prim_f_32_strict(dynamic raw);
 
   @protected
@@ -244,7 +284,19 @@ abstract class EngineLibraryApiImplPlatform
   List<ScanPoint> dco_decode_list_scan_point(dynamic raw);
 
   @protected
+  List<ScanUpright> dco_decode_list_scan_upright(dynamic raw);
+
+  @protected
   MeasuredRoom dco_decode_measured_room(dynamic raw);
+
+  @protected
+  String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  DepthSnapshot?
+  dco_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    dynamic raw,
+  );
 
   @protected
   EngineCover? dco_decode_opt_box_autoadd_engine_cover(dynamic raw);
@@ -316,6 +368,9 @@ abstract class EngineLibraryApiImplPlatform
   ScanTracking dco_decode_scan_tracking(dynamic raw);
 
   @protected
+  ScanUpright dco_decode_scan_upright(dynamic raw);
+
+  @protected
   ScanView dco_decode_scan_view(dynamic raw);
 
   @protected
@@ -334,6 +389,12 @@ abstract class EngineLibraryApiImplPlatform
   BigInt dco_decode_usize(dynamic raw);
 
   @protected
+  DepthSnapshot
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RoomScan
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
     SseDeserializer deserializer,
@@ -346,8 +407,20 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  DepthSnapshot
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RoomScan
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  DepthSnapshot
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
     SseDeserializer deserializer,
   );
 
@@ -362,6 +435,12 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  DepthSnapshot
+  sse_decode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    SseDeserializer deserializer,
+  );
 
   @protected
   EngineAccuracy sse_decode_box_autoadd_engine_accuracy(
@@ -402,6 +481,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   FloorPoint sse_decode_box_autoadd_floor_point(SseDeserializer deserializer);
+
+  @protected
+  FoundRoom sse_decode_box_autoadd_found_room(SseDeserializer deserializer);
 
   @protected
   MeasuredRoom sse_decode_box_autoadd_measured_room(
@@ -508,6 +590,12 @@ abstract class EngineLibraryApiImplPlatform
   FloorPoint sse_decode_floor_point(SseDeserializer deserializer);
 
   @protected
+  FoundRoom sse_decode_found_room(SseDeserializer deserializer);
+
+  @protected
+  FoundWall sse_decode_found_wall(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
@@ -546,6 +634,9 @@ abstract class EngineLibraryApiImplPlatform
   List<FloorPoint> sse_decode_list_floor_point(SseDeserializer deserializer);
 
   @protected
+  List<FoundWall> sse_decode_list_found_wall(SseDeserializer deserializer);
+
+  @protected
   Float32List sse_decode_list_prim_f_32_strict(SseDeserializer deserializer);
 
   @protected
@@ -567,7 +658,19 @@ abstract class EngineLibraryApiImplPlatform
   List<ScanPoint> sse_decode_list_scan_point(SseDeserializer deserializer);
 
   @protected
+  List<ScanUpright> sse_decode_list_scan_upright(SseDeserializer deserializer);
+
+  @protected
   MeasuredRoom sse_decode_measured_room(SseDeserializer deserializer);
+
+  @protected
+  String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  DepthSnapshot?
+  sse_decode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    SseDeserializer deserializer,
+  );
 
   @protected
   EngineCover? sse_decode_opt_box_autoadd_engine_cover(
@@ -653,6 +756,9 @@ abstract class EngineLibraryApiImplPlatform
   ScanTracking sse_decode_scan_tracking(SseDeserializer deserializer);
 
   @protected
+  ScanUpright sse_decode_scan_upright(SseDeserializer deserializer);
+
+  @protected
   ScanView sse_decode_scan_view(SseDeserializer deserializer);
 
   @protected
@@ -672,6 +778,13 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    DepthSnapshot self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
     RoomScan self,
     SseSerializer serializer,
@@ -686,8 +799,22 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    DepthSnapshot self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(
     RoomScan self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    DepthSnapshot self,
     SseSerializer serializer,
   );
 
@@ -703,6 +830,13 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void
+  sse_encode_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    DepthSnapshot self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_engine_accuracy(
@@ -758,6 +892,12 @@ abstract class EngineLibraryApiImplPlatform
   @protected
   void sse_encode_box_autoadd_floor_point(
     FloorPoint self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_found_room(
+    FoundRoom self,
     SseSerializer serializer,
   );
 
@@ -900,6 +1040,12 @@ abstract class EngineLibraryApiImplPlatform
   void sse_encode_floor_point(FloorPoint self, SseSerializer serializer);
 
   @protected
+  void sse_encode_found_room(FoundRoom self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_found_wall(FoundWall self, SseSerializer serializer);
+
+  @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
@@ -954,6 +1100,12 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_list_found_wall(
+    List<FoundWall> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_f_32_strict(
     Float32List self,
     SseSerializer serializer,
@@ -996,7 +1148,23 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_list_scan_upright(
+    List<ScanUpright> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_measured_room(MeasuredRoom self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void
+  sse_encode_opt_box_autoadd_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    DepthSnapshot? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_engine_cover(
@@ -1095,6 +1263,9 @@ abstract class EngineLibraryApiImplPlatform
   void sse_encode_scan_tracking(ScanTracking self, SseSerializer serializer);
 
   @protected
+  void sse_encode_scan_upright(ScanUpright self, SseSerializer serializer);
+
+  @protected
   void sse_encode_scan_view(ScanView self, SseSerializer serializer);
 
   @protected
@@ -1126,6 +1297,40 @@ class EngineLibraryWire implements BaseWire {
   /// The symbols are looked up in [dynamicLibrary].
   EngineLibraryWire(ffi.DynamicLibrary dynamicLibrary)
     : _lookup = dynamicLibrary.lookup;
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshotPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_roomtwin_core_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshotPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshotPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_roomtwin_core_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshot =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDepthSnapshotPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void
   rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRoomScan(

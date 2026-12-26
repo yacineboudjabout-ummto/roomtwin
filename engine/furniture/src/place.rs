@@ -17,6 +17,7 @@ const NO_ERROR: Accuracy<'static> = Accuracy {
     ceiling_m: 0.0,
     item_m: 0.0,
     typed_walls: &[],
+    guessed_walls: &[],
 };
 
 /// Furniture further apart than this does not line up with each other.

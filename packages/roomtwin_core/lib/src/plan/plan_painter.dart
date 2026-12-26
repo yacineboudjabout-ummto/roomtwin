@@ -76,6 +76,9 @@ class PlanPainter extends CustomPainter {
       _line(tokens.ink, _thickness * 2)..strokeJoin = StrokeJoin.miter,
     );
     canvas.drawPath(outline, Paint()..color = tokens.sheet);
+    for (final wall in room.guessedWalls) {
+      _guessedWall(canvas, wall);
+    }
     // Under the openings, so a selected wall still shows its windows.
     if (selected case WallTarget(:final index)) _selectedWall(canvas, index);
     for (final (index, opening) in room.openings.indexed) {
@@ -114,6 +117,23 @@ class PlanPainter extends CustomPainter {
     );
     final after = wallDirection(room, corner);
     return before.dx * after.dy - before.dy * after.dx < -1e-6;
+  }
+
+  /// Broken up, because nobody saw it properly.
+  void _guessedWall(Canvas canvas, int wall) {
+    final line = wallLine(room, wall);
+    final shift = _outwards(wall) * (_thickness / 2 + 1);
+    final path = Path()
+      ..addPolygon([
+        _screen(line.start) + shift,
+        _screen(line.end) + shift,
+      ], false);
+    final gap = _line(tokens.background, _thickness + 1);
+    for (final metric in path.computeMetrics()) {
+      for (var at = 8.0; at < metric.length; at += 14) {
+        canvas.drawPath(metric.extractPath(at, at + 6), gap);
+      }
+    }
   }
 
   void _selectedWall(Canvas canvas, int wall) {

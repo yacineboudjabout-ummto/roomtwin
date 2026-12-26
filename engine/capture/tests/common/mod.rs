@@ -60,6 +60,7 @@ impl Phone {
             centre: DVec2::ZERO,
             planes: self.planes.clone(),
             anchors: self.anchors.clone(),
+            uprights: vec![],
         })
     }
 

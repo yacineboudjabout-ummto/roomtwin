@@ -10,7 +10,9 @@
 mod cells;
 mod lines;
 mod map;
+mod record;
 mod room;
 
 pub use map::{DepthImage, DepthMap};
+pub use record::{DepthReader, DepthWriter, RecordedImage};
 pub use room::{Found, NoRoom, Surroundings, WallFound, WallPlane, find_room};

@@ -183,3 +183,23 @@ fn a_wall_read_from_a_tape_is_as_exact_as_the_tape() {
         .with_typed_walls(&[1]);
     assert_eq!(exact.walls[1].uncertainty, 0.0);
 }
+
+#[test]
+fn a_guessed_wall_makes_its_neighbours_uncertain() {
+    // Wall 1 may stand anywhere within 15 cm, so walls 0 and 2 may be that much
+    // longer or shorter. Its own length depends on walls 0 and 2, which are known.
+    let m = measure_outline(&rectangle(), uncertainty(0.02, 0.0))
+        .unwrap()
+        .with_guessed_walls(&[1, 9]);
+    let known = 0.02 * 2f64.sqrt();
+    for wall in [0, 2] {
+        assert!((m.walls[wall].uncertainty - known.hypot(geometry::GUESSED_M)).abs() < 1e-12);
+    }
+    for wall in [1, 3] {
+        assert!((m.walls[wall].uncertainty - known).abs() < 1e-12);
+    }
+    // 15 cm along 3 m of wall, or whatever this wall measures.
+    let plain = measure_outline(&rectangle(), uncertainty(0.02, 0.0)).unwrap();
+    let extra = geometry::GUESSED_M * m.walls[1].value;
+    assert!((m.area.uncertainty - plain.area.uncertainty.hypot(extra)).abs() < 1e-9);
+}

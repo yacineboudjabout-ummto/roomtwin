@@ -92,7 +92,6 @@ fn a_blank_wall_is_guessed_and_marked_as_weak() {
     assert_eq!(weak.len(), 1, "{found:?}");
     let (a, b) = (found.corners[weak[0]], found.corners[(weak[0] + 1) % 4]);
     assert!((a.x + b.x) / 2.0 > 2.9, "the wrong wall is weak: {found:?}");
-    assert!(found.corner_uncertainty >= 0.1);
 }
 
 #[test]

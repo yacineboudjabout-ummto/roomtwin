@@ -52,10 +52,16 @@ class ArCoreRoomScanner implements RoomScanner {
 }
 
 class _ArCoreSession implements ScanSession {
-  _ArCoreSession(this._host, this._textureId);
+  _ArCoreSession(this._host, this._camera);
 
   final ar.ScannerHostApi _host;
-  final int _textureId;
+  final ar.CameraMessage _camera;
+
+  @override
+  bool get hasDepth => _camera.hasDepth;
+
+  @override
+  Future<void> sendDepthTo(int? scan) => _host.sendDepthTo(scan);
 
   @override
   late final Stream<ScanFrame> frames = _host
@@ -67,7 +73,7 @@ class _ArCoreSession implements ScanSession {
       );
 
   @override
-  Widget buildPreview() => _CameraPicture(_host, _textureId);
+  Widget buildPreview() => _CameraPicture(_host, _camera.textureId);
 
   @override
   Future<void> addAnchor(ScanAnchor anchor) => _host.addAnchor(
@@ -169,6 +175,13 @@ ScanFrame _frame(ar.FrameMessage message) => ScanFrame(
     anchors: [
       for (final anchor in message.anchors)
         ScanAnchor(id: anchor.id, position: _point(anchor.position)),
+    ],
+    uprights: [
+      for (final u in message.uprights)
+        ScanUpright(
+          from: FloorPoint(x: u.fromX, z: u.fromZ),
+          to: FloorPoint(x: u.toX, z: u.toZ),
+        ),
     ],
   ),
   focalX: message.focalX,

@@ -4,7 +4,15 @@ library;
 export 'src/app.dart' show RoomTwinApp;
 
 export 'src/engine/scan_engine.dart'
-    show ScanAnchor, ScanCamera, ScanPlane, ScanPoint, ScanReport, ScanTracking;
+    show
+        FloorPoint,
+        ScanAnchor,
+        ScanCamera,
+        ScanPlane,
+        ScanPoint,
+        ScanReport,
+        ScanTracking,
+        ScanUpright;
 export 'src/rendering/linear_color.dart';
 export 'src/rendering/scene_mesh.dart';
 export 'src/rendering/scene_renderer.dart';

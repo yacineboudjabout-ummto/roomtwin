@@ -127,4 +127,39 @@ void main() {
       expect(measureRoom(room).walls[0].uncertainty, typedUncertainty);
     });
   });
+
+  group('walls that were only guessed', () {
+    Room scanned(Set<int> guessed) =>
+        rectangularRoom(openings: const []).copyWith(guessedWalls: guessed);
+
+    test('they make the walls that end at them uncertain', () {
+      final walls = measureRoom(scanned({1})).walls;
+      expect(walls[0].uncertainty, greaterThan(0.18));
+      expect(walls[1].uncertainty, lessThan(0.11));
+    });
+
+    test('measuring a wall that ends there settles it', () {
+      expect(setWallLength(scanned({1, 3}), 0, 4.3).guessedWalls, isEmpty);
+      expect(setWallLength(scanned({1}), 1, 3.2).guessedWalls, {1});
+    });
+
+    test('moving a corner by eye does not', () {
+      final room = moveCorner(scanned({1}), 1, const Corner(4.5, 0));
+      expect(room.guessedWalls, {1});
+    });
+
+    test('they keep their mark when corners are added and removed', () {
+      expect(addCorner(scanned({0, 3}), 0, 1.5).guessedWalls, {0, 1, 4});
+      expect(addCorner(scanned({0, 3}), 1, 1.5).guessedWalls, {0, 4});
+      final more = addCorner(scanned({3}), 0, 1.5);
+      expect(removeCorner(more, 1).guessedWalls, {3});
+      expect(removeCorner(addCorner(scanned({0}), 0, 1), 1).guessedWalls, {0});
+      final five = addCorner(scanned({3}), 0, 1.5);
+      expect(removeCorner(five, 0).guessedWalls, {3});
+    });
+
+    test('calibrating keeps them', () {
+      expect(calibrateRoom(scanned({2}), 0, 4).guessedWalls, {2});
+    });
+  });
 }

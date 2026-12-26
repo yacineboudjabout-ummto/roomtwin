@@ -12,7 +12,7 @@ mod record;
 mod refine;
 mod scan;
 
-pub use frame::{Anchor, CameraPose, Frame, Plane, Tracking};
+pub use frame::{Anchor, CameraPose, Frame, Plane, Tracking, Upright};
 pub use record::{Event, RecordingError, Replay, replay};
 pub use refine::{Calibration, calibrate, straighten};
 pub use scan::{Aim, CeilingAim, Hint, Marked, Refusal, ScanError, ScannedRoom, TapScan, View};

@@ -47,6 +47,8 @@ pub struct Accuracy<'a> {
     pub item_m: f64,
     /// Walls whose length was read from a tape measure.
     pub typed_walls: &'a [usize],
+    /// Walls that were not seen, only guessed.
+    pub guessed_walls: &'a [usize],
 }
 
 /// Combines independent errors.

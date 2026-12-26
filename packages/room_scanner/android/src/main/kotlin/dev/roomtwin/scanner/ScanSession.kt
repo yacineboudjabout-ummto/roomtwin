@@ -55,12 +55,14 @@ internal class ScanSession(
     private val waitingAnchors = HashMap<Long, PointMessage>()
     private val planeIds = HashMap<Plane, Long>()
     private var nextPlaneId = 1L
+    private var hasDepth = false
+    private var depthScan: Long? = null
 
     @Volatile
     private var isHot = false
     private var stopWatchingHeat: () -> Unit = {}
 
-    val textureId: Long get() = producer.id()
+    private val textureId: Long get() = producer.id()
 
     private val lifecycle = object : Application.ActivityLifecycleCallbacks {
         override fun onActivityResumed(activity: Activity) {
@@ -78,7 +80,7 @@ internal class ScanSession(
         override fun onActivityDestroyed(activity: Activity) = Unit
     }
 
-    fun start(callback: (Result<Long>) -> Unit) {
+    fun start(callback: (Result<CameraMessage>) -> Unit) {
         producer.setCallback(object : TextureRegistry.SurfaceProducer.Callback {
             override fun onSurfaceAvailable() = showOn(producer.surface)
 
@@ -95,8 +97,7 @@ internal class ScanSession(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) watchHeat()
         worker.post {
             val result = runCatching {
-                open()
-                textureId
+                CameraMessage(textureId, hasDepth = open())
             }.recoverCatching { throw it.toFlutterError() }
             main.post { callback(result) }
         }
@@ -117,6 +118,11 @@ internal class ScanSession(
             waitingAnchors.remove(id)
             anchors.remove(id)?.detach()
         }
+    }
+
+    /** Null sends depth nowhere. */
+    fun sendDepthTo(scan: Long?) {
+        worker.post { depthScan = scan }
     }
 
     fun stop(callback: () -> Unit) {
@@ -156,14 +162,20 @@ internal class ScanSession(
 
     // Worker thread
 
-    private fun open() {
+    /** True when there will be depth images. */
+    private fun open(): Boolean {
         val renderer = CameraRenderer().also { renderer = it }
         val session = Session(activity).also { session = it }
+        hasDepth = session.isDepthModeSupported(Config.DepthMode.AUTOMATIC)
         session.configure(
             Config(session).apply {
-                planeFindingMode = Config.PlaneFindingMode.HORIZONTAL
+                planeFindingMode = Config.PlaneFindingMode.HORIZONTAL_AND_VERTICAL
                 lightEstimationMode = Config.LightEstimationMode.DISABLED
-                depthMode = Config.DepthMode.DISABLED
+                depthMode = if (hasDepth) {
+                    Config.DepthMode.AUTOMATIC
+                } else {
+                    Config.DepthMode.DISABLED
+                }
                 updateMode = Config.UpdateMode.BLOCKING
             },
         )
@@ -171,6 +183,7 @@ internal class ScanSession(
         session.resume()
         isRunning = true
         worker.post(::nextImage)
+        return hasDepth
     }
 
     private fun resume() = guarded {
@@ -198,7 +211,12 @@ internal class ScanSession(
             if (renderer?.draw(frame) == true) {
                 main.post { if (!isStopped) producer.scheduleFrame() }
             }
-            onFrame(describe(session, frame.camera))
+            val camera = frame.camera
+            val scan = depthScan
+            if (hasDepth && scan != null && camera.trackingState == TrackingState.TRACKING) {
+                DepthLink.send(scan, frame, camera)
+            }
+            onFrame(describe(session, camera))
         }
         worker.post(::nextImage)
     }
@@ -234,6 +252,7 @@ internal class ScanSession(
                         PointMessage(at.tx().toDouble(), at.ty().toDouble(), at.tz().toDouble()),
                     )
                 },
+            uprights = uprightSurfaces(session),
             isHot = isHot,
         )
     }
@@ -263,9 +282,17 @@ internal class ScanSession(
         }
     }
 
-    private fun levelSurfaces(session: Session): List<PlaneMessage> =
+    private fun surfaces(session: Session) =
         session.getAllTrackables(Plane::class.java)
             .filter { it.trackingState == TrackingState.TRACKING && it.subsumedBy == null }
+
+    private fun uprightSurfaces(session: Session): List<UprightMessage> =
+        surfaces(session)
+            .filter { it.type == Plane.Type.VERTICAL && polygonArea(it.polygon) > 0.3 }
+            .mapNotNull(::seenFromAbove)
+
+    private fun levelSurfaces(session: Session): List<PlaneMessage> =
+        surfaces(session)
             .filter { it.type != Plane.Type.VERTICAL }
             .map { plane ->
                 PlaneMessage(

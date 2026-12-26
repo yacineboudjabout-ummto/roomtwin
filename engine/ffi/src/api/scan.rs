@@ -1,15 +1,22 @@
 //! Measuring a room by marking its corners. Called for every camera image, and
 //! fast enough for the UI thread.
 
+use std::sync::{Arc, Mutex};
+
 use capture::{
-    Anchor, Calibration, CameraPose, Frame, Hint, Marked, Plane, Refusal, TapScan, Tracking,
+    Anchor, Calibration, CameraPose, Frame, Hint, Marked, Plane, Refusal, ScannedRoom, TapScan,
+    Tracking, Upright,
 };
 use flutter_rust_bridge::frb;
 use geometry::{RoomShape, TYPED_M};
 use glam::{DQuat, DVec2, DVec3};
+use reconstruct::{DepthMap, Found, Surroundings, WallFound};
+
+use crate::depth::{self, DepthStore, lock};
 
 use super::{
     failure::{EngineFailure, EngineProblem},
+    outline::FloorPoint,
     room::EngineRoom,
 };
 
@@ -55,6 +62,13 @@ pub struct ScanPlane {
     pub area: f64,
 }
 
+/// An upright flat surface, from one end to the other.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ScanUpright {
+    pub from: FloorPoint,
+    pub to: FloorPoint,
+}
+
 /// A marked place, kept up to date by the phone.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ScanAnchor {
@@ -70,6 +84,7 @@ pub struct ScanReport {
     pub camera: ScanCamera,
     pub planes: Vec<ScanPlane>,
     pub anchors: Vec<ScanAnchor>,
+    pub uprights: Vec<ScanUpright>,
 }
 
 /// The one thing to do now.
@@ -164,16 +179,127 @@ pub struct MeasuredRoom {
 #[frb(opaque)]
 pub struct RoomScan {
     scan: TapScan,
+    depth: Arc<Mutex<DepthStore>>,
+    depth_id: i64,
+}
+
+impl Drop for RoomScan {
+    fn drop(&mut self) {
+        lock(&self.depth).save();
+        depth::close(self.depth_id);
+    }
+}
+
+/// Everything seen at one moment, to look for the room in the background.
+#[frb(opaque)]
+pub struct DepthSnapshot {
+    map: DepthMap,
+    around: Surroundings,
+}
+
+/// One side of a room found in depth images, in the phone's own world.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FoundWall {
+    /// Where it starts, on the floor.
+    pub from: ScanPoint,
+    /// Not seen well enough, so its place is a guess.
+    pub guessed: bool,
+}
+
+/// A room found in depth images.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FoundRoom {
+    pub walls: Vec<FoundWall>,
+    /// Above the floor. Null when it was not seen.
+    pub ceiling: Option<f64>,
+    pub corner_uncertainty: f64,
+    pub scale_uncertainty: f64,
+}
+
+/// Looks for the room. Takes a moment, so it runs on another thread.
+pub fn find_room(snapshot: &DepthSnapshot) -> Result<FoundRoom, EngineFailure> {
+    let floor = snapshot.around.floor;
+    let found = reconstruct::find_room(&snapshot.map, &snapshot.around)?;
+    Ok(FoundRoom {
+        walls: found
+            .corners
+            .iter()
+            .zip(&found.walls)
+            .map(|(corner, wall)| FoundWall {
+                from: ScanPoint {
+                    x: corner.x,
+                    y: floor,
+                    z: corner.y,
+                },
+                guessed: wall.is_weak(),
+            })
+            .collect(),
+        ceiling: found.ceiling,
+        corner_uncertainty: found.corner_uncertainty,
+        scale_uncertainty: found.scale_uncertainty,
+    })
+}
+
+/// The found room in its own axes. Its walls keep their order. A typed ceiling
+/// height replaces a measured one.
+#[frb(sync)]
+pub fn measure_found_room(
+    found: FoundRoom,
+    typed_ceiling: Option<f64>,
+) -> Result<MeasuredRoom, EngineFailure> {
+    let corners: Vec<_> = found
+        .walls
+        .iter()
+        .map(|wall| DVec2::new(wall.from.x, wall.from.z))
+        .collect();
+    let found = Found {
+        walls: vec![WallFound { seen: 1.0 }; corners.len()],
+        corners,
+        ceiling: found.ceiling,
+        corner_uncertainty: found.corner_uncertainty,
+        scale_uncertainty: found.scale_uncertainty,
+    };
+    Ok(ScannedRoom::from_depth(&found, typed_ceiling)?.into())
 }
 
 impl RoomScan {
     /// With `record`, everything the scan is told can be read back with
-    /// `take_recording`.
+    /// `take_recording`. Depth images go to the file `depth_recording`.
     #[frb(sync)]
-    pub fn new(record: bool) -> Self {
+    pub fn new(record: bool, depth_recording: Option<String>) -> Self {
+        let (depth_id, depth) = depth::open(DepthStore::new(depth_recording.as_deref()));
         Self {
             scan: TapScan::new(record),
+            depth,
+            depth_id,
         }
+    }
+
+    /// The number under which the camera hands in depth images.
+    #[frb(sync, getter)]
+    pub fn depth_id(&self) -> i64 {
+        self.depth_id
+    }
+
+    /// Depth images used so far.
+    #[frb(sync, getter)]
+    pub fn depth_images(&self) -> u32 {
+        lock(&self.depth).images
+    }
+
+    /// Why the depth recording ended early. Told only once.
+    #[frb(sync)]
+    pub fn take_recording_problem(&mut self) -> Option<String> {
+        lock(&self.depth).recording_problem.take()
+    }
+
+    /// What was seen so far. Null until the floor is found.
+    #[frb(sync)]
+    pub fn snapshot(&self) -> Option<DepthSnapshot> {
+        Some(DepthSnapshot {
+            around: self.scan.surroundings()?,
+            map: lock(&self.depth).map.clone(),
+        })
     }
 
     /// Takes in one camera image and says what to show.
@@ -238,18 +364,7 @@ impl RoomScan {
     /// height replaces a measured one.
     #[frb(sync)]
     pub fn finish(&self, typed_ceiling: Option<f64>) -> Result<MeasuredRoom, EngineFailure> {
-        let room = self.scan.result(typed_ceiling)?.straightened();
-        Ok(MeasuredRoom {
-            room: RoomShape {
-                corners: room.corners,
-                ceiling_height: room.ceiling_height,
-                openings: Vec::new(),
-            }
-            .into(),
-            corner_uncertainty: room.corner_uncertainty,
-            scale_uncertainty: room.scale_uncertainty,
-            ceiling_uncertainty: room.ceiling_uncertainty,
-        })
+        Ok(self.scan.result(typed_ceiling)?.straightened().into())
     }
 
     /// What was recorded since the last call, one JSON value per line.
@@ -288,6 +403,22 @@ pub fn calibrate_room(
         scale_uncertainty: after.scale,
         ceiling_uncertainty: after.ceiling_m,
     })
+}
+
+impl From<ScannedRoom> for MeasuredRoom {
+    fn from(room: ScannedRoom) -> Self {
+        Self {
+            room: RoomShape {
+                corners: room.corners,
+                ceiling_height: room.ceiling_height,
+                openings: Vec::new(),
+            }
+            .into(),
+            corner_uncertainty: room.corner_uncertainty,
+            scale_uncertainty: room.scale_uncertainty,
+            ceiling_uncertainty: room.ceiling_uncertainty,
+        }
+    }
 }
 
 impl From<DVec3> for ScanPoint {
@@ -340,6 +471,14 @@ impl From<ScanReport> for Frame {
                 .map(|a| Anchor {
                     id: a.id,
                     position: a.position.into(),
+                })
+                .collect(),
+            uprights: report
+                .uprights
+                .into_iter()
+                .map(|u| Upright {
+                    from: u.from.into(),
+                    to: u.to.into(),
                 })
                 .collect(),
         }

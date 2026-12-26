@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../engine/room_engine.dart';
 import '../../engine/scan_engine.dart';
@@ -24,17 +26,42 @@ enum ScanStage {
 /// Why the last mark did not count. Exactly one of them is set.
 typedef ScanProblem = ({ScanRefusal? refusal, EngineProblem? room});
 
+/// Looks for the room in everything the scan has seen so far. Throws
+/// EngineFailure when there is none yet.
+typedef FindRoom = Future<FoundRoom> Function(RoomScan scan);
+
+Future<FoundRoom> _findRoom(RoomScan scan) async {
+  final seen = scan.snapshot();
+  if (seen == null) {
+    throw const EngineFailure(
+      problem: EngineProblem.notEnoughSeen,
+      detail: 'the floor is not found yet',
+    );
+  }
+  try {
+    return await findRoom(snapshot: seen);
+  } finally {
+    // Several megabytes, so it does not wait for the garbage collector.
+    seen.dispose();
+  }
+}
+
+final findRoomProvider = Provider<FindRoom>((ref) => _findRoom);
+
 /// Connects the camera to the measuring engine.
 class ScanController extends ChangeNotifier {
-  ScanController(this._scanner);
+  ScanController(this._scanner, this._findRoom);
 
   final RoomScanner _scanner;
+  final FindRoom _findRoom;
   ScannerSupport? _support;
   ScanSession? _session;
   StreamSubscription<ScanFrame>? _frames;
   RoomScan? _scan;
   ScanRecorder? _recorder;
   Timer? _problemTimer;
+  Timer? _searchTimer;
+  bool _isSearching = false;
   bool _disposed = false;
 
   ScanStage get stage => _stage;
@@ -52,7 +79,17 @@ class ScanController extends ChangeNotifier {
 
   ScanSession? get session => _session;
 
-  bool get hasMarks => latest.value?.$2.corners.isNotEmpty ?? false;
+  /// The phone finds the walls by itself. Otherwise the user marks corners.
+  bool get isAutomatic => _isAutomatic;
+  var _isAutomatic = false;
+
+  /// The room found so far, in automatic mode.
+  FoundRoom? get found => _found;
+  FoundRoom? _found;
+
+  /// Leaving now would lose work.
+  bool get hasProgress =>
+      _found != null || (latest.value?.$2.corners.isNotEmpty ?? false);
 
   Future<void> check() async {
     _show(ScanStage.checking);
@@ -95,10 +132,21 @@ class ScanController extends ChangeNotifier {
       final session = await _scanner.start();
       if (_disposed) return await session.stop();
       _session = session;
-      _scan = RoomScan(record: recorder != null);
+      final scan = _scan = RoomScan(
+        record: recorder != null,
+        depthRecording: session.hasDepth ? recorder?.depthPath : null,
+      );
       _recorder = recorder;
       latest.value = null;
       _frames = session.frames.listen(_onFrame, onError: _onCameraError);
+      _isAutomatic = session.hasDepth;
+      if (_isAutomatic) {
+        unawaited(session.sendDepthTo(scan.depthId));
+        _searchTimer = Timer.periodic(
+          const Duration(milliseconds: 1200),
+          (_) => unawaited(_search(scan)),
+        );
+      }
       _show(ScanStage.scanning);
     } on Exception catch (error, stack) {
       _fail(error, stack);
@@ -123,6 +171,32 @@ class ScanController extends ChangeNotifier {
     if (scan == null) return;
     latest.value = (frame, scan.onReport(report: frame.report));
     _recorder?.keep(scan);
+  }
+
+  Future<void> _search(RoomScan scan) async {
+    if (_isSearching) return;
+    _isSearching = true;
+    FoundRoom? found;
+    try {
+      found = await _findRoom(scan);
+    } on EngineFailure {
+      // Normal while the user is still walking. The screen says what to do.
+      found = null;
+    } finally {
+      _isSearching = false;
+    }
+    if (_disposed || _scan != scan || !_isAutomatic) return;
+    _found = found;
+    notifyListeners();
+  }
+
+  /// Leaves the walls to the user, in the same scan.
+  void markCorners() {
+    _isAutomatic = false;
+    _found = null;
+    _searchTimer?.cancel();
+    unawaited(_session?.sendDepthTo(null));
+    notifyListeners();
   }
 
   void _onCameraError(Object error, StackTrace stack) => _fail(error, stack);
@@ -155,6 +229,10 @@ class ScanController extends ChangeNotifier {
     final scan = _scan;
     if (scan == null) return null;
     try {
+      final found = _found;
+      if (_isAutomatic && found != null) {
+        return finishFoundRoom(found, typedCeiling: typedCeiling);
+      }
       return finishScan(scan, typedCeiling: typedCeiling);
     } on EngineFailure catch (failure) {
       _tell((refusal: null, room: failure.problem));
@@ -208,10 +286,23 @@ class ScanController extends ChangeNotifier {
     final scan = _scan;
     if (scan != null) {
       unawaited(_recorder?.finish(scan));
+      final problem = scan.takeRecordingProblem();
+      if (problem != null) {
+        FlutterError.reportError(
+          FlutterErrorDetails(
+            exception: FileSystemException(problem),
+            library: 'roomtwin_core',
+            context: ErrorDescription('while recording depth'),
+          ),
+        );
+      }
       scan.dispose();
     }
     _scan = null;
     _recorder = null;
+    _searchTimer?.cancel();
+    _isAutomatic = false;
+    _found = null;
     _problemTimer?.cancel();
     problem = null;
     unawaited(_frames?.cancel());

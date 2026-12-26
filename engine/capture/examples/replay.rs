@@ -1,11 +1,19 @@
 //! Runs a recorded scan again and prints what happened.
 //!
 //! `cargo run -p capture --example replay -- scan.jsonl [ceiling height in cm]`
+//!
+//! When there is a `scan.depth` beside it, the room is also found from depth.
 
-use std::process::ExitCode;
+use std::{
+    fs::File,
+    io::{BufReader, ErrorKind},
+    path::Path,
+    process::ExitCode,
+};
 
-use capture::replay;
+use capture::{Replay, replay};
 use geometry::{OutlineUncertainty, measure_outline};
+use reconstruct::{DepthMap, DepthReader, Surroundings, find_room};
 
 fn main() -> ExitCode {
     let mut args = std::env::args().skip(1);
@@ -45,6 +53,7 @@ fn main() -> ExitCode {
     for (time, result) in &replay.marks {
         println!("  {time:6.1} s  {result:?}");
     }
+    from_depth(&path, &replay);
     let room = match replay.scan.result(ceiling) {
         Ok(room) => room,
         Err(error) => {
@@ -85,4 +94,71 @@ fn main() -> ExitCode {
         room.ceiling_uncertainty * 100.0
     );
     ExitCode::SUCCESS
+}
+
+fn from_depth(path: &str, replay: &Replay) {
+    let path = Path::new(path).with_extension("depth");
+    let images = match File::open(&path).and_then(|f| DepthReader::new(BufReader::new(f))) {
+        Ok(images) => images,
+        Err(error) if error.kind() == ErrorKind::NotFound => return,
+        Err(error) => {
+            eprintln!("{}: {error}", path.display());
+            return;
+        }
+    };
+    println!("\nFrom depth");
+    let Some(around) = replay.scan.surroundings() else {
+        println!("  The floor was never found.");
+        return;
+    };
+    let mut map = DepthMap::new();
+    let mut count = 0;
+    let mut start = None;
+    for image in images {
+        match image {
+            Ok(image) => {
+                map.add(&image.image());
+                count += 1;
+                let time = image.seconds - *start.get_or_insert(image.seconds);
+                if count % 50 == 0 {
+                    println!(
+                        "  {time:5.1} s, {count} images: {}",
+                        describe(&map, &around)
+                    );
+                }
+            }
+            Err(error) => {
+                println!("  Stopped at image {count}: {error}");
+                break;
+            }
+        }
+    }
+    println!("  {count} images, {} points", map.len());
+    println!("  Upright surfaces: {}", around.walls.len());
+    println!("  {}", describe(&map, &around));
+}
+
+fn describe(map: &DepthMap, around: &Surroundings) -> String {
+    match find_room(map, around) {
+        Ok(found) => {
+            let count = found.corners.len();
+            let walls: Vec<_> = (0..count)
+                .map(|i| {
+                    let length = found.corners[i].distance(found.corners[(i + 1) % count]);
+                    let wall = found.walls[i];
+                    let guess = if wall.is_weak() { " guessed" } else { "" };
+                    format!(
+                        "{:.0} cm ({:.0}% seen{guess})",
+                        length * 100.0,
+                        wall.seen * 100.0
+                    )
+                })
+                .collect();
+            let ceiling = found
+                .ceiling
+                .map_or("not seen".to_owned(), |c| format!("{:.0} cm", c * 100.0));
+            format!("{}, ceiling {ceiling}", walls.join(", "))
+        }
+        Err(error) => error.to_string(),
+    }
 }

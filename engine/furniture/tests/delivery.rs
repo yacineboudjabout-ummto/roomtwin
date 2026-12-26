@@ -69,6 +69,7 @@ fn a_close_call_is_tight() {
         ceiling_m: 0.0,
         item_m: 0.005,
         typed_walls: &[],
+        guessed_walls: &[],
     };
     let report = check_delivery(&r, size(2.0, 0.89, 0.89), accuracy).unwrap();
     assert_eq!(report.verdict, Verdict::Tight);

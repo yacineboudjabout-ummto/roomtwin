@@ -13,6 +13,7 @@ pub const EXACT: Accuracy<'static> = Accuracy {
     ceiling_m: 0.0,
     item_m: 0.0,
     typed_walls: &[],
+    guessed_walls: &[],
 };
 
 /// 4 m along x by 3 m along z, 2.5 m high.

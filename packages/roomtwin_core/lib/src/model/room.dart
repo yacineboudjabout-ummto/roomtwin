@@ -142,10 +142,12 @@ class Room {
     required List<Opening> openings,
     required this.scanTier,
     Set<int> typedWalls = const {},
+    Set<int> guessedWalls = const {},
     this.heading,
     this.latitude,
     this.longitude,
   }) : typedWalls = Set.unmodifiable(typedWalls),
+       guessedWalls = Set.unmodifiable(guessedWalls),
        corners = List.unmodifiable(corners),
        openings = List.unmodifiable(openings) {
     if (corners.length < 3) {
@@ -153,8 +155,8 @@ class Room {
     }
     _checkUncertainty(cornerUncertainty);
     _checkUncertainty(scaleUncertainty);
-    for (final wall in typedWalls) {
-      RangeError.checkValidIndex(wall, corners, 'typedWalls');
+    for (final wall in {...typedWalls, ...guessedWalls}) {
+      RangeError.checkValidIndex(wall, corners, 'wall');
     }
     for (final opening in openings) {
       RangeError.checkValidIndex(opening.wallIndex, corners, 'wallIndex');
@@ -176,6 +178,9 @@ class Room {
   /// a scanned room.
   final Set<int> typedWalls;
 
+  /// Walls the camera could not see well enough. Where they stand is a guess.
+  final Set<int> guessedWalls;
+
   /// Compass direction of the negative z axis, in radians clockwise from
   /// north. Null until the user sets it.
   final double? heading;
@@ -187,6 +192,7 @@ class Room {
     List<Opening>? openings,
     Measurement? ceilingHeight,
     Set<int>? typedWalls,
+    Set<int>? guessedWalls,
   }) => Room(
     corners: corners ?? this.corners,
     cornerUncertainty: cornerUncertainty,
@@ -195,6 +201,7 @@ class Room {
     openings: openings ?? this.openings,
     scanTier: scanTier,
     typedWalls: typedWalls ?? this.typedWalls,
+    guessedWalls: guessedWalls ?? this.guessedWalls,
     heading: heading,
     latitude: latitude,
     longitude: longitude,
@@ -210,6 +217,7 @@ class Room {
       listEquals(other.openings, openings) &&
       other.scanTier == scanTier &&
       setEquals(other.typedWalls, typedWalls) &&
+      setEquals(other.guessedWalls, guessedWalls) &&
       other.heading == heading &&
       other.latitude == latitude &&
       other.longitude == longitude;
@@ -223,6 +231,7 @@ class Room {
     Object.hashAll(openings),
     scanTier,
     Object.hashAllUnordered(typedWalls),
+    Object.hashAllUnordered(guessedWalls),
     heading,
     latitude,
     longitude,

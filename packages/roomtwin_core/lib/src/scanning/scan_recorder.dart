@@ -8,9 +8,14 @@ import '../engine/scan_engine.dart';
 /// positions, floors and marks, never pictures. Only test builds use it.
 class ScanRecorder {
   ScanRecorder(Directory folder, {required DateTime startedAt})
-    : _file = File('${folder.path}/scan-${_stamp(startedAt)}.jsonl');
+    : _path = '${folder.path}/scan-${_stamp(startedAt)}';
 
-  final File _file;
+  final String _path;
+  late final File _file = File('$_path.jsonl');
+
+  /// Depth images are kept beside it, by the engine.
+  String get depthPath => '$_path.depth';
+
   var _frames = 0;
   bool _isBroken = false;
 

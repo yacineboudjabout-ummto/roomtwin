@@ -22,6 +22,7 @@ void main() {
       cornerUncertaintyM: 0,
       scaleUncertainty: 0.03,
       typedWalls: Uint32List(0),
+      guessedWalls: Uint32List(0),
     );
 
     expect(report.area.value, closeTo(13.02, 1e-9));
@@ -36,6 +37,7 @@ void main() {
         cornerUncertaintyM: 0,
         scaleUncertainty: 0,
         typedWalls: Uint32List(0),
+        guessedWalls: Uint32List(0),
       ),
       throwsA(
         isA<EngineFailure>()

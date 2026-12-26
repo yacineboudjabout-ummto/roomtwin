@@ -7,6 +7,7 @@ import 'package:roomtwin_core/src/data/preferences_repository.dart';
 import 'package:roomtwin_core/src/l10n/generated/app_localizations.dart';
 import 'package:roomtwin_core/src/l10n/generated/app_localizations_ar.dart';
 import 'package:roomtwin_core/src/l10n/generated/app_localizations_en.dart';
+import 'package:vector_math/vector_math_64.dart' show Vector3;
 
 import '../support/app.dart';
 import '../support/engine.dart';
@@ -80,5 +81,33 @@ void main() {
       scanner.phone.aboveCorner(SimulatedPhone.bedroom[1], 2.5),
     );
     await matches(tester, 'scan_ceiling_dark_ar');
+  });
+
+  testWidgets('walls found by themselves, one of them a guess', (tester) async {
+    final l10n = AppLocalizationsEn();
+    final scanner = FakeScanner(hasDepth: true);
+    await pumpApp(
+      tester,
+      scanner: scanner,
+      findRoom: (_) async => foundBedroom(guessed: {1}),
+    );
+    await tester.tap(find.text(l10n.scanRoom));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.startScan));
+    await tester.pumpAndSettle();
+    final session = scanner.session!;
+    final frames = scanner.phone.hold(
+      Vector3(-0.6, 0, 0.7),
+      Vector3(3.2, -0.3, -1.2),
+    );
+    await session.play(tester, frames);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    // The button fades in.
+    await tester.pump(const Duration(milliseconds: 400));
+    await matches(tester, 'scan_auto_light');
+    await tester.tap(find.text(l10n.useThisRoom));
+    await tester.pumpAndSettle();
+    await matches(tester, 'room_guessed_wall');
   });
 }

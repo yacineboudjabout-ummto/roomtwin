@@ -1,4 +1,4 @@
-use geometry::{RoomShape, TYPED_M};
+use geometry::{GUESSED_M, RoomShape, TYPED_M};
 use glam::DVec2;
 
 use crate::{
@@ -158,8 +158,11 @@ pub fn check_fit(
         let mut touches_wall = false;
         for side in sides {
             match side.gap.obstacle {
-                Obstacle::Wall(_) => {
+                Obstacle::Wall(wall) => {
                     errors.push(accuracy.corner_m);
+                    if accuracy.guessed_walls.contains(&wall) {
+                        errors.push(GUESSED_M);
+                    }
                     touches_wall = true;
                 }
                 Obstacle::Item(_) => errors.push(accuracy.item_m),

@@ -193,7 +193,7 @@ class RoomScannerPlugin :
 
     // Scanning
 
-    override fun start(callback: (Result<Long>) -> Unit) {
+    override fun start(callback: (Result<CameraMessage>) -> Unit) {
         val activity = binding?.activity ?: return callback(Result.failure(notOnScreen()))
         if (session != null) {
             return callback(Result.failure(FlutterError("other", "A scan is already running")))
@@ -226,6 +226,10 @@ class RoomScannerPlugin :
 
     override fun resize(width: Long, height: Long) {
         session?.resize(width.toInt(), height.toInt())
+    }
+
+    override fun sendDepthTo(scan: Long?) {
+        session?.sendDepthTo(scan)
     }
 
     override fun addAnchor(anchor: AnchorMessage) {

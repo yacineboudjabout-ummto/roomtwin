@@ -7,6 +7,7 @@ publish.workspace = true
 
 [dependencies]
 geometry.workspace = true
+reconstruct.workspace = true
 glam = { workspace = true, features = ["serde"] }
 serde.workspace = true
 serde_json.workspace = true

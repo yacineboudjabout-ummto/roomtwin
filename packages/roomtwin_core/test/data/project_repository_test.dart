@@ -18,7 +18,10 @@ void main() {
   tearDown(() => db.close());
 
   test('a saved room comes back exactly as it was', () async {
-    final room = rectangularRoom().copyWith(typedWalls: {1, 2});
+    final room = rectangularRoom().copyWith(
+      typedWalls: {1, 2},
+      guessedWalls: {3},
+    );
     final id = await repository.create(name: 'Bedroom', room: room);
 
     final loaded = await repository.watchProject(id).first;

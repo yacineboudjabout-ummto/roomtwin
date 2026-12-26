@@ -2,9 +2,10 @@ use std::{collections::VecDeque, fmt};
 
 use geometry::{RoomError, RoomShape, TYPED_M, Winding, winding};
 use glam::{DVec2, DVec3};
+use reconstruct::{Found, Surroundings, WallPlane};
 
 use crate::{
-    frame::{Frame, Plane, Ray, Tracking},
+    frame::{Frame, Plane, Ray, Tracking, Upright},
     record::{Event, Recorder},
     refine::straighten,
 };
@@ -19,6 +20,10 @@ const FLOOR_ERROR_M: f64 = 0.01;
 /// How far the phone's idea of a metre may be off before calibration. The
 /// target of the specification for scans, not a measured value.
 const SCALE_ERROR: f64 = 0.03;
+
+/// How far a ceiling seen in depth images may be off, in metres. Design
+/// assumption.
+const DEPTH_CEILING_M: f64 = 0.03;
 
 /// A mark less certain than this is refused, in metres.
 const WORST_CORNER_M: f64 = 0.05;
@@ -201,6 +206,29 @@ pub struct ScannedRoom {
 }
 
 impl ScannedRoom {
+    /// A room found in depth images, in its own axes. A typed ceiling height
+    /// replaces a measured one. Its walls keep their order.
+    pub fn from_depth(found: &Found, typed_ceiling: Option<f64>) -> Result<Self, ScanError> {
+        let (height, uncertainty) = match (typed_ceiling, found.ceiling) {
+            (Some(typed), _) => (typed, TYPED_M),
+            (None, Some(seen)) => (seen, DEPTH_CEILING_M.hypot(found.scale_uncertainty * seen)),
+            (None, None) => return Err(ScanError::NoCeiling),
+        };
+        let shape = RoomShape {
+            corners: from_first_corner(&found.corners),
+            ceiling_height: height,
+            openings: Vec::new(),
+        };
+        shape.check().map_err(ScanError::Room)?;
+        Ok(Self {
+            corners: shape.corners,
+            corner_uncertainty: found.corner_uncertainty,
+            scale_uncertainty: found.scale_uncertainty,
+            ceiling_height: height,
+            ceiling_uncertainty: uncertainty,
+        })
+    }
+
     /// Makes corners square where the marks cannot tell them from square ones.
     /// A room that is out of square by more than its error is left alone.
     #[must_use]
@@ -269,6 +297,9 @@ pub struct TapScan {
     /// An instruction waiting to be shown, and since when.
     waiting: Option<(Hint, f64)>,
     recorder: Option<Recorder>,
+    uprights: Vec<Upright>,
+    /// The largest surface that faces down, high above the floor.
+    overhead: Option<Plane>,
 }
 
 impl TapScan {
@@ -287,6 +318,8 @@ impl TapScan {
             shown: None,
             waiting: None,
             recorder: record.then(Recorder::default),
+            uprights: Vec::new(),
+            overhead: None,
         }
     }
 
@@ -318,6 +351,7 @@ impl TapScan {
         };
         if self.tracking == Tracking::Good {
             self.find_floor(frame);
+            self.look_around(frame);
             for corner in &mut self.corners {
                 // An anchor the phone gave up on keeps its last place.
                 if let Some(anchor) = frame.anchors.iter().find(|a| a.id == corner.id) {
@@ -373,6 +407,36 @@ impl TapScan {
         if let Some(found) = found {
             self.floor = Some(*found);
         }
+    }
+
+    fn look_around(&mut self, frame: &Frame) {
+        self.uprights.clone_from(&frame.uprights);
+        let Some(floor) = self.floor else { return };
+        self.overhead = frame
+            .planes
+            .iter()
+            .filter(|p| !p.faces_up && p.area >= MIN_FLOOR_M2)
+            .filter(|p| p.height - floor.height > MIN_CEILING_M + 0.4)
+            .max_by(|a, b| a.area.total_cmp(&b.area))
+            .copied()
+            .or(self.overhead);
+    }
+
+    /// What the phone found by itself, for [`reconstruct::find_room`]. None
+    /// until there is a floor.
+    pub fn surroundings(&self) -> Option<Surroundings> {
+        Some(Surroundings {
+            floor: self.floor?.height,
+            walls: self
+                .uprights
+                .iter()
+                .map(|u| WallPlane {
+                    from: u.from,
+                    to: u.to,
+                })
+                .collect(),
+            ceiling: self.overhead.map(|p| p.height),
+        })
     }
 
     /// The phone followed the corners before and now knows none of them. It

@@ -17,6 +17,7 @@ fn scanned(typed_walls: &[usize]) -> Accuracy<'_> {
         ceiling_m: 0.08,
         item_m: 0.005,
         typed_walls,
+        guessed_walls: &[],
     }
 }
 
@@ -86,6 +87,7 @@ fn a_drawn_room_needs_no_further_measuring() {
         ceiling_m: 0.005,
         item_m: 0.005,
         typed_walls: &[],
+        guessed_walls: &[],
     };
     let shelf = cube((3.996, 0.4, 1.0), (2.0, 0.3));
     let report = check_fit(&room(), NO_DOORS, &[shelf], 0, accuracy);
@@ -100,4 +102,22 @@ fn a_clear_answer_asks_for_nothing() {
         assert_ne!(report.verdict, Verdict::Tight);
         assert_eq!(report.settled_by, None);
     }
+}
+
+#[test]
+fn a_space_up_to_a_guessed_wall_is_uncertain() {
+    let guessed = |walls| Accuracy {
+        scale: 0.0,
+        guessed_walls: walls,
+        ..scanned(&[])
+    };
+    // 20 cm to spare between walls 3 and 1.
+    let shelf = [cube((3.8, 0.4, 1.0), (2.0, 0.3))];
+    let known = check_fit(&room(), NO_DOORS, &shelf, 0, guessed(&[]));
+    assert_eq!(known.verdict, Verdict::Fits);
+    let one = check_fit(&room(), NO_DOORS, &shelf, 0, guessed(&[1]));
+    assert!(one.uncertainty > 0.15);
+    let both = check_fit(&room(), NO_DOORS, &shelf, 0, guessed(&[1, 3]));
+    assert_eq!(both.verdict, Verdict::Tight);
+    assert_eq!(both.settled_by, Some(0));
 }

@@ -24,9 +24,6 @@ const MIN_SIDE_M: f64 = 0.18;
 /// How far a corner between two seen walls may be off. Design assumption.
 const SEEN_CORNER_M: f64 = 0.03;
 
-/// How far a corner of a guessed wall may be off. Design assumption.
-const GUESSED_CORNER_M: f64 = 0.15;
-
 /// The target of the specification for scans, not a measured value.
 const SCALE_ERROR: f64 = 0.03;
 
@@ -73,7 +70,8 @@ pub struct Found {
     pub walls: Vec<WallFound>,
     /// Above the floor. None when it was not seen.
     pub ceiling: Option<f64>,
-    /// Of the least certain corner, in metres.
+    /// Of corners between walls that were seen, in metres. Weak walls may be off
+    /// by [`geometry::GUESSED_M`].
     pub corner_uncertainty: f64,
     /// Share of every length.
     pub scale_uncertainty: f64,
@@ -161,11 +159,7 @@ pub fn find_room(map: &DepthMap, around: &Surroundings) -> Result<Found, NoRoom>
         .map(above)
         .or_else(|| ceiling_above(map, around.floor, &corners));
     Ok(Found {
-        corner_uncertainty: if walls.iter().any(WallFound::is_weak) {
-            GUESSED_CORNER_M
-        } else {
-            SEEN_CORNER_M
-        },
+        corner_uncertainty: SEEN_CORNER_M,
         corners,
         walls,
         ceiling,

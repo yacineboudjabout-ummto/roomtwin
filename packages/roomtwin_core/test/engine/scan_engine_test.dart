@@ -111,4 +111,56 @@ void main() {
       );
     });
   });
+
+  group('a room found in depth images', () {
+    FoundRoom found({double? ceiling = 2.5}) => FoundRoom(
+      walls: const [
+        FoundWall(from: ScanPoint(x: 1, y: -1.4, z: 1), guessed: false),
+        FoundWall(from: ScanPoint(x: 5, y: -1.4, z: 1), guessed: true),
+        FoundWall(from: ScanPoint(x: 5, y: -1.4, z: 4), guessed: false),
+        FoundWall(from: ScanPoint(x: 1, y: -1.4, z: 4), guessed: false),
+      ],
+      ceiling: ceiling,
+      cornerUncertainty: 0.03,
+      scaleUncertainty: 0.03,
+    );
+
+    test('remembers which walls were guessed', () {
+      final room = finishFoundRoom(found());
+      expect(room.scanTier, ScanTier.depth);
+      expect(room.guessedWalls, {1});
+      expect(room.corners[2].x, closeTo(4, 1e-9));
+      expect(room.corners[2].z, closeTo(3, 1e-9));
+      expect(room.ceilingHeight.source, MeasurementSource.scanned);
+    });
+
+    test('needs a ceiling height from somewhere', () {
+      expect(
+        () => finishFoundRoom(found(ceiling: null)),
+        throwsA(isA<EngineFailure>()),
+      );
+      final room = finishFoundRoom(found(ceiling: null), typedCeiling: 2.6);
+      expect(room.ceilingHeight.value, 2.6);
+      expect(room.ceilingHeight.source, MeasurementSource.typed);
+    });
+
+    test('nothing seen yet is said in words, not guessed', () async {
+      final phone = SimulatedPhone();
+      final scan = RoomScan(record: false);
+      expect(scan.snapshot(), isNull);
+      for (final frame in phone.atCorner(SimulatedPhone.bedroom.first)) {
+        scan.onReport(report: frame.report);
+      }
+      await expectLater(
+        findRoom(snapshot: scan.snapshot()!),
+        throwsA(
+          isA<EngineFailure>().having(
+            (f) => f.problem,
+            'problem',
+            EngineProblem.notEnoughSeen,
+          ),
+        ),
+      );
+    });
+  });
 }

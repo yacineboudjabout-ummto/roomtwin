@@ -17,11 +17,13 @@ OutlineReport measureOutline({
   required double cornerUncertaintyM,
   required double scaleUncertainty,
   required List<int> typedWalls,
+  required List<int> guessedWalls,
 }) => EngineLibrary.instance.api.crateApiOutlineMeasureOutline(
   corners: corners,
   cornerUncertaintyM: cornerUncertaintyM,
   scaleUncertainty: scaleUncertainty,
   typedWalls: typedWalls,
+  guessedWalls: guessedWalls,
 );
 
 /// A value with the margin it may be wrong by, in the same unit.

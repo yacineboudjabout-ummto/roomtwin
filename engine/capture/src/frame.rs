@@ -40,6 +40,15 @@ pub struct Plane {
     pub area: f64,
 }
 
+/// An upright flat surface the phone has found, seen from above.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct Upright {
+    /// One end, as x and z.
+    pub from: DVec2,
+    /// The other end.
+    pub to: DVec2,
+}
+
 /// A marked place that the phone keeps correcting as it learns more.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Anchor {
@@ -65,6 +74,9 @@ pub struct Frame {
     pub planes: Vec<Plane>,
     /// Current places of the marks.
     pub anchors: Vec<Anchor>,
+    /// Upright surfaces. Recordings from before Phase 5 have none.
+    #[serde(default)]
+    pub uprights: Vec<Upright>,
 }
 
 /// A line of sight.

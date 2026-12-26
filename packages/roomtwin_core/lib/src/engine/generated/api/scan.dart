@@ -11,7 +11,21 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'room.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `drop`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`
+
+/// Looks for the room. Takes a moment, so it runs on another thread.
+Future<FoundRoom> findRoom({required DepthSnapshot snapshot}) =>
+    EngineLibrary.instance.api.crateApiScanFindRoom(snapshot: snapshot);
+
+/// The found room in its own axes. Its walls keep their order. A typed ceiling
+/// height replaces a measured one.
+MeasuredRoom measureFoundRoom({
+  required FoundRoom found,
+  double? typedCeiling,
+}) => EngineLibrary.instance.api.crateApiScanMeasureFoundRoom(
+  found: found,
+  typedCeiling: typedCeiling,
+);
 
 /// Scales a room so that one wall has the length a tape measure gave. What was
 /// typed keeps its size: doors, windows, and the ceiling if `ceiling_typed`.
@@ -27,8 +41,17 @@ MeasuredRoom calibrateRoom({
   length: length,
 );
 
+// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DepthSnapshot>>
+abstract class DepthSnapshot implements RustOpaqueInterface {}
+
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RoomScan>>
 abstract class RoomScan implements RustOpaqueInterface {
+  /// The number under which the camera hands in depth images.
+  PlatformInt64 get depthId;
+
+  /// Depth images used so far.
+  int get depthImages;
+
   /// The finished room, made square where the marks allow it. A typed ceiling
   /// height replaces a measured one.
   MeasuredRoom finish({double? typedCeiling});
@@ -37,18 +60,83 @@ abstract class RoomScan implements RustOpaqueInterface {
   ScanMark mark();
 
   /// With `record`, everything the scan is told can be read back with
-  /// `take_recording`.
-  factory RoomScan({required bool record}) =>
-      EngineLibrary.instance.api.crateApiScanRoomScanNew(record: record);
+  /// `take_recording`. Depth images go to the file `depth_recording`.
+  factory RoomScan({required bool record, String? depthRecording}) =>
+      EngineLibrary.instance.api.crateApiScanRoomScanNew(
+        record: record,
+        depthRecording: depthRecording,
+      );
 
   /// Takes in one camera image and says what to show.
   ScanView onReport({required ScanReport report});
 
+  /// What was seen so far. Null until the floor is found.
+  DepthSnapshot? snapshot();
+
   /// What was recorded since the last call, one JSON value per line.
   String takeRecording();
 
+  /// Why the depth recording ended early. Told only once.
+  String? takeRecordingProblem();
+
   /// Takes back the last mark. Returns the anchor that is no longer needed.
   int? undo();
+}
+
+/// A room found in depth images.
+class FoundRoom {
+  final List<FoundWall> walls;
+
+  /// Above the floor. Null when it was not seen.
+  final double? ceiling;
+  final double cornerUncertainty;
+  final double scaleUncertainty;
+
+  const FoundRoom({
+    required this.walls,
+    this.ceiling,
+    required this.cornerUncertainty,
+    required this.scaleUncertainty,
+  });
+
+  @override
+  int get hashCode =>
+      walls.hashCode ^
+      ceiling.hashCode ^
+      cornerUncertainty.hashCode ^
+      scaleUncertainty.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FoundRoom &&
+          runtimeType == other.runtimeType &&
+          walls == other.walls &&
+          ceiling == other.ceiling &&
+          cornerUncertainty == other.cornerUncertainty &&
+          scaleUncertainty == other.scaleUncertainty;
+}
+
+/// One side of a room found in depth images, in the phone's own world.
+class FoundWall {
+  /// Where it starts, on the floor.
+  final ScanPoint from;
+
+  /// Not seen well enough, so its place is a guess.
+  final bool guessed;
+
+  const FoundWall({required this.from, required this.guessed});
+
+  @override
+  int get hashCode => from.hashCode ^ guessed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FoundWall &&
+          runtimeType == other.runtimeType &&
+          from == other.from &&
+          guessed == other.guessed;
 }
 
 /// A measured room and how far its numbers may be off.
@@ -336,6 +424,7 @@ class ScanReport {
   final ScanCamera camera;
   final List<ScanPlane> planes;
   final List<ScanAnchor> anchors;
+  final List<ScanUpright> uprights;
 
   const ScanReport({
     required this.seconds,
@@ -343,6 +432,7 @@ class ScanReport {
     required this.camera,
     required this.planes,
     required this.anchors,
+    required this.uprights,
   });
 
   @override
@@ -351,7 +441,8 @@ class ScanReport {
       tracking.hashCode ^
       camera.hashCode ^
       planes.hashCode ^
-      anchors.hashCode;
+      anchors.hashCode ^
+      uprights.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -362,11 +453,31 @@ class ScanReport {
           tracking == other.tracking &&
           camera == other.camera &&
           planes == other.planes &&
-          anchors == other.anchors;
+          anchors == other.anchors &&
+          uprights == other.uprights;
 }
 
 /// How well the phone knows where it is.
 enum ScanTracking { good, starting, tooFast, tooDark, tooPlain, lost }
+
+/// An upright flat surface, from one end to the other.
+class ScanUpright {
+  final FloorPoint from;
+  final FloorPoint to;
+
+  const ScanUpright({required this.from, required this.to});
+
+  @override
+  int get hashCode => from.hashCode ^ to.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanUpright &&
+          runtimeType == other.runtimeType &&
+          from == other.from &&
+          to == other.to;
+}
 
 /// What to show for one camera image.
 class ScanView {

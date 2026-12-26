@@ -1110,8 +1110,30 @@ class $RoomCornersTable extends RoomCorners
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _wallGuessedMeta = const VerificationMeta(
+    'wallGuessed',
+  );
   @override
-  List<GeneratedColumn> get $columns => [roomId, position, xM, zM, wallTyped];
+  late final GeneratedColumn<bool> wallGuessed = GeneratedColumn<bool>(
+    'wall_guessed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("wall_guessed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    roomId,
+    position,
+    xM,
+    zM,
+    wallTyped,
+    wallGuessed,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1156,6 +1178,15 @@ class $RoomCornersTable extends RoomCorners
         wallTyped.isAcceptableOrUnknown(data['wall_typed']!, _wallTypedMeta),
       );
     }
+    if (data.containsKey('wall_guessed')) {
+      context.handle(
+        _wallGuessedMeta,
+        wallGuessed.isAcceptableOrUnknown(
+          data['wall_guessed']!,
+          _wallGuessedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1185,6 +1216,10 @@ class $RoomCornersTable extends RoomCorners
         DriftSqlType.bool,
         data['${effectivePrefix}wall_typed'],
       )!,
+      wallGuessed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}wall_guessed'],
+      )!,
     );
   }
 
@@ -1204,12 +1239,16 @@ class RoomCorner extends DataClass implements Insertable<RoomCorner> {
 
   /// The wall from this corner to the next was measured with a tape.
   final bool wallTyped;
+
+  /// The camera did not see that wall well enough. Its place is a guess.
+  final bool wallGuessed;
   const RoomCorner({
     required this.roomId,
     required this.position,
     required this.xM,
     required this.zM,
     required this.wallTyped,
+    required this.wallGuessed,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1219,6 +1258,7 @@ class RoomCorner extends DataClass implements Insertable<RoomCorner> {
     map['x_m'] = Variable<double>(xM);
     map['z_m'] = Variable<double>(zM);
     map['wall_typed'] = Variable<bool>(wallTyped);
+    map['wall_guessed'] = Variable<bool>(wallGuessed);
     return map;
   }
 
@@ -1229,6 +1269,7 @@ class RoomCorner extends DataClass implements Insertable<RoomCorner> {
       xM: Value(xM),
       zM: Value(zM),
       wallTyped: Value(wallTyped),
+      wallGuessed: Value(wallGuessed),
     );
   }
 
@@ -1243,6 +1284,7 @@ class RoomCorner extends DataClass implements Insertable<RoomCorner> {
       xM: serializer.fromJson<double>(json['xM']),
       zM: serializer.fromJson<double>(json['zM']),
       wallTyped: serializer.fromJson<bool>(json['wallTyped']),
+      wallGuessed: serializer.fromJson<bool>(json['wallGuessed']),
     );
   }
   @override
@@ -1254,6 +1296,7 @@ class RoomCorner extends DataClass implements Insertable<RoomCorner> {
       'xM': serializer.toJson<double>(xM),
       'zM': serializer.toJson<double>(zM),
       'wallTyped': serializer.toJson<bool>(wallTyped),
+      'wallGuessed': serializer.toJson<bool>(wallGuessed),
     };
   }
 
@@ -1263,12 +1306,14 @@ class RoomCorner extends DataClass implements Insertable<RoomCorner> {
     double? xM,
     double? zM,
     bool? wallTyped,
+    bool? wallGuessed,
   }) => RoomCorner(
     roomId: roomId ?? this.roomId,
     position: position ?? this.position,
     xM: xM ?? this.xM,
     zM: zM ?? this.zM,
     wallTyped: wallTyped ?? this.wallTyped,
+    wallGuessed: wallGuessed ?? this.wallGuessed,
   );
   RoomCorner copyWithCompanion(RoomCornersCompanion data) {
     return RoomCorner(
@@ -1277,6 +1322,9 @@ class RoomCorner extends DataClass implements Insertable<RoomCorner> {
       xM: data.xM.present ? data.xM.value : this.xM,
       zM: data.zM.present ? data.zM.value : this.zM,
       wallTyped: data.wallTyped.present ? data.wallTyped.value : this.wallTyped,
+      wallGuessed: data.wallGuessed.present
+          ? data.wallGuessed.value
+          : this.wallGuessed,
     );
   }
 
@@ -1287,13 +1335,15 @@ class RoomCorner extends DataClass implements Insertable<RoomCorner> {
           ..write('position: $position, ')
           ..write('xM: $xM, ')
           ..write('zM: $zM, ')
-          ..write('wallTyped: $wallTyped')
+          ..write('wallTyped: $wallTyped, ')
+          ..write('wallGuessed: $wallGuessed')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(roomId, position, xM, zM, wallTyped);
+  int get hashCode =>
+      Object.hash(roomId, position, xM, zM, wallTyped, wallGuessed);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1302,7 +1352,8 @@ class RoomCorner extends DataClass implements Insertable<RoomCorner> {
           other.position == this.position &&
           other.xM == this.xM &&
           other.zM == this.zM &&
-          other.wallTyped == this.wallTyped);
+          other.wallTyped == this.wallTyped &&
+          other.wallGuessed == this.wallGuessed);
 }
 
 class RoomCornersCompanion extends UpdateCompanion<RoomCorner> {
@@ -1311,6 +1362,7 @@ class RoomCornersCompanion extends UpdateCompanion<RoomCorner> {
   final Value<double> xM;
   final Value<double> zM;
   final Value<bool> wallTyped;
+  final Value<bool> wallGuessed;
   final Value<int> rowid;
   const RoomCornersCompanion({
     this.roomId = const Value.absent(),
@@ -1318,6 +1370,7 @@ class RoomCornersCompanion extends UpdateCompanion<RoomCorner> {
     this.xM = const Value.absent(),
     this.zM = const Value.absent(),
     this.wallTyped = const Value.absent(),
+    this.wallGuessed = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RoomCornersCompanion.insert({
@@ -1326,6 +1379,7 @@ class RoomCornersCompanion extends UpdateCompanion<RoomCorner> {
     required double xM,
     required double zM,
     this.wallTyped = const Value.absent(),
+    this.wallGuessed = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : roomId = Value(roomId),
        position = Value(position),
@@ -1337,6 +1391,7 @@ class RoomCornersCompanion extends UpdateCompanion<RoomCorner> {
     Expression<double>? xM,
     Expression<double>? zM,
     Expression<bool>? wallTyped,
+    Expression<bool>? wallGuessed,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1345,6 +1400,7 @@ class RoomCornersCompanion extends UpdateCompanion<RoomCorner> {
       if (xM != null) 'x_m': xM,
       if (zM != null) 'z_m': zM,
       if (wallTyped != null) 'wall_typed': wallTyped,
+      if (wallGuessed != null) 'wall_guessed': wallGuessed,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1355,6 +1411,7 @@ class RoomCornersCompanion extends UpdateCompanion<RoomCorner> {
     Value<double>? xM,
     Value<double>? zM,
     Value<bool>? wallTyped,
+    Value<bool>? wallGuessed,
     Value<int>? rowid,
   }) {
     return RoomCornersCompanion(
@@ -1363,6 +1420,7 @@ class RoomCornersCompanion extends UpdateCompanion<RoomCorner> {
       xM: xM ?? this.xM,
       zM: zM ?? this.zM,
       wallTyped: wallTyped ?? this.wallTyped,
+      wallGuessed: wallGuessed ?? this.wallGuessed,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1385,6 +1443,9 @@ class RoomCornersCompanion extends UpdateCompanion<RoomCorner> {
     if (wallTyped.present) {
       map['wall_typed'] = Variable<bool>(wallTyped.value);
     }
+    if (wallGuessed.present) {
+      map['wall_guessed'] = Variable<bool>(wallGuessed.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1399,6 +1460,7 @@ class RoomCornersCompanion extends UpdateCompanion<RoomCorner> {
           ..write('xM: $xM, ')
           ..write('zM: $zM, ')
           ..write('wallTyped: $wallTyped, ')
+          ..write('wallGuessed: $wallGuessed, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4585,6 +4647,7 @@ typedef $$RoomCornersTableCreateCompanionBuilder =
       required double xM,
       required double zM,
       Value<bool> wallTyped,
+      Value<bool> wallGuessed,
       Value<int> rowid,
     });
 typedef $$RoomCornersTableUpdateCompanionBuilder =
@@ -4594,6 +4657,7 @@ typedef $$RoomCornersTableUpdateCompanionBuilder =
       Value<double> xM,
       Value<double> zM,
       Value<bool> wallTyped,
+      Value<bool> wallGuessed,
       Value<int> rowid,
     });
 
@@ -4645,6 +4709,11 @@ class $$RoomCornersTableFilterComposer
 
   ColumnFilters<bool> get wallTyped => $composableBuilder(
     column: $table.wallTyped,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get wallGuessed => $composableBuilder(
+    column: $table.wallGuessed,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4701,6 +4770,11 @@ class $$RoomCornersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get wallGuessed => $composableBuilder(
+    column: $table.wallGuessed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$RoomsTableOrderingComposer get roomId {
     final $$RoomsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4745,6 +4819,11 @@ class $$RoomCornersTableAnnotationComposer
 
   GeneratedColumn<bool> get wallTyped =>
       $composableBuilder(column: $table.wallTyped, builder: (column) => column);
+
+  GeneratedColumn<bool> get wallGuessed => $composableBuilder(
+    column: $table.wallGuessed,
+    builder: (column) => column,
+  );
 
   $$RoomsTableAnnotationComposer get roomId {
     final $$RoomsTableAnnotationComposer composer = $composerBuilder(
@@ -4803,6 +4882,7 @@ class $$RoomCornersTableTableManager
                 Value<double> xM = const Value.absent(),
                 Value<double> zM = const Value.absent(),
                 Value<bool> wallTyped = const Value.absent(),
+                Value<bool> wallGuessed = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RoomCornersCompanion(
                 roomId: roomId,
@@ -4810,6 +4890,7 @@ class $$RoomCornersTableTableManager
                 xM: xM,
                 zM: zM,
                 wallTyped: wallTyped,
+                wallGuessed: wallGuessed,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4819,6 +4900,7 @@ class $$RoomCornersTableTableManager
                 required double xM,
                 required double zM,
                 Value<bool> wallTyped = const Value.absent(),
+                Value<bool> wallGuessed = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RoomCornersCompanion.insert(
                 roomId: roomId,
@@ -4826,6 +4908,7 @@ class $$RoomCornersTableTableManager
                 xM: xM,
                 zM: zM,
                 wallTyped: wallTyped,
+                wallGuessed: wallGuessed,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

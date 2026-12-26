@@ -28,6 +28,7 @@ rust.OutlineReport measureRoom(Room room) => rust.measureOutline(
   cornerUncertaintyM: room.cornerUncertainty,
   scaleUncertainty: room.scaleUncertainty,
   typedWalls: Uint32List.fromList([...room.typedWalls]),
+  guessedWalls: Uint32List.fromList([...room.guessedWalls]),
 );
 
 Room drawRectangle({
@@ -69,17 +70,47 @@ Room setWallLength(Room room, int wall, double length) {
     room,
     rust.setWallLength(room: toEngineRoom(room), wall: wall, length: length),
   );
-  return after.copyWith(typedWalls: {...after.typedWalls, wall});
+  final count = after.corners.length;
+  return after.copyWith(
+    typedWalls: {...after.typedWalls, wall},
+    // Its length says where the walls at both ends stand.
+    guessedWalls: {...after.guessedWalls}
+      ..remove((wall + 1) % count)
+      ..remove((wall + count - 1) % count),
+  );
 }
 
 /// Splits [wall] in two, [offset] metres from its first corner.
-Room addCorner(Room room, int wall, double offset) => _edited(
-  room,
-  rust.addCorner(room: toEngineRoom(room), wall: wall, offset: offset),
-);
+Room addCorner(Room room, int wall, double offset) =>
+    _edited(
+      room,
+      rust.addCorner(room: toEngineRoom(room), wall: wall, offset: offset),
+    ).copyWith(
+      guessedWalls: {
+        for (final guessed in room.guessedWalls) ...[
+          if (guessed <= wall) guessed,
+          if (guessed >= wall) guessed + 1,
+        ],
+      },
+    );
 
-Room removeCorner(Room room, int corner) =>
-    _edited(room, rust.removeCorner(room: toEngineRoom(room), corner: corner));
+Room removeCorner(Room room, int corner) {
+  final last = room.corners.length - 2;
+  return _edited(
+    room,
+    rust.removeCorner(room: toEngineRoom(room), corner: corner),
+  ).copyWith(
+    guessedWalls: {
+      for (final guessed in room.guessedWalls)
+        if (guessed < corner)
+          guessed
+        else if (guessed == 0)
+          last
+        else
+          guessed - 1,
+    },
+  );
+}
 
 /// Lines a dragged corner up with its neighbours when it is within
 /// [tolerance] metres. `aligned` is true when it did.
@@ -145,6 +176,8 @@ Room _drawn(rust.EngineRoom room) => Room(
 /// Rust keeps the order of the openings, so each one gets its new place and
 /// keeps its kind, hinge and swing.
 Room _edited(Room before, rust.EngineRoom after) => before.copyWith(
+  // Whoever changes the number of walls says which are guessed now.
+  guessedWalls: before.corners.length == after.corners.length ? null : const {},
   corners: cornersOf(after),
   typedWalls: _stillTyped(before, cornersOf(after)),
   openings: [

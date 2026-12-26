@@ -79,7 +79,27 @@ pub struct OutlineMeasurements {
 /// assumption.
 pub const TYPED_M: f64 = 0.005;
 
+/// How far a wall that was not seen may be from where it was drawn, in metres.
+/// Design assumption.
+pub const GUESSED_M: f64 = 0.15;
+
 impl OutlineMeasurements {
+    /// Adds the doubt about walls whose place was guessed. It makes the walls
+    /// that end at them longer or shorter.
+    #[must_use]
+    pub fn with_guessed_walls(mut self, guessed_walls: &[usize]) -> Self {
+        let count = self.walls.len();
+        for &wall in guessed_walls.iter().filter(|w| **w < count) {
+            for neighbour in [(wall + count - 1) % count, (wall + 1) % count] {
+                let measured = &mut self.walls[neighbour];
+                measured.uncertainty = measured.uncertainty.hypot(GUESSED_M);
+            }
+            let swept = self.walls[wall].value * GUESSED_M;
+            self.area.uncertainty = self.area.uncertainty.hypot(swept);
+        }
+        self
+    }
+
     /// Makes the walls whose length was read from a tape as exact as the tape.
     /// The area keeps its error, because it depends on every corner.
     #[must_use]

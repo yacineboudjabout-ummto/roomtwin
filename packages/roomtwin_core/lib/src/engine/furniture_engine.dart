@@ -171,6 +171,7 @@ rust.EngineAccuracy _accuracy(Room room) => rust.EngineAccuracy(
   ceilingM: room.ceilingHeight.uncertainty,
   itemM: typedUncertainty,
   typedWalls: Uint32List.fromList([...room.typedWalls]),
+  guessedWalls: Uint32List.fromList([...room.guessedWalls]),
 );
 
 List<rust.EngineDoor> _doors(Room room) => [

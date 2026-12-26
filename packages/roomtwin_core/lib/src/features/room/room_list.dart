@@ -50,7 +50,9 @@ class RoomList extends StatelessWidget {
         heading(l10n.walls),
         for (final (index, wall) in report.walls.indexed)
           _Row(
-            label: l10n.wallNumber(index + 1),
+            label: room.guessedWalls.contains(index)
+                ? '${l10n.wallNumber(index + 1)} (${l10n.guessedMark})'
+                : l10n.wallNumber(index + 1),
             measure: MeasureText.length(wall.value, wall.uncertainty),
             onTap: () => onEditWall(index),
           ),

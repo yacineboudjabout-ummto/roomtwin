@@ -2,6 +2,7 @@
 
 use capture::ScanError;
 use geometry::{OutlineError, RoomError};
+use reconstruct::NoRoom;
 
 /// What is wrong, for the UI to translate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -21,6 +22,8 @@ pub enum EngineProblem {
     NoSuchPart,
     ItemSizeOutOfRange,
     ScanUnfinished,
+    NotEnoughSeen,
+    WallsNotClosed,
 }
 
 /// The problem, and an English detail for logs.
@@ -77,6 +80,18 @@ impl From<ScanError> for EngineFailure {
                 problem: EngineProblem::ScanUnfinished,
                 detail: error.to_string(),
             },
+        }
+    }
+}
+
+impl From<NoRoom> for EngineFailure {
+    fn from(error: NoRoom) -> Self {
+        Self {
+            problem: match error {
+                NoRoom::NotEnoughSeen => EngineProblem::NotEnoughSeen,
+                NoRoom::NotClosed => EngineProblem::WallsNotClosed,
+            },
+            detail: error.to_string(),
         }
     }
 }

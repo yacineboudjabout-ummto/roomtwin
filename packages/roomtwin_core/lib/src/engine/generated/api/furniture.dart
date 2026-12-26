@@ -179,12 +179,16 @@ class EngineAccuracy {
   /// Walls whose length was read from a tape measure.
   final Uint32List typedWalls;
 
+  /// Walls that were not seen, only guessed.
+  final Uint32List guessedWalls;
+
   const EngineAccuracy({
     required this.cornerM,
     required this.scale,
     required this.ceilingM,
     required this.itemM,
     required this.typedWalls,
+    required this.guessedWalls,
   });
 
   @override
@@ -193,7 +197,8 @@ class EngineAccuracy {
       scale.hashCode ^
       ceilingM.hashCode ^
       itemM.hashCode ^
-      typedWalls.hashCode;
+      typedWalls.hashCode ^
+      guessedWalls.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -204,7 +209,8 @@ class EngineAccuracy {
           scale == other.scale &&
           ceilingM == other.ceilingM &&
           itemM == other.itemM &&
-          typedWalls == other.typedWalls;
+          typedWalls == other.typedWalls &&
+          guessedWalls == other.guessedWalls;
 }
 
 /// Items after adding one, which is last.

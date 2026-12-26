@@ -228,6 +228,7 @@ class ProjectRepository {
           xM: corner.x,
           zM: corner.z,
           wallTyped: Value(room.typedWalls.contains(position)),
+          wallGuessed: Value(room.guessedWalls.contains(position)),
         ),
     ]);
     batch.insertAll(_db.openings, [
@@ -283,6 +284,10 @@ class ProjectRepository {
       typedWalls: {
         for (final (wall, c) in corners.indexed)
           if (c.wallTyped) wall,
+      },
+      guessedWalls: {
+        for (final (wall, c) in corners.indexed)
+          if (c.wallGuessed) wall,
       },
       heading: row.headingRad,
       latitude: row.latitude,

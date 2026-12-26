@@ -424,6 +424,113 @@ class PlaneMessage {
   }
 }
 
+/// An upright flat surface seen from above, from one end to the other.
+class UprightMessage {
+  UprightMessage({
+    required this.fromX,
+    required this.fromZ,
+    required this.toX,
+    required this.toZ,
+  });
+
+  double fromX;
+
+  double fromZ;
+
+  double toX;
+
+  double toZ;
+
+  List<Object?> _toList() {
+    return <Object?>[fromX, fromZ, toX, toZ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static UprightMessage decode(Object result) {
+    result as List<Object?>;
+    return UprightMessage(
+      fromX: result[0]! as double,
+      fromZ: result[1]! as double,
+      toX: result[2]! as double,
+      toZ: result[3]! as double,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! UprightMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(fromX, other.fromX) &&
+        _deepEquals(fromZ, other.fromZ) &&
+        _deepEquals(toX, other.toX) &&
+        _deepEquals(toZ, other.toZ);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'UprightMessage(fromX: $fromX, fromZ: $fromZ, toX: $toX, toZ: $toZ)';
+  }
+}
+
+class CameraMessage {
+  CameraMessage({required this.textureId, required this.hasDepth});
+
+  int textureId;
+
+  /// Depth images are sent to the measuring engine.
+  bool hasDepth;
+
+  List<Object?> _toList() {
+    return <Object?>[textureId, hasDepth];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static CameraMessage decode(Object result) {
+    result as List<Object?>;
+    return CameraMessage(
+      textureId: result[0]! as int,
+      hasDepth: result[1]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! CameraMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(textureId, other.textureId) &&
+        _deepEquals(hasDepth, other.hasDepth);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'CameraMessage(textureId: $textureId, hasDepth: $hasDepth)';
+  }
+}
+
 class AnchorMessage {
   AnchorMessage({required this.id, required this.position});
 
@@ -485,6 +592,7 @@ class FrameMessage {
     required this.focalY,
     required this.planes,
     required this.anchors,
+    required this.uprights,
     required this.isHot,
   });
 
@@ -517,6 +625,8 @@ class FrameMessage {
 
   List<AnchorMessage> anchors;
 
+  List<UprightMessage> uprights;
+
   bool isHot;
 
   List<Object?> _toList() {
@@ -534,6 +644,7 @@ class FrameMessage {
       focalY,
       planes,
       anchors,
+      uprights,
       isHot,
     ];
   }
@@ -558,7 +669,8 @@ class FrameMessage {
       focalY: result[10]! as double,
       planes: (result[11]! as List<Object?>).cast<PlaneMessage>(),
       anchors: (result[12]! as List<Object?>).cast<AnchorMessage>(),
-      isHot: result[13]! as bool,
+      uprights: (result[13]! as List<Object?>).cast<UprightMessage>(),
+      isHot: result[14]! as bool,
     );
   }
 
@@ -584,6 +696,7 @@ class FrameMessage {
         _deepEquals(focalY, other.focalY) &&
         _deepEquals(planes, other.planes) &&
         _deepEquals(anchors, other.anchors) &&
+        _deepEquals(uprights, other.uprights) &&
         _deepEquals(isHot, other.isHot);
   }
 
@@ -593,7 +706,7 @@ class FrameMessage {
 
   @override
   String toString() {
-    return 'FrameMessage(seconds: $seconds, tracking: $tracking, position: $position, qx: $qx, qy: $qy, qz: $qz, qw: $qw, centreX: $centreX, centreY: $centreY, focalX: $focalX, focalY: $focalY, planes: $planes, anchors: $anchors, isHot: $isHot)';
+    return 'FrameMessage(seconds: $seconds, tracking: $tracking, position: $position, qx: $qx, qy: $qy, qz: $qz, qw: $qw, centreX: $centreX, centreY: $centreY, focalX: $focalX, focalY: $focalY, planes: $planes, anchors: $anchors, uprights: $uprights, isHot: $isHot)';
   }
 }
 
@@ -619,11 +732,17 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is PlaneMessage) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    } else if (value is AnchorMessage) {
+    } else if (value is UprightMessage) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is FrameMessage) {
+    } else if (value is CameraMessage) {
       buffer.putUint8(135);
+      writeValue(buffer, value.encode());
+    } else if (value is AnchorMessage) {
+      buffer.putUint8(136);
+      writeValue(buffer, value.encode());
+    } else if (value is FrameMessage) {
+      buffer.putUint8(137);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -647,8 +766,12 @@ class _PigeonCodec extends StandardMessageCodec {
       case 133:
         return PlaneMessage.decode(readValue(buffer)!);
       case 134:
-        return AnchorMessage.decode(readValue(buffer)!);
+        return UprightMessage.decode(readValue(buffer)!);
       case 135:
+        return CameraMessage.decode(readValue(buffer)!);
+      case 136:
+        return AnchorMessage.decode(readValue(buffer)!);
+      case 137:
         return FrameMessage.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -783,8 +906,8 @@ class ScannerHostApi {
     return pigeonVar_replyValue as String?;
   }
 
-  /// Starts the camera. Returns the id of the texture it draws to.
-  Future<int> start() async {
+  /// Starts the camera.
+  Future<CameraMessage> start() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.room_scanner.ScannerHostApi.start$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -799,7 +922,28 @@ class ScannerHostApi {
       pigeonVar_channelName,
       isNullValid: false,
     );
-    return pigeonVar_replyValue! as int;
+    return pigeonVar_replyValue! as CameraMessage;
+  }
+
+  /// Sends depth images to this scan of the measuring engine from now on, or
+  /// nowhere when null.
+  Future<void> sendDepthTo(int? scan) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.room_scanner.ScannerHostApi.sendDepthTo$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[scan],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// Size of the camera picture on the screen, in physical pixels.

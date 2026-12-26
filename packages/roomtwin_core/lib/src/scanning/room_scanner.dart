@@ -92,6 +92,13 @@ abstract interface class ScanSession {
   /// stops working. Silent while the app is in the background.
   Stream<ScanFrame> get frames;
 
+  /// The phone can measure distances, so walls can be found automatically.
+  bool get hasDepth;
+
+  /// Hands depth images straight to the scan with this number in the measuring
+  /// engine, see `RoomScan.depthId`. Null stops it.
+  Future<void> sendDepthTo(int? scan);
+
   /// The camera picture. The middle of this widget is where the phone aims.
   Widget buildPreview();
 
