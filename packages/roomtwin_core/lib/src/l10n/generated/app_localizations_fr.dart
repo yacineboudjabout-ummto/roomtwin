@@ -933,4 +933,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get guessedMark => 'deviné';
+
+  @override
+  String get autoNoDepth =>
+      'Aucune distance ne parvient encore. Continuez à bouger ou marquez les coins.';
 }

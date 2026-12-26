@@ -1,5 +1,6 @@
 package dev.roomtwin.scanner
 
+import android.util.Log
 import com.google.ar.core.Camera
 import com.google.ar.core.Frame
 import com.google.ar.core.exceptions.NotYetAvailableException
@@ -14,15 +15,41 @@ internal object DepthLink {
         System.loadLibrary("roomtwin_engine")
     }
 
+    private const val TAG = "RoomScannerDepth"
     private var lastTimestamp = 0L
 
-    /** Sends the depth of this frame to a scan, unless it is an old image again. */
+    // Counted so a scan without depth can be explained from the log.
+    private var sent = 0
+    private var repeated = 0
+    private var notReady = 0
+
+    /** Starts counting for a new scan, and says how the last one went. */
+    fun restart() {
+        if (sent + repeated + notReady > 0) {
+            Log.i(TAG, "sent $sent, repeated $repeated, not ready $notReady")
+        }
+        lastTimestamp = 0L
+        sent = 0
+        repeated = 0
+        notReady = 0
+    }
+
+    /**
+     * Sends the depth of this frame to a scan, unless it is an old image again.
+     *
+     * Working out depth takes longer than one camera image, so its timestamp is
+     * usually a little older than the frame. ARCore has already moved the
+     * distances to fit the frame, so they belong to the current camera pose.
+     */
     fun send(scan: Long, frame: Frame, camera: Camera) {
         try {
             frame.acquireRawDepthImage16Bits().use { depth ->
-                // ARCore repeats the last image, moved to fit, until there is a new one.
-                if (depth.timestamp != frame.timestamp || depth.timestamp == lastTimestamp) return
+                if (depth.timestamp == lastTimestamp) {
+                    repeated++
+                    return
+                }
                 lastTimestamp = depth.timestamp
+                sent++
                 frame.acquireRawDepthConfidenceImage().use { confidence ->
                     val lens = camera.textureIntrinsics
                     val scaleX = depth.width.toDouble() / lens.imageDimensions[0]
@@ -53,6 +80,7 @@ internal object DepthLink {
             }
         } catch (_: NotYetAvailableException) {
             // Normal for the first seconds: depth needs movement.
+            notReady++
         }
     }
 

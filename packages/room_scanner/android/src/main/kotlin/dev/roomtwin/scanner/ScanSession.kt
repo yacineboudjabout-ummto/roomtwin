@@ -122,7 +122,10 @@ internal class ScanSession(
 
     /** Null sends depth nowhere. */
     fun sendDepthTo(scan: Long?) {
-        worker.post { depthScan = scan }
+        worker.post {
+            DepthLink.restart()
+            depthScan = scan
+        }
     }
 
     fun stop(callback: () -> Unit) {
@@ -133,6 +136,7 @@ internal class ScanSession(
         stopWatchingHeat()
         worker.post {
             pause()
+            if (depthScan != null) DepthLink.restart()
             session?.close()
             session = null
             renderer?.release()

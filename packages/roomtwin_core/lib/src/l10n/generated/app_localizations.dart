@@ -1692,6 +1692,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'guess'**
   String get guessedMark;
+
+  /// No description provided for @autoNoDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'No distances are arriving yet. Keep moving, or mark corners instead.'**
+  String get autoNoDepth;
 }
 
 class _AppLocalizationsDelegate

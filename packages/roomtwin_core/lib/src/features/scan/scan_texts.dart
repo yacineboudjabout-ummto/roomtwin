@@ -23,19 +23,24 @@ String hintText(AppLocalizations l10n, ScanHint hint) => switch (hint) {
 
 /// What to do while the phone finds the walls. Trouble with the camera comes
 /// first.
-String autoHintText(AppLocalizations l10n, ScanHint? hint, FoundRoom? found) =>
-    switch (hint) {
-      null ||
-      ScanHint.moveSlowly ||
-      ScanHint.slowDown ||
-      ScanHint.tooDark ||
-      ScanHint.tooPlain ||
-      ScanHint.lost ||
-      ScanHint.findFloor => hintText(l10n, hint ?? ScanHint.moveSlowly),
-      _ when found == null => l10n.autoLookAround,
-      _ when found.walls.any((wall) => wall.guessed) => l10n.autoShowGuessed,
-      _ => l10n.autoComplete,
-    };
+String autoHintText(
+  AppLocalizations l10n,
+  ScanHint? hint,
+  FoundRoom? found, {
+  required bool isDepthMissing,
+}) => switch (hint) {
+  null ||
+  ScanHint.moveSlowly ||
+  ScanHint.slowDown ||
+  ScanHint.tooDark ||
+  ScanHint.tooPlain ||
+  ScanHint.lost ||
+  ScanHint.findFloor => hintText(l10n, hint ?? ScanHint.moveSlowly),
+  _ when found == null && isDepthMissing => l10n.autoNoDepth,
+  _ when found == null => l10n.autoLookAround,
+  _ when found.walls.any((wall) => wall.guessed) => l10n.autoShowGuessed,
+  _ => l10n.autoComplete,
+};
 
 String scanProblemText(AppLocalizations l10n, ScanProblem problem) {
   final room = problem.room;

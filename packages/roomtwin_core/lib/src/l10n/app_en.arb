@@ -501,5 +501,6 @@
   "guessedWall": "The camera could not see this wall well. Where it stands is a guess.",
   "wallIsRight": "It is right",
   "guessedWallsHint": "Dashed walls are guesses. Tap one to check it.",
-  "guessedMark": "guess"
+  "guessedMark": "guess",
+  "autoNoDepth": "No distances are arriving yet. Keep moving, or mark corners instead."
 }

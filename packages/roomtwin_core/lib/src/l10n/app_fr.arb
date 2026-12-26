@@ -265,5 +265,6 @@
   "guessedWall": "La caméra n’a pas bien vu ce mur. Sa position est devinée.",
   "wallIsRight": "C’est juste",
   "guessedWallsHint": "Les murs en pointillés sont devinés. Touchez-en un pour le vérifier.",
-  "guessedMark": "deviné"
+  "guessedMark": "deviné",
+  "autoNoDepth": "Aucune distance ne parvient encore. Continuez à bouger ou marquez les coins."
 }

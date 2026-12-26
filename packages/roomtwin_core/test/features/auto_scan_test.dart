@@ -198,4 +198,25 @@ void main() {
     expect(find.text('Length of wall 3'), findsOneWidget);
     expect((await stored(tester, db)).guessedWalls, {0});
   });
+
+  testWidgets('says so when no depth arrives', (tester) async {
+    const text =
+        'No distances are arriving yet. Keep moving, or mark corners instead.';
+    final (_, scanner) = await open(tester, (_) async => throw nothing);
+    await walk(tester, scanner);
+    expect(find.text(text), findsNothing);
+    await tester.pump(const Duration(seconds: 20));
+    await scanner.session!.play(
+      tester,
+      scanner.phone.atCorner(SimulatedPhone.bedroom.first),
+    );
+    expect(find.text(text), findsOneWidget);
+    // Trouble with the camera explains it better.
+    scanner.phone.tracking = ScanTracking.tooDark;
+    await scanner.session!.play(
+      tester,
+      scanner.phone.atCorner(SimulatedPhone.bedroom.first),
+    );
+    expect(find.text('Too dark. Turn on a light.'), findsOneWidget);
+  });
 }

@@ -57,6 +57,10 @@ impl DepthStore {
                 return;
             }
         }
+        if !image.confidence.iter().any(|c| *c > 0) {
+            // Depth from motion starts with empty images.
+            return;
+        }
         self.last = Some((seconds, image.position, image.rotation));
         self.images += 1;
         self.map.add(image);
@@ -172,6 +176,19 @@ mod tests {
         store.add(1.01, &image(0.5));
         store.add(1.02, &image(0.9));
         assert_eq!(store.images, 2);
+    }
+
+    #[test]
+    fn an_empty_image_is_not_counted_and_does_not_block_the_next() {
+        let mut store = DepthStore::new(None);
+        let empty = DepthImage {
+            confidence: &[0, 0],
+            ..image(0.0)
+        };
+        store.add(0.0, &empty);
+        assert_eq!(store.images, 0);
+        store.add(0.01, &image(0.0));
+        assert_eq!(store.images, 1);
     }
 
     #[test]

@@ -83,6 +83,10 @@ class ScanController extends ChangeNotifier {
   bool get isAutomatic => _isAutomatic;
   var _isAutomatic = false;
 
+  /// Nothing to measure with has arrived for a while.
+  bool get isDepthMissing => _emptySearches >= 12;
+  var _emptySearches = 0;
+
   /// The room found so far, in automatic mode.
   FoundRoom? get found => _found;
   FoundRoom? _found;
@@ -174,6 +178,7 @@ class ScanController extends ChangeNotifier {
   }
 
   Future<void> _search(RoomScan scan) async {
+    _emptySearches = scan.depthImages == 0 ? _emptySearches + 1 : 0;
     if (_isSearching) return;
     _isSearching = true;
     FoundRoom? found;
@@ -301,6 +306,7 @@ class ScanController extends ChangeNotifier {
     _scan = null;
     _recorder = null;
     _searchTimer?.cancel();
+    _emptySearches = 0;
     _isAutomatic = false;
     _found = null;
     _problemTimer?.cancel();

@@ -923,4 +923,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guessedMark => 'guess';
+
+  @override
+  String get autoNoDepth =>
+      'No distances are arriving yet. Keep moving, or mark corners instead.';
 }
