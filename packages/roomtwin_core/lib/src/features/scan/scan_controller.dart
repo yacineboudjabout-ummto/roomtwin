@@ -87,6 +87,10 @@ class ScanController extends ChangeNotifier {
   bool get isDepthMissing => _emptySearches >= 12;
   var _emptySearches = 0;
 
+  /// The phone only sees furniture and floor.
+  bool get isTooLow => _searchProblem == EngineProblem.lookHigher;
+  EngineProblem? _searchProblem;
+
   /// The room found so far, in automatic mode.
   FoundRoom? get found => _found;
   FoundRoom? _found;
@@ -182,9 +186,11 @@ class ScanController extends ChangeNotifier {
     if (_isSearching) return;
     _isSearching = true;
     FoundRoom? found;
+    EngineProblem? problem;
     try {
       found = await _findRoom(scan);
-    } on EngineFailure {
+    } on EngineFailure catch (failure) {
+      problem = failure.problem;
       // Normal while the user is still walking. The screen says what to do.
       found = null;
     } finally {
@@ -192,6 +198,7 @@ class ScanController extends ChangeNotifier {
     }
     if (_disposed || _scan != scan || !_isAutomatic) return;
     _found = found;
+    _searchProblem = problem;
     notifyListeners();
   }
 
@@ -307,6 +314,7 @@ class ScanController extends ChangeNotifier {
     _recorder = null;
     _searchTimer?.cancel();
     _emptySearches = 0;
+    _searchProblem = null;
     _isAutomatic = false;
     _found = null;
     _problemTimer?.cancel();

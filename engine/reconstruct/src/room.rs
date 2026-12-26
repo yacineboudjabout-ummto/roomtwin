@@ -18,6 +18,14 @@ const BAND_TO_M: f64 = 2.3;
 /// Less than this was seen of a weak wall, as a share of its length.
 const WEAK: f64 = 0.35;
 
+/// Of what stands above the floor, at least this share must be above the
+/// furniture.
+const LOOKED_UP: f64 = 0.15;
+
+/// The user walks inside the room, apart from stepping in and out. An outline
+/// that leaves out more of the way than this is wrong.
+const WALKED_INSIDE: f64 = 0.8;
+
 /// Shorter sides are noise between two walls, in metres.
 const MIN_SIDE_M: f64 = 0.18;
 
@@ -82,6 +90,8 @@ pub struct Found {
 pub enum NoRoom {
     /// The user has to look around more.
     NotEnoughSeen,
+    /// Only furniture and floor were seen. Walls are recognised above them.
+    LookHigher,
     /// The walls do not form a closed room.
     NotClosed,
 }
@@ -90,6 +100,7 @@ impl fmt::Display for NoRoom {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::NotEnoughSeen => write!(f, "too little of the room was seen"),
+            Self::LookHigher => write!(f, "nothing was seen above the furniture"),
             Self::NotClosed => write!(f, "the walls do not form a closed room"),
         }
     }
@@ -107,6 +118,16 @@ pub fn find_room(map: &DepthMap, around: &Surroundings) -> Result<Found, NoRoom>
         .points()
         .filter(|(p, _)| (BAND_FROM_M..top).contains(&above(p.y)))
         .map(|(p, trust)| (DVec2::new(p.x, p.z), trust));
+    let (low, high) = map
+        .points()
+        .fold((0.0, 0.0), |(low, high), (p, trust)| match above(p.y) {
+            h if h > BAND_FROM_M => (low, high + trust),
+            h if h > 0.15 => (low + trust, high),
+            _ => (low, high),
+        });
+    if low > 500.0 && high < low * LOOKED_UP {
+        return Err(NoRoom::LookHigher);
+    }
     let mut lines = find_lines(spots(band));
     for wall in &around.walls {
         if let Some(line) = Line::through(wall.from, wall.to)
@@ -142,6 +163,9 @@ pub fn find_room(map: &DepthMap, around: &Surroundings) -> Result<Found, NoRoom>
     };
     shape.check().map_err(|_| NoRoom::NotClosed)?;
     let corners = shape.corners;
+    if share_inside(&corners, map.path()) < WALKED_INSIDE {
+        return Err(NoRoom::NotClosed);
+    }
     let walls: Vec<_> = (0..sides.len())
         .map(|i| {
             let line = &lines[sides[i].line];
@@ -243,21 +267,7 @@ fn tidy(mut sides: Vec<Side>, lines: &[Line]) -> Vec<Side> {
 /// The height where a level surface covers a good part of the room.
 fn ceiling_above(map: &DepthMap, floor: f64, corners: &[DVec2]) -> Option<f64> {
     const LAYER_M: f64 = 0.04;
-    let n = corners.len();
-    let is_well_inside = |p: DVec2| {
-        let mut crossings = 0;
-        for i in 0..n {
-            let (a, b) = (corners[i], corners[(i + 1) % n]);
-            let t = ((p - a).dot(b - a) / a.distance_squared(b)).clamp(0.0, 1.0);
-            if p.distance(a + (b - a) * t) < 0.15 {
-                return false;
-            }
-            if (a.y > p.y) != (b.y > p.y) && p.x < a.x + (p.y - a.y) / (b.y - a.y) * (b.x - a.x) {
-                crossings += 1;
-            }
-        }
-        crossings % 2 == 1
-    };
+    let is_well_inside = |p: DVec2| is_inside(corners, p) && distance_to_edge(corners, p) > 0.15;
     let heights: Vec<_> = map
         .points()
         .filter(|(p, _)| p.y - floor > 1.9 && is_well_inside(DVec2::new(p.x, p.z)))
@@ -272,6 +282,49 @@ fn ceiling_above(map: &DepthMap, floor: f64, corners: &[DVec2]) -> Option<f64> {
         .map(|i| 1.9 + f64::from(i) * LAYER_M)
         .max_by(|a, b| trust(*a).total_cmp(&trust(*b)))?;
     let total = trust(best);
+    // A real ceiling is a thin layer. Blur is as dense a little above or below.
+    let around = [-4.0, -3.0, 3.0, 4.0].map(|i| trust(best + i * LAYER_M));
+    let is_thin = total > 2.0 * around.into_iter().fold(0.0, f64::max);
     // Well seen over a quarter of a square metre.
-    (total > 150.0).then(|| near(best).map(|(h, t)| h * t).sum::<f64>() / total)
+    (total > 150.0 && is_thin).then(|| near(best).map(|(h, t)| h * t).sum::<f64>() / total)
+}
+
+fn is_inside(corners: &[DVec2], p: DVec2) -> bool {
+    let n = corners.len();
+    let crossings = (0..n).filter(|&i| {
+        let (a, b) = (corners[i], corners[(i + 1) % n]);
+        (a.y > p.y) != (b.y > p.y) && p.x < a.x + (p.y - a.y) / (b.y - a.y) * (b.x - a.x)
+    });
+    crossings.count() % 2 == 1
+}
+
+fn distance_to_edge(corners: &[DVec2], p: DVec2) -> f64 {
+    let n = corners.len();
+    (0..n)
+        .map(|i| {
+            let (a, b) = (corners[i], corners[(i + 1) % n]);
+            let t = ((p - a).dot(b - a) / a.distance_squared(b)).clamp(0.0, 1.0);
+            p.distance(a + (b - a) * t)
+        })
+        .fold(f64::INFINITY, f64::min)
+}
+
+/// How much of the way lies in the room.
+fn share_inside(corners: &[DVec2], path: &[DVec2]) -> f64 {
+    let inside = path.iter().filter(|p| is_inside(corners, **p)).count();
+    inside as f64 / path.len().max(1) as f64
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_way_through_a_room_is_measured() {
+        let square = [(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0)].map(DVec2::from);
+        let path = [(1.0, 1.0), (0.5, 1.5), (1.9, 0.1), (3.0, 1.0)].map(DVec2::from);
+        assert!((share_inside(&square, &path) - 0.75).abs() < 1e-12);
+        assert_eq!(share_inside(&square, &[]), 0.0);
+        assert!((distance_to_edge(&square, DVec2::new(0.5, 1.0)) - 0.5).abs() < 1e-12);
+    }
 }

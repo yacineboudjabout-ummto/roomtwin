@@ -918,4 +918,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get autoNoDepth =>
       'لا تصل أي مسافات بعد. واصل الحركة أو حدّد الزوايا بدلًا من ذلك.';
+
+  @override
+  String get autoLookHigher => 'وجّه الهاتف إلى أعلى، نحو الجدران فوق الأثاث.';
 }

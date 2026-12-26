@@ -136,6 +136,14 @@ fn from_depth(path: &str, replay: &Replay) {
     println!("  {count} images, {} points", map.len());
     println!("  Upright surfaces: {}", around.walls.len());
     println!("  {}", describe(&map, &around));
+    if let Ok(found) = find_room(&map, &around) {
+        let corners: Vec<_> = found
+            .corners
+            .iter()
+            .map(|c| format!("[{:.3},{:.3}]", c.x, c.y))
+            .collect();
+        println!("  Corners in the phone's world: [{}]", corners.join(","));
+    }
 }
 
 fn describe(map: &DepthMap, around: &Surroundings) -> String {

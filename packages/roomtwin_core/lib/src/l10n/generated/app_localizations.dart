@@ -1698,6 +1698,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No distances are arriving yet. Keep moving, or mark corners instead.'**
   String get autoNoDepth;
+
+  /// No description provided for @autoLookHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the phone higher, at the walls above the furniture.'**
+  String get autoLookHigher;
 }
 
 class _AppLocalizationsDelegate

@@ -266,3 +266,37 @@ fn a_long_messy_scan_still_has_room_for_the_last_wall() {
     let found = find_room(&map, &on_the_floor()).unwrap();
     assert_matches(&world, &found, 0.1);
 }
+
+#[test]
+fn a_phone_held_too_low_is_told_to_look_higher() {
+    let mut world = World::new(&BEDROOM);
+    let mut map = DepthMap::new();
+    for step in 0..40 {
+        let angle = f64::from(step) * 0.157;
+        let eye = DVec3::new(0.3 + 0.04 * f64::from(step), 0.0, -0.5);
+        let ahead = DVec3::new(angle.cos(), -0.75, angle.sin());
+        world.look(&mut map, eye, eye + ahead);
+    }
+    assert_eq!(find_room(&map, &on_the_floor()), Err(NoRoom::LookHigher));
+}
+
+#[test]
+fn a_blurry_ceiling_is_not_given_a_height() {
+    // Seen only from a slant and with much noise, as on a real phone.
+    let mut world = World::new(&BEDROOM);
+    world.ceiling = 3.0;
+    world.noise = 0.03;
+    let mut map = world.walk(&[]);
+    for step in 0..60 {
+        let angle = f64::from(step) * 0.21;
+        let eye = DVec3::new(0.3 + 0.03 * f64::from(step), 0.0, -0.5);
+        let ahead = DVec3::new(angle.cos(), 0.25, angle.sin());
+        world.look(&mut map, eye, eye + ahead);
+    }
+    if let Ok(found) = find_room(&map, &on_the_floor()) {
+        assert!(
+            found.ceiling.is_none_or(|c| (c - 3.0).abs() < 0.05),
+            "{found:?}"
+        );
+    }
+}

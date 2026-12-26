@@ -47,5 +47,6 @@ enum EngineProblem {
   itemSizeOutOfRange,
   scanUnfinished,
   notEnoughSeen,
+  lookHigher,
   wallsNotClosed,
 }

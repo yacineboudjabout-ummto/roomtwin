@@ -1793,7 +1793,8 @@ impl SseDecode for crate::api::failure::EngineProblem {
             13 => crate::api::failure::EngineProblem::ItemSizeOutOfRange,
             14 => crate::api::failure::EngineProblem::ScanUnfinished,
             15 => crate::api::failure::EngineProblem::NotEnoughSeen,
-            16 => crate::api::failure::EngineProblem::WallsNotClosed,
+            16 => crate::api::failure::EngineProblem::LookHigher,
+            17 => crate::api::failure::EngineProblem::WallsNotClosed,
             _ => unreachable!("Invalid variant for EngineProblem: {}", inner),
         };
     }
@@ -3131,7 +3132,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::failure::EngineProblem {
             Self::ItemSizeOutOfRange => 13.into_dart(),
             Self::ScanUnfinished => 14.into_dart(),
             Self::NotEnoughSeen => 15.into_dart(),
-            Self::WallsNotClosed => 16.into_dart(),
+            Self::LookHigher => 16.into_dart(),
+            Self::WallsNotClosed => 17.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -3951,7 +3953,8 @@ impl SseEncode for crate::api::failure::EngineProblem {
                 crate::api::failure::EngineProblem::ItemSizeOutOfRange => 13,
                 crate::api::failure::EngineProblem::ScanUnfinished => 14,
                 crate::api::failure::EngineProblem::NotEnoughSeen => 15,
-                crate::api::failure::EngineProblem::WallsNotClosed => 16,
+                crate::api::failure::EngineProblem::LookHigher => 16,
+                crate::api::failure::EngineProblem::WallsNotClosed => 17,
                 _ => {
                     unimplemented!("");
                 }

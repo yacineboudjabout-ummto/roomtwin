@@ -937,4 +937,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get autoNoDepth =>
       'Aucune distance ne parvient encore. Continuez à bouger ou marquez les coins.';
+
+  @override
+  String get autoLookHigher =>
+      'Visez plus haut, les murs au-dessus des meubles.';
 }

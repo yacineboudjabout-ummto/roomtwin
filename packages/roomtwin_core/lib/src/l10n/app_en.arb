@@ -502,5 +502,6 @@
   "wallIsRight": "It is right",
   "guessedWallsHint": "Dashed walls are guesses. Tap one to check it.",
   "guessedMark": "guess",
-  "autoNoDepth": "No distances are arriving yet. Keep moving, or mark corners instead."
+  "autoNoDepth": "No distances are arriving yet. Keep moving, or mark corners instead.",
+  "autoLookHigher": "Point the phone higher, at the walls above the furniture."
 }

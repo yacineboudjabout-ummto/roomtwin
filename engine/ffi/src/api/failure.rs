@@ -23,6 +23,7 @@ pub enum EngineProblem {
     ItemSizeOutOfRange,
     ScanUnfinished,
     NotEnoughSeen,
+    LookHigher,
     WallsNotClosed,
 }
 
@@ -89,6 +90,7 @@ impl From<NoRoom> for EngineFailure {
         Self {
             problem: match error {
                 NoRoom::NotEnoughSeen => EngineProblem::NotEnoughSeen,
+                NoRoom::LookHigher => EngineProblem::LookHigher,
                 NoRoom::NotClosed => EngineProblem::WallsNotClosed,
             },
             detail: error.to_string(),

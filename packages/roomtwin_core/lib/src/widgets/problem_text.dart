@@ -20,5 +20,6 @@ String problemText(AppLocalizations l10n, EngineProblem problem) =>
       EngineProblem.itemSizeOutOfRange => l10n.problemItemSize,
       EngineProblem.scanUnfinished => l10n.problemScanUnfinished,
       EngineProblem.notEnoughSeen => l10n.problemNotEnoughSeen,
+      EngineProblem.lookHigher => l10n.autoLookHigher,
       EngineProblem.wallsNotClosed => l10n.problemWallsNotClosed,
     };

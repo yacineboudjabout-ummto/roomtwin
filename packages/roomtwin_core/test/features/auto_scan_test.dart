@@ -219,4 +219,18 @@ void main() {
     );
     expect(find.text('Too dark. Turn on a light.'), findsOneWidget);
   });
+
+  testWidgets('a phone held too low is told to look higher', (tester) async {
+    var problem = EngineProblem.lookHigher;
+    final (_, scanner) = await open(
+      tester,
+      (_) async => throw EngineFailure(problem: problem, detail: 'test'),
+    );
+    await walk(tester, scanner);
+    const text = 'Point the phone higher, at the walls above the furniture.';
+    expect(find.text(text), findsOneWidget);
+    problem = EngineProblem.notEnoughSeen;
+    await walk(tester, scanner);
+    expect(find.text(text), findsNothing);
+  });
 }
