@@ -90,6 +90,31 @@ pub fn sun_enters(room: &RoomShape, windows: &[usize], from: DVec3, along: DVec3
             })
 }
 
+/// The way of the sun on one day, seen from a room. Working it out takes much
+/// longer than using it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SunCourse {
+    step: u32,
+    /// Minute, height above the horizon, and direction.
+    moments: Vec<(u32, f64, DVec3)>,
+}
+
+impl SunCourse {
+    /// Looks at the sun every `step` minutes. `heading` is the compass direction
+    /// of the top of the plan.
+    pub fn new(heading: f64, place: Place, day: Day, step: u32) -> Result<Self, NoSun> {
+        let step = step.max(1);
+        let moments = (0..=day.minutes)
+            .step_by(step as usize)
+            .map(|minute| {
+                let at = sun_position(day.starts + f64::from(minute) * 60.0, place)?;
+                Ok((minute, at.elevation, towards(at, heading)))
+            })
+            .collect::<Result<_, NoSun>>()?;
+        Ok(Self { step, moments })
+    }
+}
+
 /// All times on one day at which light disturbs a screen, for every item that
 /// has one. `heading` is the compass direction of the top of the plan.
 pub fn glare(
@@ -100,11 +125,18 @@ pub fn glare(
     place: Place,
     day: Day,
 ) -> Result<Vec<Glare>, NoSun> {
-    let mut sun = Vec::new();
-    for minute in (0..=day.minutes).step_by(STEP_MIN as usize) {
-        let at = sun_position(day.starts + f64::from(minute) * 60.0, place)?;
-        sun.push((minute, at.elevation, towards(at, heading)));
-    }
+    let course = SunCourse::new(heading, place, day, STEP_MIN)?;
+    Ok(glare_along(room, windows, items, &course))
+}
+
+/// Like [`glare`], for a way of the sun that is already known.
+pub fn glare_along(
+    room: &RoomShape,
+    windows: &[usize],
+    items: &[Item],
+    course: &SunCourse,
+) -> Vec<Glare> {
+    let sun = &course.moments;
     let mut found = Vec::new();
     for (index, item) in items.iter().enumerate() {
         let Some(screen) = screen_of(item) else {
@@ -131,7 +163,7 @@ pub fn glare(
         let sunlit = sun
             .iter()
             .map(|(m, up, along)| (*m, *up > 0.0 && is_sunlit(*along)));
-        for (from, to) in periods(sunlit) {
+        for (from, to) in periods(sunlit, course.step) {
             found.push(Glare {
                 item: index,
                 kind: GlareKind::DirectSun,
@@ -142,7 +174,7 @@ pub fn glare(
         let bright = sun
             .iter()
             .map(|(m, up, _)| (*m, mirrors_window && *up > BRIGHT_SKY));
-        for (from, to) in periods(bright) {
+        for (from, to) in periods(bright, course.step) {
             found.push(Glare {
                 item: index,
                 kind: GlareKind::Reflection,
@@ -151,19 +183,19 @@ pub fn glare(
             });
         }
     }
-    Ok(found)
+    found
 }
 
 /// Joins moments that follow each other. A single moment lasts one step.
-fn periods(moments: impl Iterator<Item = (u32, bool)>) -> Vec<(u32, u32)> {
+fn periods(moments: impl Iterator<Item = (u32, bool)>, step: u32) -> Vec<(u32, u32)> {
     let mut found: Vec<(u32, u32)> = Vec::new();
     for (minute, is_on) in moments {
         if !is_on {
             continue;
         }
         match found.last_mut() {
-            Some(last) if last.1 == minute => last.1 = minute + STEP_MIN,
-            _ => found.push((minute, minute + STEP_MIN)),
+            Some(last) if last.1 == minute => last.1 = minute + step,
+            _ => found.push((minute, minute + step)),
         }
     }
     found

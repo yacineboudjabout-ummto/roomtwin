@@ -600,6 +600,13 @@ dependencies = [
 [[package]]
 name = "layout"
 version = "0.1.0"
+dependencies = [
+ "furniture",
+ "geometry",
+ "glam",
+ "proptest",
+ "sun",
+]
 
 [[package]]
 name = "lazy_static"

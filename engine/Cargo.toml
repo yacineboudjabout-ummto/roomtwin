@@ -12,6 +12,7 @@ publish = false
 capture = { path = "capture" }
 geometry = { path = "geometry" }
 furniture = { path = "furniture" }
+layout = { path = "layout" }
 sun = { path = "sun" }
 solar-positioning = { version = "=0.8.1", default-features = false, features = ["std"] }
 reconstruct = { path = "reconstruct" }
