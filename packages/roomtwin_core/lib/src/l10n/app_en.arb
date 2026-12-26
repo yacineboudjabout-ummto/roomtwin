@@ -503,5 +503,141 @@
   "guessedWallsHint": "Dashed walls are guesses. Tap one to check it.",
   "guessedMark": "guess",
   "autoNoDepth": "No distances are arriving yet. Keep moving, or mark corners instead.",
-  "autoLookHigher": "Point the phone higher, at the walls above the furniture."
+  "autoLookHigher": "Point the phone higher, at the walls above the furniture.",
+  "problemNoSuchPlace": "This place does not exist. Latitude goes from -90 to 90, longitude from -180 to 180.",
+  "north": "north",
+  "northEast": "north-east",
+  "east": "east",
+  "southEast": "south-east",
+  "south": "south",
+  "southWest": "south-west",
+  "west": "west",
+  "northWest": "north-west",
+  "lightUnknownTitle": "See real sunlight",
+  "lightUnknownBody": "RoomTwin needs to know where the room is and which way it faces.",
+  "setPlace": "Set the place",
+  "setDirection": "Set the direction",
+  "ownPlace": "Typed place",
+  "planTopFaces": "Top of plan: {direction}",
+  "@planTopFaces": {
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "sunAt": "Sun {degrees}° high, in the {direction}",
+  "@sunAt": {
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "twilight": "Twilight",
+  "sunIsDown": "The sun is down",
+  "morning": "Morning",
+  "noon": "Noon",
+  "evening": "Evening",
+  "night": "Night",
+  "glareSun": "Sun on {screen}: {times}",
+  "@glareSun": {
+    "placeholders": {
+      "screen": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "glareReflection": "A window is mirrored in {screen}: {times}",
+  "@glareReflection": {
+    "placeholders": {
+      "screen": {
+        "type": "String"
+      },
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "glareSunHere": "Direct sun on the screen: {times}",
+  "@glareSunHere": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "glareReflectionHere": "A window is mirrored in the screen: {times}",
+  "@glareReflectionHere": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "fromTo": "{from} to {to}",
+  "@fromTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "whereIsRoom": "Where is this room?",
+  "searchCity": "City",
+  "cityHelp": "Pick the nearest city. RoomTwin does not use your location.",
+  "noCity": "No such city in the list",
+  "typeCoordinates": "Type coordinates",
+  "pickCity": "Pick a city",
+  "latitude": "Latitude",
+  "longitude": "Longitude",
+  "coordinatesHelp": "In degrees. South and west are negative. Times follow the clock of this phone.",
+  "whichWay": "Which way does the room face?",
+  "lookAtWall": "Look straight at this wall",
+  "directionHelp": "Set the direction you look in, or use the compass.",
+  "useCompass": "Use the compass",
+  "holdDirection": "Keep this direction",
+  "compassHelp": "Hold the phone flat, its top towards the wall. Keep away from metal. Compasses are often wrong indoors, so compare with a map.",
+  "noCompass": "This phone has no working compass. Set the direction by hand.",
+  "changeLight": "Change light",
+  "lightOn": "Light on",
+  "brightness": "Brightness: {lumens} lumens",
+  "@brightness": {
+    "placeholders": {
+      "lumens": {
+        "type": "int"
+      }
+    }
+  },
+  "warmth": "White: {kelvin} K",
+  "@warmth": {
+    "placeholders": {
+      "kelvin": {
+        "type": "int"
+      }
+    }
+  },
+  "lightColor": "Colour",
+  "stripPlace": "Stick it",
+  "stripDesk": "Behind the desk",
+  "stripScreen": "Behind the screen",
+  "stripCeiling": "Along the ceiling",
+  "noDeskOrScreen": "Add a desk or a screen first.",
+  "colorWhite": "White",
+  "colorRed": "Red",
+  "colorOrange": "Orange",
+  "colorGreen": "Green",
+  "colorTurquoise": "Turquoise",
+  "colorBlue": "Blue",
+  "colorPurple": "Purple",
+  "colorPink": "Pink"
 }

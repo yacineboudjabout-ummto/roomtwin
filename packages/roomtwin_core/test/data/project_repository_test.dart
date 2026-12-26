@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roomtwin_core/src/data/app_database.dart';
 import 'package:roomtwin_core/src/data/project_repository.dart';
 import 'package:roomtwin_core/src/model/design.dart';
+import 'package:roomtwin_core/src/model/item.dart';
 
 import '../support/rooms.dart';
 
@@ -21,6 +22,8 @@ void main() {
     final room = rectangularRoom().copyWith(
       typedWalls: {1, 2},
       guessedWalls: {3},
+      heading: 1.2,
+      place: (latitude: 36.75, longitude: 3.06, cityId: 'algiers'),
     );
     final id = await repository.create(name: 'Bedroom', room: room);
 
@@ -178,5 +181,31 @@ void main() {
     final id = await repository.create(name: 'A', room: rectangularRoom());
     await repository.rename(id, 'Office');
     expect((await repository.watchProject(id).first)!.name, 'Office');
+  });
+
+  test('the light of a lamp is kept, and untouched lamps stay so', () async {
+    const size = ItemSize(width: 0.2, depth: 0.2, height: 0.5);
+    const items = [
+      Item(catalogId: 'lamp-desk', size: size),
+      Item(
+        catalogId: 'led-strip',
+        size: size,
+        light: ItemLight(
+          lumens: 300,
+          kelvin: 4000,
+          color: 0xFF3366FF,
+          isOn: false,
+        ),
+      ),
+      Item(
+        catalogId: 'lamp-floor',
+        size: size,
+        light: ItemLight(lumens: 900, kelvin: 2700),
+      ),
+    ];
+    final room = rectangularRoom();
+    final id = await repository.create(name: 'A', room: room);
+    await repository.saveDesign(id, Design(room: room, items: items));
+    expect((await repository.loadDesign(id))!.items, items);
   });
 }

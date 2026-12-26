@@ -28,7 +28,7 @@ export 'generated/api/furniture.dart'
 rust.EngineFit checkFit(Design design, int index) => rust.checkFit(
   room: toEngineRoom(design.room),
   doors: _doors(design.room),
-  items: _toRust(design.items),
+  items: toEngineItems(design.items),
   index: index,
   accuracy: _accuracy(design.room),
 );
@@ -58,7 +58,7 @@ bool needsDelivery(Item item) => switch (kindOf(item.catalogId)) {
   final added = rust.addItem(
     room: toEngineRoom(design.room),
     doors: _doors(design.room),
-    items: _toRust(design.items),
+    items: toEngineItems(design.items),
     item: _itemToRust(item),
   );
   return (
@@ -80,7 +80,7 @@ bool needsDelivery(Item item) => switch (kindOf(item.catalogId)) {
 }) {
   final placed = rust.placeItem(
     room: toEngineRoom(design.room),
-    items: _toRust(design.items),
+    items: toEngineItems(design.items),
     index: index,
     to: rust.FloorPoint(x: x, z: z),
     tolerance: tolerance,
@@ -97,7 +97,7 @@ Design turnItem(Design design, int index, int turns) => design.copyWith(
     design.items,
     rust.turnItem(
       room: toEngineRoom(design.room),
-      items: _toRust(design.items),
+      items: toEngineItems(design.items),
       index: index,
       turns: turns,
     ),
@@ -110,7 +110,7 @@ Design resizeItem(Design design, int index, ItemSize size) => design.copyWith(
     design.items,
     rust.resizeItem(
       room: toEngineRoom(design.room),
-      items: _toRust(design.items),
+      items: toEngineItems(design.items),
       index: index,
       width: size.width,
       depth: size.depth,
@@ -123,7 +123,7 @@ Design resizeItem(Design design, int index, ItemSize size) => design.copyWith(
 Design removeItem(Design design, int index) => design.copyWith(
   items: _fromRust(
     [...design.items]..removeAt(index),
-    rust.removeItem(items: _toRust(design.items), index: index),
+    rust.removeItem(items: toEngineItems(design.items), index: index),
   ),
 );
 
@@ -132,7 +132,7 @@ int? pickItem(
   List<Item> items,
   rust.EngineVector eye,
   rust.EngineVector direction,
-) => rust.pickItem(items: _toRust(items), eye: eye, direction: direction);
+) => rust.pickItem(items: toEngineItems(items), eye: eye, direction: direction);
 
 List<rust.EngineItemMesh> buildItemMeshes(
   rust.EngineItemKind kind,
@@ -197,7 +197,7 @@ rust.EngineItem _itemToRust(Item item) => rust.EngineItem(
   locked: item.locked,
 );
 
-List<rust.EngineItem> _toRust(List<Item> items) => [
+List<rust.EngineItem> toEngineItems(List<Item> items) => [
   for (final item in items) _itemToRust(item),
 ];
 

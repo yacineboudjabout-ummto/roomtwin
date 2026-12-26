@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart' hide View;
 import 'package:roomtwin_core/roomtwin_core.dart';
 // Ambient light without an image file is not in Thermion's public API yet. The
@@ -19,8 +21,8 @@ class ThermionSceneRenderer implements SceneRenderer {
     await viewer.setShadowType(ShadowType.PCF);
     await viewer.setAntiAliasing(false, true, false);
     // Filament's default imitates film and tints whites. People judge colours
-    // here, so this one keeps them as they are.
-    final toneMapper = await ToneMapper.linear(FilamentApp.instance!);
+    // here, so this one keeps them, and only softens what is too bright.
+    final toneMapper = await ToneMapper.pbrNeutral(FilamentApp.instance!);
     final builder = await viewer.view.createColorGradingBuilder();
     final grading = await builder.toneMapper(toneMapper).build();
     await builder.dispose();
@@ -34,6 +36,13 @@ class ThermionSceneRenderer implements SceneRenderer {
   final _objects = <SceneObjectId, _PlacedMesh>{};
   var _nextId = 0;
   ThermionEntity? _sun;
+  final _lamps = <ThermionEntity>[];
+  var _quality = SceneQuality.full;
+  double _exposure = _normalLux;
+
+  /// Filament's own exposure, f/16 at 1/125 s and ISO 100, shows a white wall
+  /// in this many lux as white.
+  static const double _normalLux = 32000;
 
   @override
   Widget buildView() => ThermionWidget(viewer: _viewer);
@@ -63,7 +72,11 @@ class ThermionSceneRenderer implements SceneRenderer {
     await asset.setReceiveShadows(!hidden);
     if (transform != null) await asset.setTransform(transform);
     final id = SceneObjectId(_nextId++);
-    _objects[id] = (asset: asset, material: material.materialInstance);
+    _objects[id] = (
+      asset: asset,
+      material: material.materialInstance,
+      look: material,
+    );
     return id;
   }
 
@@ -94,6 +107,7 @@ class ThermionSceneRenderer implements SceneRenderer {
           colorTemperature: sun.kelvin,
         ),
       );
+      await _setShadows();
     } else {
       // Changed in place, so the time slider stays smooth.
       final d = sun.direction;
@@ -126,6 +140,88 @@ class ThermionSceneRenderer implements SceneRenderer {
     } finally {
       calloc.free(values);
     }
+  }
+
+  Future<void> _setShadows() async {
+    final sun = _sun;
+    if (sun == null) return;
+    await FilamentApp.instance!.lightManager.setShadowOptions(
+      sun,
+      ShadowOptions(mapSize: _quality == SceneQuality.full ? 2048 : 1024),
+    );
+  }
+
+  @override
+  Future<void> setLamps(List<LampLight> lamps) async {
+    final manager = FilamentApp.instance!.lightManager;
+    while (_lamps.length > lamps.length) {
+      await _viewer.removeLight(_lamps.removeLast());
+    }
+    for (final (index, lamp) in lamps.indexed) {
+      final (:red, :green, :blue) = lamp.color;
+      if (index == _lamps.length) {
+        _lamps.add(
+          await _viewer.addDirectLight(
+            DirectLight.point(
+              color: LinearColor(red, green, blue),
+              intensity: lamp.lumens,
+              position: lamp.position,
+              falloffRadius: 8,
+            ),
+          ),
+        );
+      } else {
+        final p = lamp.position;
+        manager
+          ..setPosition(_lamps[index], p.x, p.y, p.z)
+          ..setColor(_lamps[index], red, green, blue)
+          ..setIntensity(_lamps[index], lamp.lumens);
+      }
+    }
+  }
+
+  @override
+  Future<void> setExposure(double lux) async {
+    _exposure = lux;
+    final camera = await _viewer.getActiveCamera();
+    // Only their combination matters here: nothing moves or is out of focus.
+    await camera.setExposure(16, 1 / 125 * _normalLux / lux, 100);
+  }
+
+  @override
+  Future<void> setGlow(
+    SceneObjectId id,
+    LinearRgb color,
+    double strength,
+  ) async {
+    // Brightness is in candela per square metre: a white wall sends back its
+    // light in all directions, which divides it by pi.
+    final nits = strength * _exposure / math.pi;
+    await _find(id).look.setEmissiveFactor(
+      color.red * nits,
+      color.green * nits,
+      color.blue * nits,
+      1,
+    );
+  }
+
+  @override
+  Future<void> setQuality(SceneQuality quality) async {
+    _quality = quality;
+    await _viewer.setBloom(quality == SceneQuality.full, 0.12);
+    await _setShadows();
+  }
+
+  @override
+  Future<Duration?> frameTime() async {
+    final frames = await FilamentApp.instance!.getFrameInfoHistory(count: 16);
+    final starts = [for (final frame in frames) ?frame.beginFrameInNanos]
+      ..sort();
+    if (starts.length < 8) return null;
+    final gaps = [
+      for (var i = 1; i < starts.length; i++) starts[i] - starts[i - 1],
+    ]..sort();
+    return Duration(microseconds: gaps[gaps.length ~/ 2] ~/ 1000);
   }
 
   @override
@@ -168,4 +264,5 @@ class ThermionSceneRenderer implements SceneRenderer {
 typedef _PlacedMesh = ({
   ThermionAsset<Object?> asset,
   MaterialInstance<Object?> material,
+  UbershaderMaterialInstance look,
 });

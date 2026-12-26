@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:vector_math/vector_math_64.dart' show Matrix4, Vector3;
 
+import 'linear_color.dart';
 import 'scene_mesh.dart';
 
 /// The sun as a directional light.
@@ -31,6 +32,23 @@ class AmbientLight {
   final Vector3 gradient;
 }
 
+/// A small lamp that shines in all directions.
+@immutable
+class LampLight {
+  const LampLight({
+    required this.position,
+    required this.lumens,
+    required this.color,
+  });
+
+  final Vector3 position;
+  final double lumens;
+  final LinearRgb color;
+}
+
+/// How much the renderer may do. Weak phones get less.
+enum SceneQuality { full, reduced }
+
 /// Identifies one mesh placed in the scene.
 extension type const SceneObjectId(int value) {}
 
@@ -47,6 +65,21 @@ abstract interface class SceneRenderer {
   /// Sets or replaces the sun. Null means night.
   Future<void> setSun(SunLight? sun);
   Future<void> setAmbient(AmbientLight light);
+
+  /// Replaces all lamps.
+  Future<void> setLamps(List<LampLight> lamps);
+
+  /// Light of this many lux looks normally bright. More is brighter, less is
+  /// darker.
+  Future<void> setExposure(double lux);
+
+  /// Lets a surface shine by itself, as bright as [strength] times a white
+  /// wall in normal light. Black turns it off. It lights nothing else.
+  Future<void> setGlow(SceneObjectId id, LinearRgb color, double strength);
+  Future<void> setQuality(SceneQuality quality);
+
+  /// Average time the last frames took, or null when it is not known.
+  Future<Duration?> frameTime();
   Future<void> setBackground(Color color);
 
   /// Draws continuously while true. Off when the view is hidden, to save

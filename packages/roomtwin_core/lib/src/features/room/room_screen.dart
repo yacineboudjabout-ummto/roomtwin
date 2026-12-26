@@ -9,10 +9,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/providers.dart';
 import '../../editor/room_editor.dart';
 import '../../engine/furniture_engine.dart';
+import '../../engine/light_engine.dart';
 import '../../engine/room_engine.dart';
 import '../../engine/scan_engine.dart';
 import '../../furniture/catalog.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../light/compass.dart';
+import '../../light/lamps.dart';
+import '../../light/room_day.dart';
+import '../../light/strip_place.dart';
 import '../../model/design.dart';
 import '../../model/item.dart';
 import '../../model/room.dart';
@@ -27,6 +32,10 @@ import '../../widgets/measure_text.dart';
 import '../../widgets/message_view.dart';
 import '../../widgets/problem_text.dart';
 import '../../widgets/run_and_report.dart';
+import '../light/direction_sheet.dart';
+import '../light/lamp_sheet.dart';
+import '../light/light_panel.dart';
+import '../light/place_sheet.dart';
 import 'catalog_sheet.dart';
 import 'item_panel.dart';
 import 'item_sheet.dart';
@@ -55,6 +64,11 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
   bool _sceneOpened = false;
   bool _dragging = false;
   PlanTarget? _selected;
+
+  /// The time shown in 3D. Null until a room is loaded.
+  ValueNotifier<RoomMoment>? _moment;
+  RoomDay? _day;
+  ({Design design, RoomDay day, List<EngineGlare> found})? _glare;
 
   /// The furniture while a finger moves it. Saved when the finger lifts.
   ({Design start, Design now, int index, bool snapped, bool overlaps})? _held;
@@ -227,6 +241,9 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
       setState(() => _selected = null);
       await _applyDesignAndTell((d) => removeItem(d, index));
     },
+    changeLight: lightOf(design.items[index]) == null
+        ? null
+        : () => _changeLight(design, index),
   );
 
   /// The same panel as in the dock, for the list.
@@ -252,12 +269,14 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
           index: index,
           fit: checkFit(design, index),
           onMeasureWall: _measureWall,
+          glare: _glareWords(design, index),
           actions: ItemActions(
             editSize: actions.editSize,
             rotate: actions.rotate,
             toggleLock: actions.toggleLock,
             duplicate: () => closeAnd(actions.duplicate),
             remove: () => closeAnd(actions.remove),
+            changeLight: actions.changeLight,
           ),
         );
       },
@@ -404,6 +423,114 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
     );
   }
 
+  // Light
+
+  /// The shown day in this room. Worked out again only when something changed.
+  RoomDay? _dayOf(Room room) {
+    final moment = _moment ??= ValueNotifier(nowIn(room))
+      ..addListener(_onMoment);
+    final known = _day;
+    if (known != null &&
+        known.day == moment.value.day &&
+        known.room.heading == room.heading &&
+        known.room.latitude == room.latitude &&
+        known.room.longitude == room.longitude &&
+        known.room.cityId == room.cityId) {
+      return known;
+    }
+    return _day = RoomDay.of(room, moment.value.day);
+  }
+
+  /// The slider only concerns the 3D view, but another day concerns everything.
+  void _onMoment() {
+    if (_day?.day != _moment?.value.day) setState(() {});
+  }
+
+  List<EngineGlare> _glareIn(Design design, RoomDay? day) {
+    if (day == null) return const [];
+    final known = _glare;
+    if (known != null && known.design == design && known.day == day) {
+      return known.found;
+    }
+    final found = day.glare(design);
+    _glare = (design: design, day: day, found: found);
+    return found;
+  }
+
+  List<String> _glareWords(Design design, int item) {
+    final day = _dayOf(design.room);
+    if (day == null) return const [];
+    final l10n = AppLocalizations.of(context);
+    final times = <EngineGlareKind, List<String>>{};
+    for (final glare in _glareIn(design, day)) {
+      if (glare.item != item) continue;
+      (times[glare.kind] ??= []).add(glareTimes(context, day, glare));
+    }
+    return [
+      for (final MapEntry(key: kind, value: times) in times.entries)
+        kind == EngineGlareKind.directSun
+            ? l10n.glareSunHere(times.join(', '))
+            : l10n.glareReflectionHere(times.join(', ')),
+    ];
+  }
+
+  Future<void> _setPlace(Room room) => showPlaceSheet(
+    context,
+    room: room,
+    onSave: (place) async {
+      // Asks the engine first, so a place that does not exist is never saved.
+      final problem = await _apply((room) {
+        skyAt(
+          unixSeconds: 0,
+          latitude: place.latitude,
+          longitude: place.longitude,
+          heading: 0,
+        );
+        return room.copyWith(place: place);
+      });
+      if (problem == null && mounted) {
+        final now = nowIn(room.copyWith(place: place));
+        _moment?.value = now;
+      }
+      return problem;
+    },
+  );
+
+  Future<void> _setDirection(Room room) => showDirectionSheet(
+    context,
+    room: room,
+    onSave: (heading) => _apply((room) => room.copyWith(heading: heading)),
+  );
+
+  Future<void> _changeLight(Design design, int index) {
+    final l10n = AppLocalizations.of(context);
+    return showLampSheet(
+      context,
+      name: itemName(l10n, design.items[index]),
+      item: design.items[index],
+      onChanged: (light) => _applyDesign(
+        (d) => d.copyWith(
+          items: [...d.items]..[index] = d.items[index].copyWith(light: light),
+        ),
+      ),
+      onPlaced: (place) async {
+        var found = true;
+        final problem = await _applyDesign((d) {
+          final placed = placeStrip(d, index, place);
+          found = placed != null;
+          return placed ?? d;
+        });
+        return found ? problem : l10n.noDeskOrScreen;
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _moment?.dispose();
+    super.dispose();
+  }
+
   static Room _checked(Room room) {
     checkRoom(room);
     return room;
@@ -497,6 +624,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
       _ => null,
     };
     final format = MeasureFormat.watch(context, ref);
+    final day = _dayOf(room);
     return Column(
       children: [
         Expanded(
@@ -518,6 +646,8 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
               if (_sceneOpened)
                 RoomSceneView(
                   design: design,
+                  day: day,
+                  moment: _moment!,
                   active: _mode == _RoomMode.scene,
                   selectedItem: selectedItem,
                   hasConflict:
@@ -622,6 +752,8 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
       final target => target,
     };
     switch (selected) {
+      case null when _mode == _RoomMode.scene:
+        return _sceneDock(design);
       case null:
         return _DockPart(
           label: l10n.floorArea,
@@ -635,8 +767,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
               l10n.guessedWallsHint,
             _ when _needsTape(room) => l10n.measureOneWallHint,
             _RoomMode.plan => l10n.planHint,
-            _RoomMode.scene => l10n.sceneHint,
-            _RoomMode.list => null,
+            _RoomMode.scene || _RoomMode.list => null,
           },
           actions: {
             if (_needsTape(room))
@@ -650,6 +781,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
           index: index,
           fit: fits[index],
           onMeasureWall: _measureWall,
+          glare: _glareWords(design, index),
           actions: _itemActions(design, index),
           isDragging: _held != null,
         );
@@ -696,6 +828,36 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
           },
         );
     }
+  }
+
+  Widget _sceneDock(Design design) {
+    final l10n = AppLocalizations.of(context);
+    final day = _dayOf(design.room);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LightPanel(
+          design: design,
+          day: day,
+          glare: _glareIn(design, day),
+          moment: _moment!,
+          onPlace: () => unawaited(_setPlace(design.room)),
+          onDirection: () => unawaited(_setDirection(design.room)),
+        ),
+        if (day == null) ...[
+          const SizedBox(height: Gap.s),
+          Text(l10n.sceneHint, style: Theme.of(context).textTheme.bodySmall),
+        ],
+        const SizedBox(height: Gap.s),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton(
+            onPressed: () => unawaited(_chooseItem()),
+            child: Text(l10n.addItem),
+          ),
+        ),
+      ],
+    );
   }
 
   Future<void> _rename(String name) => showNameSheet(

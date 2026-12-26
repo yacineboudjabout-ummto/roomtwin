@@ -13,6 +13,7 @@ export 'src/engine/scan_engine.dart'
         ScanReport,
         ScanTracking,
         ScanUpright;
+export 'src/light/compass.dart' show Compass;
 export 'src/rendering/linear_color.dart';
 export 'src/rendering/scene_mesh.dart';
 export 'src/rendering/scene_renderer.dart';

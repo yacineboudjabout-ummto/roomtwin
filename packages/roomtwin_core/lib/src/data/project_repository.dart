@@ -141,6 +141,10 @@ class ProjectRepository {
             zM: item.z,
             rotationRad: item.rotation,
             locked: Value(item.locked),
+            lumens: Value(item.light?.lumens),
+            kelvin: Value(item.light?.kelvin),
+            lightColor: Value(item.light?.color),
+            lightOn: Value(item.light?.isOn),
           ),
       ]),
     );
@@ -167,6 +171,15 @@ class ProjectRepository {
           z: row.zM,
           rotation: row.rotationRad,
           locked: row.locked,
+          light: switch ((row.lumens, row.kelvin)) {
+            (final lumens?, final kelvin?) => ItemLight(
+              lumens: lumens,
+              kelvin: kelvin,
+              color: row.lightColor,
+              isOn: row.lightOn ?? true,
+            ),
+            _ => null,
+          },
         ),
     ];
   }
@@ -217,6 +230,7 @@ class ProjectRepository {
         headingRad: Value(room.heading),
         latitude: Value(room.latitude),
         longitude: Value(room.longitude),
+        cityId: Value(room.cityId),
       );
 
   Future<void> _insertParts(int roomId, Room room) => _db.batch((batch) {
@@ -292,6 +306,7 @@ class ProjectRepository {
       heading: row.headingRad,
       latitude: row.latitude,
       longitude: row.longitude,
+      cityId: row.cityId,
     );
   }
 }

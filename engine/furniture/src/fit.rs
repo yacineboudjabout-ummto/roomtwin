@@ -271,7 +271,9 @@ fn room_above(room: &RoomShape, items: &[Item], index: usize) -> (f64, bool) {
 }
 
 fn ignores(a: &Item, b: &Item) -> bool {
-    a.kind.lies_flat() || b.kind.lies_flat()
+    [a, b]
+        .iter()
+        .any(|item| item.kind.lies_flat() || item.kind.is_glued_on())
 }
 
 fn footprint(part: &Part) -> [DVec2; 4] {

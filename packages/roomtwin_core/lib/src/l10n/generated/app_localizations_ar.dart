@@ -921,4 +921,210 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get autoLookHigher => 'وجّه الهاتف إلى أعلى، نحو الجدران فوق الأثاث.';
+
+  @override
+  String get problemNoSuchPlace =>
+      'هذا المكان غير موجود. خط العرض من -90 إلى 90 وخط الطول من -180 إلى 180.';
+
+  @override
+  String get north => 'الشمال';
+
+  @override
+  String get northEast => 'الشمال الشرقي';
+
+  @override
+  String get east => 'الشرق';
+
+  @override
+  String get southEast => 'الجنوب الشرقي';
+
+  @override
+  String get south => 'الجنوب';
+
+  @override
+  String get southWest => 'الجنوب الغربي';
+
+  @override
+  String get west => 'الغرب';
+
+  @override
+  String get northWest => 'الشمال الغربي';
+
+  @override
+  String get lightUnknownTitle => 'شاهد ضوء الشمس الحقيقي';
+
+  @override
+  String get lightUnknownBody =>
+      'يحتاج RoomTwin إلى معرفة مكان الغرفة واتجاهها.';
+
+  @override
+  String get setPlace => 'حدّد المكان';
+
+  @override
+  String get setDirection => 'حدّد الاتجاه';
+
+  @override
+  String get ownPlace => 'مكان مكتوب';
+
+  @override
+  String planTopFaces(String direction) {
+    return 'أعلى المخطط: $direction';
+  }
+
+  @override
+  String sunAt(int degrees, String direction) {
+    return 'الشمس بارتفاع $degrees°، $direction';
+  }
+
+  @override
+  String get twilight => 'الشفق';
+
+  @override
+  String get sunIsDown => 'غربت الشمس';
+
+  @override
+  String get morning => 'صباحًا';
+
+  @override
+  String get noon => 'ظهرًا';
+
+  @override
+  String get evening => 'مساءً';
+
+  @override
+  String get night => 'ليلًا';
+
+  @override
+  String glareSun(String screen, String times) {
+    return 'الشمس على $screen: $times';
+  }
+
+  @override
+  String glareReflection(String screen, String times) {
+    return 'تنعكس نافذة في $screen: $times';
+  }
+
+  @override
+  String glareSunHere(String times) {
+    return 'شمس مباشرة على الشاشة: $times';
+  }
+
+  @override
+  String glareReflectionHere(String times) {
+    return 'تنعكس نافذة في الشاشة: $times';
+  }
+
+  @override
+  String fromTo(String from, String to) {
+    return 'من $from إلى $to';
+  }
+
+  @override
+  String get whereIsRoom => 'أين توجد هذه الغرفة؟';
+
+  @override
+  String get searchCity => 'المدينة';
+
+  @override
+  String get cityHelp => 'اختر أقرب مدينة. لا يستخدم RoomTwin موقعك.';
+
+  @override
+  String get noCity => 'المدينة غير موجودة في القائمة';
+
+  @override
+  String get typeCoordinates => 'اكتب الإحداثيات';
+
+  @override
+  String get pickCity => 'اختر مدينة';
+
+  @override
+  String get latitude => 'خط العرض';
+
+  @override
+  String get longitude => 'خط الطول';
+
+  @override
+  String get coordinatesHelp =>
+      'بالدرجات. الجنوب والغرب سالبان. تتبع الأوقات ساعة هذا الهاتف.';
+
+  @override
+  String get whichWay => 'إلى أي اتجاه تطل الغرفة؟';
+
+  @override
+  String get lookAtWall => 'انظر مباشرة إلى هذا الجدار';
+
+  @override
+  String get directionHelp => 'حدّد الاتجاه الذي تنظر إليه، أو استخدم البوصلة.';
+
+  @override
+  String get useCompass => 'استخدم البوصلة';
+
+  @override
+  String get holdDirection => 'احتفظ بهذا الاتجاه';
+
+  @override
+  String get compassHelp =>
+      'أمسك الهاتف أفقيًا وأعلاه نحو الجدار، بعيدًا عن المعادن. كثيرًا ما تخطئ البوصلة في الداخل، فقارن بخريطة.';
+
+  @override
+  String get noCompass =>
+      'لا توجد بوصلة تعمل في هذا الهاتف. حدّد الاتجاه يدويًا.';
+
+  @override
+  String get changeLight => 'غيّر الضوء';
+
+  @override
+  String get lightOn => 'الضوء مضاء';
+
+  @override
+  String brightness(int lumens) {
+    return 'السطوع: $lumens لومن';
+  }
+
+  @override
+  String warmth(int kelvin) {
+    return 'الأبيض: $kelvin كلفن';
+  }
+
+  @override
+  String get lightColor => 'اللون';
+
+  @override
+  String get stripPlace => 'ألصقه';
+
+  @override
+  String get stripDesk => 'خلف المكتب';
+
+  @override
+  String get stripScreen => 'خلف الشاشة';
+
+  @override
+  String get stripCeiling => 'على طول السقف';
+
+  @override
+  String get noDeskOrScreen => 'أضف مكتبًا أو شاشة أولًا.';
+
+  @override
+  String get colorWhite => 'أبيض';
+
+  @override
+  String get colorRed => 'أحمر';
+
+  @override
+  String get colorOrange => 'برتقالي';
+
+  @override
+  String get colorGreen => 'أخضر';
+
+  @override
+  String get colorTurquoise => 'فيروزي';
+
+  @override
+  String get colorBlue => 'أزرق';
+
+  @override
+  String get colorPurple => 'بنفسجي';
+
+  @override
+  String get colorPink => 'وردي';
 }

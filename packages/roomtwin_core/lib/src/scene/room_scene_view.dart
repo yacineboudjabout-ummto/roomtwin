@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vector_math/vector_math_64.dart' show Matrix4, Vector3;
@@ -10,6 +11,10 @@ import '../engine/furniture_engine.dart';
 import '../engine/room_engine.dart';
 import '../furniture/item_shapes.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../light/compass.dart';
+import '../light/lamps.dart';
+import '../light/room_day.dart';
+import '../light/room_light.dart';
 import '../model/design.dart';
 import '../model/item.dart';
 import '../model/room.dart';
@@ -21,8 +26,8 @@ import '../theme/tokens.dart';
 import '../widgets/message_view.dart';
 import 'orbit_camera.dart';
 
-/// Soft light from above and one side, so each wall has its own shade. Real
-/// sunlight and lamps come with the lighting screen.
+/// Soft light from above and one side, so each wall has its own shade. For
+/// rooms whose place and direction are not known.
 final roomAmbient = AmbientLight(
   lux: 33000,
   gradient: Vector3(0.15, 0.2, 0.08),
@@ -37,10 +42,16 @@ class RoomSceneView extends ConsumerStatefulWidget {
     required this.hasConflict,
     required this.onSelectItem,
     required this.itemDrag,
+    required this.day,
+    required this.moment,
     super.key,
   });
 
   final Design design;
+
+  /// Null for a room without a place or direction, which gets soft light only.
+  final RoomDay? day;
+  final ValueListenable<RoomMoment> moment;
   final int? selectedItem;
 
   /// The selected item is in the way of something.
@@ -68,6 +79,13 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
   _ShownItem? _halo;
   Color? _haloColor;
   bool _itemsQueued = false;
+  bool _lightQueued = false;
+
+  /// Lamps and shadows a phone can show at 30 frames a second or more. Starts
+  /// full and is reduced once if the phone is too slow.
+  SceneQuality _quality = SceneQuality.full;
+  Timer? _speedCheck;
+  int _slowChecks = 0;
 
   /// Where the finger holds the item, from its middle, and at what height.
   ({double x, double z, double y})? _grip;
@@ -88,6 +106,7 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
   @override
   void initState() {
     super.initState();
+    widget.moment.addListener(_showLight);
     unawaited(_start());
   }
 
@@ -97,10 +116,12 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
       final renderer = await create();
       if (!mounted) return await renderer.dispose();
       await renderer.setAmbient(roomAmbient);
+      await renderer.setQuality(_quality);
       if (!mounted) return await renderer.dispose();
       setState(() => _renderer = renderer);
       _showRoom();
       _showItems();
+      _showLight();
       _moveCamera();
       _setActive();
     } on Exception catch (error, stack) {
@@ -133,6 +154,77 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
   void _setActive() {
     final active = widget.active;
     _queue((renderer) => renderer.setActive(active));
+    _speedCheck?.cancel();
+    if (active && _quality == SceneQuality.full) {
+      _speedCheck = Timer.periodic(
+        const Duration(seconds: 2),
+        (_) => _queue(_checkSpeed),
+      );
+    }
+  }
+
+  /// Two slow checks in a row, so that one hiccup changes nothing.
+  Future<void> _checkSpeed(SceneRenderer renderer) async {
+    final time = await renderer.frameTime();
+    if (time == null || _quality == SceneQuality.reduced) return;
+    _slowChecks = time.inMilliseconds > 30 ? _slowChecks + 1 : 0;
+    if (_slowChecks < 2) return;
+    _quality = SceneQuality.reduced;
+    _speedCheck?.cancel();
+    await renderer.setQuality(_quality);
+    _showLight();
+  }
+
+  /// Sends the newest light only, however fast the slider moves.
+  void _showLight() {
+    if (_lightQueued || _renderer == null) return;
+    _lightQueued = true;
+    _queue((renderer) async {
+      _lightQueued = false;
+      if (!mounted) return;
+      final day = widget.day;
+      if (day == null) {
+        await renderer.setSun(null);
+        await renderer.setLamps(const []);
+        await renderer.setAmbient(roomAmbient);
+        await renderer.setExposure(roomAmbient.lux);
+        await _showGlow(renderer, null);
+        return;
+      }
+      final minutes = widget.moment.value.minutes.clamp(0, day.length - 1);
+      final light = RoomLight.of(
+        widget.design,
+        day.skyOf(minutes),
+        lampLimit: _quality == SceneQuality.full ? 8 : 3,
+      );
+      await renderer.setSun(light.sun);
+      await renderer.setLamps(light.lamps);
+      await renderer.setAmbient(light.ambient);
+      await renderer.setExposure(light.exposure);
+      await _showGlow(renderer, light.exposure);
+    });
+  }
+
+  /// Lets the shades of lamps shine. Null for a room without real light.
+  Future<void> _showGlow(SceneRenderer renderer, double? exposure) async {
+    for (final (index, shown) in _items.indexed) {
+      if (shown.glowing.isEmpty || index >= widget.design.items.length) {
+        continue;
+      }
+      final light = lightOf(widget.design.items[index]);
+      final isOn = light != null && light.isOn && exposure != null;
+      // A shade has about a tenth of a square metre.
+      final strength = isOn
+          ? (light.lumens * 2.5 / exposure).clamp(0.2, 5.0)
+          : 0.0;
+      for (final id in shown.glowing) {
+        await renderer.setGlow(
+          id,
+          isOn ? lightColor(light).linear : Colors.black.linear,
+          strength,
+        );
+      }
+    }
   }
 
   void _showRoom() {
@@ -183,16 +275,25 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
           await shown.moveTo(renderer, item);
         } else {
           _items.add(
-            await _ShownItem.add(renderer, item, tokens, [
-              for (final EngineItemMesh(:role, :mesh) in ItemShapes.meshes(
-                item,
-              ))
-                _mesh(
-                  mesh,
-                  roleColor(role, tokens),
-                  roughness: role == EngineRole.screen ? 0.25 : 0.85,
-                ),
-            ]),
+            await _ShownItem.add(
+              renderer,
+              item,
+              tokens,
+              [
+                for (final EngineItemMesh(:role, :mesh) in ItemShapes.meshes(
+                  item,
+                ))
+                  _mesh(
+                    mesh,
+                    roleColor(role, tokens),
+                    roughness: role == EngineRole.screen ? 0.25 : 0.85,
+                  ),
+              ],
+              {
+                for (final (index, part) in ItemShapes.meshes(item).indexed)
+                  if (part.role == EngineRole.glow) index,
+              },
+            ),
           );
         }
       }
@@ -200,6 +301,8 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
         await gone.remove(renderer);
       }
       await _showHalo(renderer, tokens);
+      // Lamps may have moved, come or gone.
+      _showLight();
     });
   }
 
@@ -227,7 +330,7 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
         depth: item.size.depth + 0.1,
         material: _material(color, 0.9),
       );
-      _halo = await _ShownItem.add(renderer, item, tokens, [box]);
+      _halo = await _ShownItem.add(renderer, item, tokens, [box], const {});
     }
     await halo?.remove(renderer);
   }
@@ -363,11 +466,18 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
         old.hasConflict != widget.hasConflict) {
       _showItems();
     }
+    if (old.moment != widget.moment) {
+      old.moment.removeListener(_showLight);
+      widget.moment.addListener(_showLight);
+    }
+    if (old.day != widget.day || old.room != widget.room) _showLight();
     if (old.active != widget.active) _setActive();
   }
 
   @override
   void dispose() {
+    widget.moment.removeListener(_showLight);
+    _speedCheck?.cancel();
     final renderer = _renderer;
     if (renderer != null) unawaited(_work.whenComplete(renderer.dispose));
     super.dispose();
@@ -383,6 +493,7 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
       _items.clear();
       _halo = null;
       _itemsQueued = false;
+      _lightQueued = false;
       _cameraQueued = false;
       _work = Future.value();
     });
@@ -431,21 +542,28 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
 
 /// An item in the scene: its meshes, and what they were built from.
 class _ShownItem {
-  _ShownItem._(this._item, this._tokens, this._ids);
+  _ShownItem._(this._item, this._tokens, this._ids, this.glowing);
 
   static Future<_ShownItem> add(
     SceneRenderer renderer,
     Item item,
     RoomTwinTokens tokens,
     List<SceneMesh> meshes,
-  ) async => _ShownItem._(item, tokens, [
-    for (final mesh in meshes)
-      await renderer.add(mesh, transform: _place(item)),
-  ]);
+    Set<int> glowing,
+  ) async {
+    final ids = [
+      for (final mesh in meshes)
+        await renderer.add(mesh, transform: _place(item)),
+    ];
+    return _ShownItem._(item, tokens, ids, [for (final i in glowing) ids[i]]);
+  }
 
   Item _item;
   final RoomTwinTokens _tokens;
   final List<SceneObjectId> _ids;
+
+  /// Parts that shine when the lamp is on.
+  final List<SceneObjectId> glowing;
 
   bool looksLike(Item item, RoomTwinTokens tokens) =>
       _item.catalogId == item.catalogId &&

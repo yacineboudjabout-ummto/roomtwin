@@ -44,10 +44,12 @@ class RoomScannerPlugin :
         context = binding.applicationContext
         textures = binding.textureRegistry
         ScannerHostApi.setUp(binding.binaryMessenger, this)
+        CompassHostApi.setUp(binding.binaryMessenger, PhoneCompass(context))
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         ScannerHostApi.setUp(binding.binaryMessenger, null)
+        CompassHostApi.setUp(binding.binaryMessenger, null)
         stop {}
     }
 

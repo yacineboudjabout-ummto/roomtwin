@@ -1035,3 +1035,37 @@ class ScannerHostApi {
     );
   }
 }
+
+/// The compass. Not part of scanning, but it needs the same kind of code.
+class CompassHostApi {
+  /// Constructor for [CompassHostApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  CompassHostApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Where the top of the phone points, in degrees clockwise from north. True
+  /// north when the place is known, else magnetic. Ends at once without a
+  /// compass.
+  Stream<double> readings(double? latitude, double? longitude) {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.room_scanner.CompassHostApi.readings$pigeonVar_messageChannelSuffix';
+    return _pigeonChannelStream<double>(
+      controlChannelName: pigeonVar_channelName,
+      codec: pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+      arguments: <Object?>[latitude, longitude],
+      decodeEvent: (Object? pigeonVar_event) => pigeonVar_event! as double,
+    );
+  }
+}

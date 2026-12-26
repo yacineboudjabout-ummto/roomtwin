@@ -37,6 +37,9 @@ class Rooms extends Table {
   RealColumn get headingRad => real().nullable()();
   RealColumn get latitude => real().nullable()();
   RealColumn get longitude => real().nullable()();
+
+  /// See `cities.dart`. Null for a typed place.
+  TextColumn get cityId => text().nullable()();
 }
 
 class RoomCorners extends Table {
@@ -104,6 +107,12 @@ class Items extends Table {
   RealColumn get zM => real()();
   RealColumn get rotationRad => real()();
   BoolColumn get locked => boolean().withDefault(const Constant(false))();
+
+  /// Light of a lamp. All null until the user changes it.
+  RealColumn get lumens => real().nullable()();
+  RealColumn get kelvin => real().nullable()();
+  IntColumn get lightColor => integer().nullable()();
+  BoolColumn get lightOn => boolean().nullable()();
 }
 
 class PreferenceEntries extends Table {
@@ -133,7 +142,7 @@ class AppDatabase extends _$AppDatabase {
   /// Raise this with every change to a table, then run
   /// `dart run drift_dev make-migrations`.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -142,6 +151,13 @@ class AppDatabase extends _$AppDatabase {
           m.addColumn(schema.roomCorners, schema.roomCorners.wallTyped),
       from2To3: (m, schema) =>
           m.addColumn(schema.roomCorners, schema.roomCorners.wallGuessed),
+      from3To4: (m, schema) async {
+        await m.addColumn(schema.rooms, schema.rooms.cityId);
+        await m.addColumn(schema.items, schema.items.lumens);
+        await m.addColumn(schema.items, schema.items.kelvin);
+        await m.addColumn(schema.items, schema.items.lightColor);
+        await m.addColumn(schema.items, schema.items.lightOn);
+      },
     ),
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

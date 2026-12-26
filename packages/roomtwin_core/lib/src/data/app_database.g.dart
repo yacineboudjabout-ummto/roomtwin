@@ -481,6 +481,15 @@ class $RoomsTable extends Rooms with TableInfo<$RoomsTable, RoomRow> {
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _cityIdMeta = const VerificationMeta('cityId');
+  @override
+  late final GeneratedColumn<String> cityId = GeneratedColumn<String>(
+    'city_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -494,6 +503,7 @@ class $RoomsTable extends Rooms with TableInfo<$RoomsTable, RoomRow> {
     headingRad,
     latitude,
     longitude,
+    cityId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -580,6 +590,12 @@ class $RoomsTable extends Rooms with TableInfo<$RoomsTable, RoomRow> {
         longitude.isAcceptableOrUnknown(data['longitude']!, _longitudeMeta),
       );
     }
+    if (data.containsKey('city_id')) {
+      context.handle(
+        _cityIdMeta,
+        cityId.isAcceptableOrUnknown(data['city_id']!, _cityIdMeta),
+      );
+    }
     return context;
   }
 
@@ -637,6 +653,10 @@ class $RoomsTable extends Rooms with TableInfo<$RoomsTable, RoomRow> {
         DriftSqlType.double,
         data['${effectivePrefix}longitude'],
       ),
+      cityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}city_id'],
+      ),
     );
   }
 
@@ -665,6 +685,9 @@ class RoomRow extends DataClass implements Insertable<RoomRow> {
   final double? headingRad;
   final double? latitude;
   final double? longitude;
+
+  /// See `cities.dart`. Null for a typed place.
+  final String? cityId;
   const RoomRow({
     required this.id,
     required this.projectId,
@@ -677,6 +700,7 @@ class RoomRow extends DataClass implements Insertable<RoomRow> {
     this.headingRad,
     this.latitude,
     this.longitude,
+    this.cityId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -706,6 +730,9 @@ class RoomRow extends DataClass implements Insertable<RoomRow> {
     if (!nullToAbsent || longitude != null) {
       map['longitude'] = Variable<double>(longitude);
     }
+    if (!nullToAbsent || cityId != null) {
+      map['city_id'] = Variable<String>(cityId);
+    }
     return map;
   }
 
@@ -728,6 +755,9 @@ class RoomRow extends DataClass implements Insertable<RoomRow> {
       longitude: longitude == null && nullToAbsent
           ? const Value.absent()
           : Value(longitude),
+      cityId: cityId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cityId),
     );
   }
 
@@ -756,6 +786,7 @@ class RoomRow extends DataClass implements Insertable<RoomRow> {
       headingRad: serializer.fromJson<double?>(json['headingRad']),
       latitude: serializer.fromJson<double?>(json['latitude']),
       longitude: serializer.fromJson<double?>(json['longitude']),
+      cityId: serializer.fromJson<String?>(json['cityId']),
     );
   }
   @override
@@ -777,6 +808,7 @@ class RoomRow extends DataClass implements Insertable<RoomRow> {
       'headingRad': serializer.toJson<double?>(headingRad),
       'latitude': serializer.toJson<double?>(latitude),
       'longitude': serializer.toJson<double?>(longitude),
+      'cityId': serializer.toJson<String?>(cityId),
     };
   }
 
@@ -792,6 +824,7 @@ class RoomRow extends DataClass implements Insertable<RoomRow> {
     Value<double?> headingRad = const Value.absent(),
     Value<double?> latitude = const Value.absent(),
     Value<double?> longitude = const Value.absent(),
+    Value<String?> cityId = const Value.absent(),
   }) => RoomRow(
     id: id ?? this.id,
     projectId: projectId ?? this.projectId,
@@ -804,6 +837,7 @@ class RoomRow extends DataClass implements Insertable<RoomRow> {
     headingRad: headingRad.present ? headingRad.value : this.headingRad,
     latitude: latitude.present ? latitude.value : this.latitude,
     longitude: longitude.present ? longitude.value : this.longitude,
+    cityId: cityId.present ? cityId.value : this.cityId,
   );
   RoomRow copyWithCompanion(RoomsCompanion data) {
     return RoomRow(
@@ -830,6 +864,7 @@ class RoomRow extends DataClass implements Insertable<RoomRow> {
           : this.headingRad,
       latitude: data.latitude.present ? data.latitude.value : this.latitude,
       longitude: data.longitude.present ? data.longitude.value : this.longitude,
+      cityId: data.cityId.present ? data.cityId.value : this.cityId,
     );
   }
 
@@ -846,7 +881,8 @@ class RoomRow extends DataClass implements Insertable<RoomRow> {
           ..write('scanTier: $scanTier, ')
           ..write('headingRad: $headingRad, ')
           ..write('latitude: $latitude, ')
-          ..write('longitude: $longitude')
+          ..write('longitude: $longitude, ')
+          ..write('cityId: $cityId')
           ..write(')'))
         .toString();
   }
@@ -864,6 +900,7 @@ class RoomRow extends DataClass implements Insertable<RoomRow> {
     headingRad,
     latitude,
     longitude,
+    cityId,
   );
   @override
   bool operator ==(Object other) =>
@@ -879,7 +916,8 @@ class RoomRow extends DataClass implements Insertable<RoomRow> {
           other.scanTier == this.scanTier &&
           other.headingRad == this.headingRad &&
           other.latitude == this.latitude &&
-          other.longitude == this.longitude);
+          other.longitude == this.longitude &&
+          other.cityId == this.cityId);
 }
 
 class RoomsCompanion extends UpdateCompanion<RoomRow> {
@@ -894,6 +932,7 @@ class RoomsCompanion extends UpdateCompanion<RoomRow> {
   final Value<double?> headingRad;
   final Value<double?> latitude;
   final Value<double?> longitude;
+  final Value<String?> cityId;
   const RoomsCompanion({
     this.id = const Value.absent(),
     this.projectId = const Value.absent(),
@@ -906,6 +945,7 @@ class RoomsCompanion extends UpdateCompanion<RoomRow> {
     this.headingRad = const Value.absent(),
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
+    this.cityId = const Value.absent(),
   });
   RoomsCompanion.insert({
     this.id = const Value.absent(),
@@ -919,6 +959,7 @@ class RoomsCompanion extends UpdateCompanion<RoomRow> {
     this.headingRad = const Value.absent(),
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
+    this.cityId = const Value.absent(),
   }) : projectId = Value(projectId),
        cornerUncertaintyM = Value(cornerUncertaintyM),
        scaleUncertainty = Value(scaleUncertainty),
@@ -938,6 +979,7 @@ class RoomsCompanion extends UpdateCompanion<RoomRow> {
     Expression<double>? headingRad,
     Expression<double>? latitude,
     Expression<double>? longitude,
+    Expression<String>? cityId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -953,6 +995,7 @@ class RoomsCompanion extends UpdateCompanion<RoomRow> {
       if (headingRad != null) 'heading_rad': headingRad,
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
+      if (cityId != null) 'city_id': cityId,
     });
   }
 
@@ -968,6 +1011,7 @@ class RoomsCompanion extends UpdateCompanion<RoomRow> {
     Value<double?>? headingRad,
     Value<double?>? latitude,
     Value<double?>? longitude,
+    Value<String?>? cityId,
   }) {
     return RoomsCompanion(
       id: id ?? this.id,
@@ -981,6 +1025,7 @@ class RoomsCompanion extends UpdateCompanion<RoomRow> {
       headingRad: headingRad ?? this.headingRad,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
+      cityId: cityId ?? this.cityId,
     );
   }
 
@@ -1026,6 +1071,9 @@ class RoomsCompanion extends UpdateCompanion<RoomRow> {
     if (longitude.present) {
       map['longitude'] = Variable<double>(longitude.value);
     }
+    if (cityId.present) {
+      map['city_id'] = Variable<String>(cityId.value);
+    }
     return map;
   }
 
@@ -1042,7 +1090,8 @@ class RoomsCompanion extends UpdateCompanion<RoomRow> {
           ..write('scanTier: $scanTier, ')
           ..write('headingRad: $headingRad, ')
           ..write('latitude: $latitude, ')
-          ..write('longitude: $longitude')
+          ..write('longitude: $longitude, ')
+          ..write('cityId: $cityId')
           ..write(')'))
         .toString();
   }
@@ -2806,6 +2855,49 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _lumensMeta = const VerificationMeta('lumens');
+  @override
+  late final GeneratedColumn<double> lumens = GeneratedColumn<double>(
+    'lumens',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _kelvinMeta = const VerificationMeta('kelvin');
+  @override
+  late final GeneratedColumn<double> kelvin = GeneratedColumn<double>(
+    'kelvin',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lightColorMeta = const VerificationMeta(
+    'lightColor',
+  );
+  @override
+  late final GeneratedColumn<int> lightColor = GeneratedColumn<int>(
+    'light_color',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lightOnMeta = const VerificationMeta(
+    'lightOn',
+  );
+  @override
+  late final GeneratedColumn<bool> lightOn = GeneratedColumn<bool>(
+    'light_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("light_on" IN (0, 1))',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2820,6 +2912,10 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
     zM,
     rotationRad,
     locked,
+    lumens,
+    kelvin,
+    lightColor,
+    lightOn,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2912,6 +3008,30 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
         locked.isAcceptableOrUnknown(data['locked']!, _lockedMeta),
       );
     }
+    if (data.containsKey('lumens')) {
+      context.handle(
+        _lumensMeta,
+        lumens.isAcceptableOrUnknown(data['lumens']!, _lumensMeta),
+      );
+    }
+    if (data.containsKey('kelvin')) {
+      context.handle(
+        _kelvinMeta,
+        kelvin.isAcceptableOrUnknown(data['kelvin']!, _kelvinMeta),
+      );
+    }
+    if (data.containsKey('light_color')) {
+      context.handle(
+        _lightColorMeta,
+        lightColor.isAcceptableOrUnknown(data['light_color']!, _lightColorMeta),
+      );
+    }
+    if (data.containsKey('light_on')) {
+      context.handle(
+        _lightOnMeta,
+        lightOn.isAcceptableOrUnknown(data['light_on']!, _lightOnMeta),
+      );
+    }
     return context;
   }
 
@@ -2969,6 +3089,22 @@ class $ItemsTable extends Items with TableInfo<$ItemsTable, ItemRow> {
         DriftSqlType.bool,
         data['${effectivePrefix}locked'],
       )!,
+      lumens: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lumens'],
+      ),
+      kelvin: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}kelvin'],
+      ),
+      lightColor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}light_color'],
+      ),
+      lightOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}light_on'],
+      ),
     );
   }
 
@@ -2991,6 +3127,12 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
   final double zM;
   final double rotationRad;
   final bool locked;
+
+  /// Light of a lamp. All null until the user changes it.
+  final double? lumens;
+  final double? kelvin;
+  final int? lightColor;
+  final bool? lightOn;
   const ItemRow({
     required this.id,
     required this.layoutId,
@@ -3004,6 +3146,10 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     required this.zM,
     required this.rotationRad,
     required this.locked,
+    this.lumens,
+    this.kelvin,
+    this.lightColor,
+    this.lightOn,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3024,6 +3170,18 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     map['z_m'] = Variable<double>(zM);
     map['rotation_rad'] = Variable<double>(rotationRad);
     map['locked'] = Variable<bool>(locked);
+    if (!nullToAbsent || lumens != null) {
+      map['lumens'] = Variable<double>(lumens);
+    }
+    if (!nullToAbsent || kelvin != null) {
+      map['kelvin'] = Variable<double>(kelvin);
+    }
+    if (!nullToAbsent || lightColor != null) {
+      map['light_color'] = Variable<int>(lightColor);
+    }
+    if (!nullToAbsent || lightOn != null) {
+      map['light_on'] = Variable<bool>(lightOn);
+    }
     return map;
   }
 
@@ -3045,6 +3203,18 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       zM: Value(zM),
       rotationRad: Value(rotationRad),
       locked: Value(locked),
+      lumens: lumens == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lumens),
+      kelvin: kelvin == null && nullToAbsent
+          ? const Value.absent()
+          : Value(kelvin),
+      lightColor: lightColor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lightColor),
+      lightOn: lightOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lightOn),
     );
   }
 
@@ -3066,6 +3236,10 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       zM: serializer.fromJson<double>(json['zM']),
       rotationRad: serializer.fromJson<double>(json['rotationRad']),
       locked: serializer.fromJson<bool>(json['locked']),
+      lumens: serializer.fromJson<double?>(json['lumens']),
+      kelvin: serializer.fromJson<double?>(json['kelvin']),
+      lightColor: serializer.fromJson<int?>(json['lightColor']),
+      lightOn: serializer.fromJson<bool?>(json['lightOn']),
     );
   }
   @override
@@ -3084,6 +3258,10 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
       'zM': serializer.toJson<double>(zM),
       'rotationRad': serializer.toJson<double>(rotationRad),
       'locked': serializer.toJson<bool>(locked),
+      'lumens': serializer.toJson<double?>(lumens),
+      'kelvin': serializer.toJson<double?>(kelvin),
+      'lightColor': serializer.toJson<int?>(lightColor),
+      'lightOn': serializer.toJson<bool?>(lightOn),
     };
   }
 
@@ -3100,6 +3278,10 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     double? zM,
     double? rotationRad,
     bool? locked,
+    Value<double?> lumens = const Value.absent(),
+    Value<double?> kelvin = const Value.absent(),
+    Value<int?> lightColor = const Value.absent(),
+    Value<bool?> lightOn = const Value.absent(),
   }) => ItemRow(
     id: id ?? this.id,
     layoutId: layoutId ?? this.layoutId,
@@ -3113,6 +3295,10 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     zM: zM ?? this.zM,
     rotationRad: rotationRad ?? this.rotationRad,
     locked: locked ?? this.locked,
+    lumens: lumens.present ? lumens.value : this.lumens,
+    kelvin: kelvin.present ? kelvin.value : this.kelvin,
+    lightColor: lightColor.present ? lightColor.value : this.lightColor,
+    lightOn: lightOn.present ? lightOn.value : this.lightOn,
   );
   ItemRow copyWithCompanion(ItemsCompanion data) {
     return ItemRow(
@@ -3132,6 +3318,12 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           ? data.rotationRad.value
           : this.rotationRad,
       locked: data.locked.present ? data.locked.value : this.locked,
+      lumens: data.lumens.present ? data.lumens.value : this.lumens,
+      kelvin: data.kelvin.present ? data.kelvin.value : this.kelvin,
+      lightColor: data.lightColor.present
+          ? data.lightColor.value
+          : this.lightColor,
+      lightOn: data.lightOn.present ? data.lightOn.value : this.lightOn,
     );
   }
 
@@ -3149,7 +3341,11 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           ..write('yM: $yM, ')
           ..write('zM: $zM, ')
           ..write('rotationRad: $rotationRad, ')
-          ..write('locked: $locked')
+          ..write('locked: $locked, ')
+          ..write('lumens: $lumens, ')
+          ..write('kelvin: $kelvin, ')
+          ..write('lightColor: $lightColor, ')
+          ..write('lightOn: $lightOn')
           ..write(')'))
         .toString();
   }
@@ -3168,6 +3364,10 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
     zM,
     rotationRad,
     locked,
+    lumens,
+    kelvin,
+    lightColor,
+    lightOn,
   );
   @override
   bool operator ==(Object other) =>
@@ -3184,7 +3384,11 @@ class ItemRow extends DataClass implements Insertable<ItemRow> {
           other.yM == this.yM &&
           other.zM == this.zM &&
           other.rotationRad == this.rotationRad &&
-          other.locked == this.locked);
+          other.locked == this.locked &&
+          other.lumens == this.lumens &&
+          other.kelvin == this.kelvin &&
+          other.lightColor == this.lightColor &&
+          other.lightOn == this.lightOn);
 }
 
 class ItemsCompanion extends UpdateCompanion<ItemRow> {
@@ -3200,6 +3404,10 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
   final Value<double> zM;
   final Value<double> rotationRad;
   final Value<bool> locked;
+  final Value<double?> lumens;
+  final Value<double?> kelvin;
+  final Value<int?> lightColor;
+  final Value<bool?> lightOn;
   const ItemsCompanion({
     this.id = const Value.absent(),
     this.layoutId = const Value.absent(),
@@ -3213,6 +3421,10 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     this.zM = const Value.absent(),
     this.rotationRad = const Value.absent(),
     this.locked = const Value.absent(),
+    this.lumens = const Value.absent(),
+    this.kelvin = const Value.absent(),
+    this.lightColor = const Value.absent(),
+    this.lightOn = const Value.absent(),
   });
   ItemsCompanion.insert({
     this.id = const Value.absent(),
@@ -3227,6 +3439,10 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     required double zM,
     required double rotationRad,
     this.locked = const Value.absent(),
+    this.lumens = const Value.absent(),
+    this.kelvin = const Value.absent(),
+    this.lightColor = const Value.absent(),
+    this.lightOn = const Value.absent(),
   }) : layoutId = Value(layoutId),
        widthM = Value(widthM),
        depthM = Value(depthM),
@@ -3248,6 +3464,10 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     Expression<double>? zM,
     Expression<double>? rotationRad,
     Expression<bool>? locked,
+    Expression<double>? lumens,
+    Expression<double>? kelvin,
+    Expression<int>? lightColor,
+    Expression<bool>? lightOn,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3262,6 +3482,10 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
       if (zM != null) 'z_m': zM,
       if (rotationRad != null) 'rotation_rad': rotationRad,
       if (locked != null) 'locked': locked,
+      if (lumens != null) 'lumens': lumens,
+      if (kelvin != null) 'kelvin': kelvin,
+      if (lightColor != null) 'light_color': lightColor,
+      if (lightOn != null) 'light_on': lightOn,
     });
   }
 
@@ -3278,6 +3502,10 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     Value<double>? zM,
     Value<double>? rotationRad,
     Value<bool>? locked,
+    Value<double?>? lumens,
+    Value<double?>? kelvin,
+    Value<int?>? lightColor,
+    Value<bool?>? lightOn,
   }) {
     return ItemsCompanion(
       id: id ?? this.id,
@@ -3292,6 +3520,10 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
       zM: zM ?? this.zM,
       rotationRad: rotationRad ?? this.rotationRad,
       locked: locked ?? this.locked,
+      lumens: lumens ?? this.lumens,
+      kelvin: kelvin ?? this.kelvin,
+      lightColor: lightColor ?? this.lightColor,
+      lightOn: lightOn ?? this.lightOn,
     );
   }
 
@@ -3334,6 +3566,18 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
     if (locked.present) {
       map['locked'] = Variable<bool>(locked.value);
     }
+    if (lumens.present) {
+      map['lumens'] = Variable<double>(lumens.value);
+    }
+    if (kelvin.present) {
+      map['kelvin'] = Variable<double>(kelvin.value);
+    }
+    if (lightColor.present) {
+      map['light_color'] = Variable<int>(lightColor.value);
+    }
+    if (lightOn.present) {
+      map['light_on'] = Variable<bool>(lightOn.value);
+    }
     return map;
   }
 
@@ -3351,7 +3595,11 @@ class ItemsCompanion extends UpdateCompanion<ItemRow> {
           ..write('yM: $yM, ')
           ..write('zM: $zM, ')
           ..write('rotationRad: $rotationRad, ')
-          ..write('locked: $locked')
+          ..write('locked: $locked, ')
+          ..write('lumens: $lumens, ')
+          ..write('kelvin: $kelvin, ')
+          ..write('lightColor: $lightColor, ')
+          ..write('lightOn: $lightOn')
           ..write(')'))
         .toString();
   }
@@ -3935,6 +4183,7 @@ typedef $$RoomsTableCreateCompanionBuilder = RoomsCompanion Function({
   Value<double?> headingRad,
   Value<double?> latitude,
   Value<double?> longitude,
+  Value<String?> cityId,
 });
 typedef $$RoomsTableUpdateCompanionBuilder = RoomsCompanion Function({
   Value<int> id,
@@ -3948,6 +4197,7 @@ typedef $$RoomsTableUpdateCompanionBuilder = RoomsCompanion Function({
   Value<double?> headingRad,
   Value<double?> latitude,
   Value<double?> longitude,
+  Value<String?> cityId,
 });
 
 final class $$RoomsTableReferences
@@ -4084,6 +4334,11 @@ class $$RoomsTableFilterComposer extends Composer<_$AppDatabase, $RoomsTable> {
 
   ColumnFilters<double> get longitude => $composableBuilder(
     column: $table.longitude,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cityId => $composableBuilder(
+    column: $table.cityId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4245,6 +4500,11 @@ class $$RoomsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get cityId => $composableBuilder(
+    column: $table.cityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ProjectsTableOrderingComposer get projectId {
     final $$ProjectsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4320,6 +4580,9 @@ class $$RoomsTableAnnotationComposer
 
   GeneratedColumn<double> get longitude =>
       $composableBuilder(column: $table.longitude, builder: (column) => column);
+
+  GeneratedColumn<String> get cityId =>
+      $composableBuilder(column: $table.cityId, builder: (column) => column);
 
   $$ProjectsTableAnnotationComposer get projectId {
     final $$ProjectsTableAnnotationComposer composer = $composerBuilder(
@@ -4464,6 +4727,7 @@ class $$RoomsTableTableManager
                 Value<double?> headingRad = const Value.absent(),
                 Value<double?> latitude = const Value.absent(),
                 Value<double?> longitude = const Value.absent(),
+                Value<String?> cityId = const Value.absent(),
               }) => RoomsCompanion(
                 id: id,
                 projectId: projectId,
@@ -4476,6 +4740,7 @@ class $$RoomsTableTableManager
                 headingRad: headingRad,
                 latitude: latitude,
                 longitude: longitude,
+                cityId: cityId,
               ),
           createCompanionCallback:
               ({
@@ -4490,6 +4755,7 @@ class $$RoomsTableTableManager
                 Value<double?> headingRad = const Value.absent(),
                 Value<double?> latitude = const Value.absent(),
                 Value<double?> longitude = const Value.absent(),
+                Value<String?> cityId = const Value.absent(),
               }) => RoomsCompanion.insert(
                 id: id,
                 projectId: projectId,
@@ -4502,6 +4768,7 @@ class $$RoomsTableTableManager
                 headingRad: headingRad,
                 latitude: latitude,
                 longitude: longitude,
+                cityId: cityId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -5878,6 +6145,10 @@ typedef $$ItemsTableCreateCompanionBuilder = ItemsCompanion Function({
   required double zM,
   required double rotationRad,
   Value<bool> locked,
+  Value<double?> lumens,
+  Value<double?> kelvin,
+  Value<int?> lightColor,
+  Value<bool?> lightOn,
 });
 typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
   Value<int> id,
@@ -5892,6 +6163,10 @@ typedef $$ItemsTableUpdateCompanionBuilder = ItemsCompanion Function({
   Value<double> zM,
   Value<double> rotationRad,
   Value<bool> locked,
+  Value<double?> lumens,
+  Value<double?> kelvin,
+  Value<int?> lightColor,
+  Value<bool?> lightOn,
 });
 
 final class $$ItemsTableReferences
@@ -5976,6 +6251,26 @@ class $$ItemsTableFilterComposer extends Composer<_$AppDatabase, $ItemsTable> {
 
   ColumnFilters<bool> get locked => $composableBuilder(
     column: $table.locked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lumens => $composableBuilder(
+    column: $table.lumens,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get kelvin => $composableBuilder(
+    column: $table.kelvin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lightColor => $composableBuilder(
+    column: $table.lightColor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get lightOn => $composableBuilder(
+    column: $table.lightOn,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6067,6 +6362,26 @@ class $$ItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get lumens => $composableBuilder(
+    column: $table.lumens,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get kelvin => $composableBuilder(
+    column: $table.kelvin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lightColor => $composableBuilder(
+    column: $table.lightColor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get lightOn => $composableBuilder(
+    column: $table.lightOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$LayoutsTableOrderingComposer get layoutId {
     final $$LayoutsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -6137,6 +6452,20 @@ class $$ItemsTableAnnotationComposer
   GeneratedColumn<bool> get locked =>
       $composableBuilder(column: $table.locked, builder: (column) => column);
 
+  GeneratedColumn<double> get lumens =>
+      $composableBuilder(column: $table.lumens, builder: (column) => column);
+
+  GeneratedColumn<double> get kelvin =>
+      $composableBuilder(column: $table.kelvin, builder: (column) => column);
+
+  GeneratedColumn<int> get lightColor => $composableBuilder(
+    column: $table.lightColor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get lightOn =>
+      $composableBuilder(column: $table.lightOn, builder: (column) => column);
+
   $$LayoutsTableAnnotationComposer get layoutId {
     final $$LayoutsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -6201,6 +6530,10 @@ class $$ItemsTableTableManager
                 Value<double> zM = const Value.absent(),
                 Value<double> rotationRad = const Value.absent(),
                 Value<bool> locked = const Value.absent(),
+                Value<double?> lumens = const Value.absent(),
+                Value<double?> kelvin = const Value.absent(),
+                Value<int?> lightColor = const Value.absent(),
+                Value<bool?> lightOn = const Value.absent(),
               }) => ItemsCompanion(
                 id: id,
                 layoutId: layoutId,
@@ -6214,6 +6547,10 @@ class $$ItemsTableTableManager
                 zM: zM,
                 rotationRad: rotationRad,
                 locked: locked,
+                lumens: lumens,
+                kelvin: kelvin,
+                lightColor: lightColor,
+                lightOn: lightOn,
               ),
           createCompanionCallback:
               ({
@@ -6229,6 +6566,10 @@ class $$ItemsTableTableManager
                 required double zM,
                 required double rotationRad,
                 Value<bool> locked = const Value.absent(),
+                Value<double?> lumens = const Value.absent(),
+                Value<double?> kelvin = const Value.absent(),
+                Value<int?> lightColor = const Value.absent(),
+                Value<bool?> lightOn = const Value.absent(),
               }) => ItemsCompanion.insert(
                 id: id,
                 layoutId: layoutId,
@@ -6242,6 +6583,10 @@ class $$ItemsTableTableManager
                 zM: zM,
                 rotationRad: rotationRad,
                 locked: locked,
+                lumens: lumens,
+                kelvin: kelvin,
+                lightColor: lightColor,
+                lightOn: lightOn,
               ),
           withReferenceMapper: (p0) => p0
               .map(

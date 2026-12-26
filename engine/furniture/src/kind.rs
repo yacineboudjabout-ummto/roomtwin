@@ -103,6 +103,11 @@ impl ItemKind {
         self == Self::Rug
     }
 
+    /// True for things stuck onto others. They need no space of their own.
+    pub fn is_glued_on(self) -> bool {
+        self == Self::LedStrip
+    }
+
     /// False for things that roll or fold up, so a door cannot stop them.
     pub fn is_rigid(self) -> bool {
         !matches!(self, Self::Rug | Self::LedStrip)

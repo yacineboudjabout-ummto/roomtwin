@@ -2,9 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/painting.dart';
 
+/// Amounts of light, usually from 0 to 1.
+typedef LinearRgb = ({double red, double green, double blue});
+
 /// Screen colours are gamma-encoded, but light adds up in linear values.
 extension LinearColorValues on Color {
-  ({double red, double green, double blue}) get linear =>
+  LinearRgb get linear =>
       (red: _linear(r), green: _linear(g), blue: _linear(b));
 }
 

@@ -131,6 +131,9 @@ class Opening {
   );
 }
 
+/// Where on earth a room is, in degrees.
+typedef RoomPlace = ({double latitude, double longitude, String? cityId});
+
 /// A measured room. Corners run counter-clockwise in the (x, z) plane.
 @immutable
 class Room {
@@ -146,6 +149,7 @@ class Room {
     this.heading,
     this.latitude,
     this.longitude,
+    this.cityId,
   }) : typedWalls = Set.unmodifiable(typedWalls),
        guessedWalls = Set.unmodifiable(guessedWalls),
        corners = List.unmodifiable(corners),
@@ -187,12 +191,17 @@ class Room {
   final double? latitude;
   final double? longitude;
 
+  /// Set when the place was picked from the list. Gives the time zone.
+  final String? cityId;
+
   Room copyWith({
     List<Corner>? corners,
     List<Opening>? openings,
     Measurement? ceilingHeight,
     Set<int>? typedWalls,
     Set<int>? guessedWalls,
+    double? heading,
+    RoomPlace? place,
   }) => Room(
     corners: corners ?? this.corners,
     cornerUncertainty: cornerUncertainty,
@@ -202,9 +211,10 @@ class Room {
     scanTier: scanTier,
     typedWalls: typedWalls ?? this.typedWalls,
     guessedWalls: guessedWalls ?? this.guessedWalls,
-    heading: heading,
-    latitude: latitude,
-    longitude: longitude,
+    heading: heading ?? this.heading,
+    latitude: place == null ? latitude : place.latitude,
+    longitude: place == null ? longitude : place.longitude,
+    cityId: place == null ? cityId : place.cityId,
   );
 
   @override
@@ -220,7 +230,8 @@ class Room {
       setEquals(other.guessedWalls, guessedWalls) &&
       other.heading == heading &&
       other.latitude == latitude &&
-      other.longitude == longitude;
+      other.longitude == longitude &&
+      other.cityId == cityId;
 
   @override
   int get hashCode => Object.hash(
@@ -235,6 +246,7 @@ class Room {
     heading,
     latitude,
     longitude,
+    cityId,
   );
 }
 

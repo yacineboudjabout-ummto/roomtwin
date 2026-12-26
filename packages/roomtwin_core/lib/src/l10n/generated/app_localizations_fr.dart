@@ -941,4 +941,212 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get autoLookHigher =>
       'Visez plus haut, les murs au-dessus des meubles.';
+
+  @override
+  String get problemNoSuchPlace =>
+      'Ce lieu n’existe pas. La latitude va de -90 à 90, la longitude de -180 à 180.';
+
+  @override
+  String get north => 'nord';
+
+  @override
+  String get northEast => 'nord-est';
+
+  @override
+  String get east => 'est';
+
+  @override
+  String get southEast => 'sud-est';
+
+  @override
+  String get south => 'sud';
+
+  @override
+  String get southWest => 'sud-ouest';
+
+  @override
+  String get west => 'ouest';
+
+  @override
+  String get northWest => 'nord-ouest';
+
+  @override
+  String get lightUnknownTitle => 'Voir la vraie lumière du soleil';
+
+  @override
+  String get lightUnknownBody =>
+      'RoomTwin doit savoir où se trouve la pièce et comment elle est orientée.';
+
+  @override
+  String get setPlace => 'Indiquer le lieu';
+
+  @override
+  String get setDirection => 'Indiquer l’orientation';
+
+  @override
+  String get ownPlace => 'Lieu saisi';
+
+  @override
+  String planTopFaces(String direction) {
+    return 'Haut du plan : $direction';
+  }
+
+  @override
+  String sunAt(int degrees, String direction) {
+    return 'Soleil à $degrees° de hauteur, $direction';
+  }
+
+  @override
+  String get twilight => 'Crépuscule';
+
+  @override
+  String get sunIsDown => 'Le soleil est couché';
+
+  @override
+  String get morning => 'Matin';
+
+  @override
+  String get noon => 'Midi';
+
+  @override
+  String get evening => 'Soir';
+
+  @override
+  String get night => 'Nuit';
+
+  @override
+  String glareSun(String screen, String times) {
+    return 'Soleil sur $screen : $times';
+  }
+
+  @override
+  String glareReflection(String screen, String times) {
+    return 'Une fenêtre se reflète dans $screen : $times';
+  }
+
+  @override
+  String glareSunHere(String times) {
+    return 'Soleil direct sur l’écran : $times';
+  }
+
+  @override
+  String glareReflectionHere(String times) {
+    return 'Une fenêtre se reflète dans l’écran : $times';
+  }
+
+  @override
+  String fromTo(String from, String to) {
+    return '$from à $to';
+  }
+
+  @override
+  String get whereIsRoom => 'Où se trouve cette pièce ?';
+
+  @override
+  String get searchCity => 'Ville';
+
+  @override
+  String get cityHelp =>
+      'Choisissez la ville la plus proche. RoomTwin n’utilise pas votre position.';
+
+  @override
+  String get noCity => 'Ville absente de la liste';
+
+  @override
+  String get typeCoordinates => 'Saisir des coordonnées';
+
+  @override
+  String get pickCity => 'Choisir une ville';
+
+  @override
+  String get latitude => 'Latitude';
+
+  @override
+  String get longitude => 'Longitude';
+
+  @override
+  String get coordinatesHelp =>
+      'En degrés. Sud et ouest sont négatifs. Les heures suivent l’horloge du téléphone.';
+
+  @override
+  String get whichWay => 'Comment la pièce est-elle orientée ?';
+
+  @override
+  String get lookAtWall => 'Regardez ce mur bien en face';
+
+  @override
+  String get directionHelp =>
+      'Réglez la direction de votre regard ou utilisez la boussole.';
+
+  @override
+  String get useCompass => 'Utiliser la boussole';
+
+  @override
+  String get holdDirection => 'Garder cette direction';
+
+  @override
+  String get compassHelp =>
+      'Tenez le téléphone à plat, le haut vers le mur, loin du métal. La boussole se trompe souvent à l’intérieur : comparez avec une carte.';
+
+  @override
+  String get noCompass =>
+      'Ce téléphone n’a pas de boussole. Réglez la direction à la main.';
+
+  @override
+  String get changeLight => 'Régler la lumière';
+
+  @override
+  String get lightOn => 'Allumée';
+
+  @override
+  String brightness(int lumens) {
+    return 'Luminosité : $lumens lumens';
+  }
+
+  @override
+  String warmth(int kelvin) {
+    return 'Blanc : $kelvin K';
+  }
+
+  @override
+  String get lightColor => 'Couleur';
+
+  @override
+  String get stripPlace => 'La coller';
+
+  @override
+  String get stripDesk => 'Derrière le bureau';
+
+  @override
+  String get stripScreen => 'Derrière l’écran';
+
+  @override
+  String get stripCeiling => 'Le long du plafond';
+
+  @override
+  String get noDeskOrScreen => 'Ajoutez d’abord un bureau ou un écran.';
+
+  @override
+  String get colorWhite => 'Blanc';
+
+  @override
+  String get colorRed => 'Rouge';
+
+  @override
+  String get colorOrange => 'Orange';
+
+  @override
+  String get colorGreen => 'Vert';
+
+  @override
+  String get colorTurquoise => 'Turquoise';
+
+  @override
+  String get colorBlue => 'Bleu';
+
+  @override
+  String get colorPurple => 'Violet';
+
+  @override
+  String get colorPink => 'Rose';
 }

@@ -19,6 +19,7 @@ class ItemActions {
     required this.toggleLock,
     required this.duplicate,
     required this.remove,
+    this.changeLight,
   });
 
   final Future<void> Function() editSize;
@@ -26,6 +27,9 @@ class ItemActions {
   final Future<void> Function() toggleLock;
   final Future<void> Function() duplicate;
   final Future<void> Function() remove;
+
+  /// Null for things that are no lamps.
+  final Future<void> Function()? changeLight;
 }
 
 /// The headline about an item: an icon, words, and how sure they are.
@@ -97,6 +101,7 @@ class ItemPanel extends ConsumerWidget {
     required this.fit,
     required this.actions,
     required this.onMeasureWall,
+    this.glare = const [],
     super.key,
     this.isDragging = false,
   });
@@ -106,6 +111,9 @@ class ItemPanel extends ConsumerWidget {
   final EngineFit fit;
   final ItemActions actions;
   final Future<void> Function(int wall) onMeasureWall;
+
+  /// When light disturbs this screen, in words.
+  final List<String> glare;
 
   /// Shows only the answer. The buttons keep their space, so nothing jumps.
   final bool isDragging;
@@ -128,7 +136,9 @@ class ItemPanel extends ConsumerWidget {
         l10n.coversWindow(format.length(window.by, fit.uncertainty).value),
       if (sticksOut != null)
         l10n.sticksOut(format.length(sticksOut, fit.uncertainty).value),
+      ...glare,
     ];
+    final changeLight = actions.changeLight;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -167,7 +177,12 @@ class ItemPanel extends ConsumerWidget {
             maintainSize: true,
             maintainAnimation: true,
             maintainState: true,
-            child: _buttons(l10n, isLocked: item.locked, wall: wall),
+            child: _buttons(
+              l10n,
+              isLocked: item.locked,
+              wall: wall,
+              changeLight: changeLight,
+            ),
           ),
         ),
       ],
@@ -191,6 +206,7 @@ class ItemPanel extends ConsumerWidget {
     AppLocalizations l10n, {
     required bool isLocked,
     required int? wall,
+    required Future<void> Function()? changeLight,
   }) => Wrap(
     spacing: Gap.s,
     runSpacing: Gap.s,
@@ -206,6 +222,7 @@ class ItemPanel extends ConsumerWidget {
           child: Text(l10n.editSize),
         ),
       for (final (label, action) in [
+        if (changeLight != null) (l10n.changeLight, changeLight),
         if (wall != null) (l10n.editSize, actions.editSize),
         if (!isLocked) (l10n.rotate, actions.rotate),
         (isLocked ? l10n.unlock : l10n.lock, actions.toggleLock),

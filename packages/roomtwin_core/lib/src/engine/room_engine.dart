@@ -132,8 +132,14 @@ Room removeCorner(Room room, int corner) {
   );
 }
 
-rust.EngineRoomMeshes buildRoomMeshes(Room room) =>
-    rust.buildRoomMeshes(room: toEngineRoom(room));
+rust.EngineRoomMeshes buildRoomMeshes(Room room) => rust.buildRoomMeshes(
+  room: toEngineRoom(room),
+  // Only windows let the sun in.
+  closed: Uint32List.fromList([
+    for (final (index, opening) in room.openings.indexed)
+      if (opening.kind != OpeningKind.window) index,
+  ]),
+);
 
 rust.FloorPoint _point(Corner c) => rust.FloorPoint(x: c.x, z: c.z);
 

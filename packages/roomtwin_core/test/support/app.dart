@@ -23,6 +23,7 @@ Future<AppDatabase> pumpApp(
   CreateSceneRenderer? createRenderer,
   RoomScanner? scanner,
   FindRoom? findRoom,
+  Compass? compass,
   Future<void> Function(AppDatabase db)? fill,
 }) async {
   final db = AppDatabase(
@@ -57,6 +58,7 @@ Future<AppDatabase> pumpApp(
           createRenderer ?? () async => FakeRenderer(),
         ),
         roomScannerProvider.overrideWithValue(scanner ?? FakeScanner()),
+        if (compass != null) compassProvider.overrideWithValue(compass),
         if (findRoom != null) findRoomProvider.overrideWithValue(findRoom),
       ],
       child: const RoomTwinApp(),

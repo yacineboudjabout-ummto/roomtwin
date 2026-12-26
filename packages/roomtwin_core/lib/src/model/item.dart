@@ -27,6 +27,50 @@ class ItemSize {
   String toString() => '$width x $depth x $height';
 }
 
+/// How a lamp shines.
+@immutable
+class ItemLight {
+  const ItemLight({
+    required this.lumens,
+    required this.kelvin,
+    this.color,
+    this.isOn = true,
+  });
+
+  final double lumens;
+
+  /// Warm to cold white. Used unless there is a [color].
+  final double kelvin;
+
+  /// Coloured light, as 0xFFRRGGBB.
+  final int? color;
+  final bool isOn;
+
+  /// Pass [color] as a function, so it can be set back to white.
+  ItemLight copyWith({
+    double? lumens,
+    double? kelvin,
+    int? Function()? color,
+    bool? isOn,
+  }) => ItemLight(
+    lumens: lumens ?? this.lumens,
+    kelvin: kelvin ?? this.kelvin,
+    color: color == null ? this.color : color(),
+    isOn: isOn ?? this.isOn,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is ItemLight &&
+      other.lumens == lumens &&
+      other.kelvin == kelvin &&
+      other.color == color &&
+      other.isOn == isOn;
+
+  @override
+  int get hashCode => Object.hash(lumens, kelvin, color, isOn);
+}
+
 /// A piece of furniture. [x], [y] and [z] are the middle of its footprint, at
 /// the height it stands on.
 @immutable
@@ -40,6 +84,7 @@ class Item {
     this.z = 0,
     this.rotation = 0,
     this.locked = false,
+    this.light,
   });
 
   /// Null for something the user described.
@@ -58,6 +103,9 @@ class Item {
   /// The user does not want it moved.
   final bool locked;
 
+  /// Set once the user has changed the light of a lamp.
+  final ItemLight? light;
+
   Item copyWith({
     String? customName,
     ItemSize? size,
@@ -66,6 +114,7 @@ class Item {
     double? z,
     double? rotation,
     bool? locked,
+    ItemLight? light,
   }) => Item(
     catalogId: catalogId,
     customName: customName ?? this.customName,
@@ -75,6 +124,7 @@ class Item {
     z: z ?? this.z,
     rotation: rotation ?? this.rotation,
     locked: locked ?? this.locked,
+    light: light ?? this.light,
   );
 
   @override
@@ -87,9 +137,19 @@ class Item {
       other.y == y &&
       other.z == z &&
       other.rotation == rotation &&
-      other.locked == locked;
+      other.locked == locked &&
+      other.light == light;
 
   @override
-  int get hashCode =>
-      Object.hash(catalogId, customName, size, x, y, z, rotation, locked);
+  int get hashCode => Object.hash(
+    catalogId,
+    customName,
+    size,
+    x,
+    y,
+    z,
+    rotation,
+    locked,
+    light,
+  );
 }

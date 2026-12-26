@@ -7,6 +7,14 @@ class FakeRenderer implements SceneRenderer {
   final meshes = <SceneObjectId, SceneMesh>{};
   final eyes = <Vector3>[];
   final moves = <SceneObjectId>[];
+  final glows = <SceneObjectId, double>{};
+  List<LampLight> lamps = const [];
+  SunLight? sun;
+  double? exposure;
+  SceneQuality? quality;
+
+  /// What the phone manages.
+  Duration? speed;
   bool active = false;
   bool disposed = false;
   AmbientLight? ambient;
@@ -34,7 +42,29 @@ class FakeRenderer implements SceneRenderer {
   }
 
   @override
-  Future<void> setSun(SunLight? sun) async {}
+  Future<void> setSun(SunLight? sun) async => this.sun = sun;
+
+  @override
+  Future<void> setLamps(List<LampLight> lamps) async => this.lamps = lamps;
+
+  @override
+  Future<void> setExposure(double lux) async => exposure = lux;
+
+  @override
+  Future<void> setGlow(
+    SceneObjectId id,
+    LinearRgb color,
+    double strength,
+  ) async {
+    if (!meshes.containsKey(id)) throw StateError('a missing mesh glows');
+    glows[id] = strength;
+  }
+
+  @override
+  Future<void> setQuality(SceneQuality quality) async => this.quality = quality;
+
+  @override
+  Future<Duration?> frameTime() async => speed;
 
   @override
   Future<void> setAmbient(AmbientLight light) async => ambient = light;

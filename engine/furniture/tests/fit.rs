@@ -507,3 +507,16 @@ proptest! {
         prop_assert!(report.verdict == Verdict::Fits || report.axis == Axis::Height, "{report:?}");
     }
 }
+
+#[test]
+fn a_strip_glued_to_a_desk_is_not_in_its_way() {
+    let desk = cube((1.4, 0.7, 0.74), (2.0, 0.35));
+    let strip = raised(
+        item(ItemKind::LedStrip, (1.3, 0.01, 0.01), (2.0, 0.01)),
+        0.7,
+    );
+    for (index, items) in [(0, [desk, strip]), (0, [strip, desk])] {
+        let report = check_fit(&room(), &[], &items, index, EXACT);
+        assert_eq!(report.overlap, None);
+    }
+}

@@ -141,3 +141,13 @@ abstract class ScannerHostApi {
   @asyncCallback
   Stream<FrameMessage> frames();
 }
+
+/// The compass. Not part of scanning, but it needs the same kind of code.
+@HostApi()
+abstract class CompassHostApi {
+  /// Where the top of the phone points, in degrees clockwise from north. True
+  /// north when the place is known, else magnetic. Ends at once without a
+  /// compass.
+  @asyncCallback
+  Stream<double> readings(double? latitude, double? longitude);
+}

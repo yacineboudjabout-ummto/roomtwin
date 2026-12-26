@@ -103,5 +103,6 @@ Room calibrateRoom(Room room, int wall, double length) {
     heading: room.heading,
     latitude: room.latitude,
     longitude: room.longitude,
+    cityId: room.cityId,
   );
 }

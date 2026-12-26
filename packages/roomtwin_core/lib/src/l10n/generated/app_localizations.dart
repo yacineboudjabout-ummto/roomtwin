@@ -1704,6 +1704,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Point the phone higher, at the walls above the furniture.'**
   String get autoLookHigher;
+
+  /// No description provided for @problemNoSuchPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'This place does not exist. Latitude goes from -90 to 90, longitude from -180 to 180.'**
+  String get problemNoSuchPlace;
+
+  /// No description provided for @north.
+  ///
+  /// In en, this message translates to:
+  /// **'north'**
+  String get north;
+
+  /// No description provided for @northEast.
+  ///
+  /// In en, this message translates to:
+  /// **'north-east'**
+  String get northEast;
+
+  /// No description provided for @east.
+  ///
+  /// In en, this message translates to:
+  /// **'east'**
+  String get east;
+
+  /// No description provided for @southEast.
+  ///
+  /// In en, this message translates to:
+  /// **'south-east'**
+  String get southEast;
+
+  /// No description provided for @south.
+  ///
+  /// In en, this message translates to:
+  /// **'south'**
+  String get south;
+
+  /// No description provided for @southWest.
+  ///
+  /// In en, this message translates to:
+  /// **'south-west'**
+  String get southWest;
+
+  /// No description provided for @west.
+  ///
+  /// In en, this message translates to:
+  /// **'west'**
+  String get west;
+
+  /// No description provided for @northWest.
+  ///
+  /// In en, this message translates to:
+  /// **'north-west'**
+  String get northWest;
+
+  /// No description provided for @lightUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See real sunlight'**
+  String get lightUnknownTitle;
+
+  /// No description provided for @lightUnknownBody.
+  ///
+  /// In en, this message translates to:
+  /// **'RoomTwin needs to know where the room is and which way it faces.'**
+  String get lightUnknownBody;
+
+  /// No description provided for @setPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the place'**
+  String get setPlace;
+
+  /// No description provided for @setDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the direction'**
+  String get setDirection;
+
+  /// No description provided for @ownPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Typed place'**
+  String get ownPlace;
+
+  /// No description provided for @planTopFaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Top of plan: {direction}'**
+  String planTopFaces(String direction);
+
+  /// No description provided for @sunAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun {degrees}° high, in the {direction}'**
+  String sunAt(int degrees, String direction);
+
+  /// No description provided for @twilight.
+  ///
+  /// In en, this message translates to:
+  /// **'Twilight'**
+  String get twilight;
+
+  /// No description provided for @sunIsDown.
+  ///
+  /// In en, this message translates to:
+  /// **'The sun is down'**
+  String get sunIsDown;
+
+  /// No description provided for @morning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get morning;
+
+  /// No description provided for @noon.
+  ///
+  /// In en, this message translates to:
+  /// **'Noon'**
+  String get noon;
+
+  /// No description provided for @evening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get evening;
+
+  /// No description provided for @night.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get night;
+
+  /// No description provided for @glareSun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun on {screen}: {times}'**
+  String glareSun(String screen, String times);
+
+  /// No description provided for @glareReflection.
+  ///
+  /// In en, this message translates to:
+  /// **'A window is mirrored in {screen}: {times}'**
+  String glareReflection(String screen, String times);
+
+  /// No description provided for @glareSunHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct sun on the screen: {times}'**
+  String glareSunHere(String times);
+
+  /// No description provided for @glareReflectionHere.
+  ///
+  /// In en, this message translates to:
+  /// **'A window is mirrored in the screen: {times}'**
+  String glareReflectionHere(String times);
+
+  /// No description provided for @fromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String fromTo(String from, String to);
+
+  /// No description provided for @whereIsRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Where is this room?'**
+  String get whereIsRoom;
+
+  /// No description provided for @searchCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get searchCity;
+
+  /// No description provided for @cityHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the nearest city. RoomTwin does not use your location.'**
+  String get cityHelp;
+
+  /// No description provided for @noCity.
+  ///
+  /// In en, this message translates to:
+  /// **'No such city in the list'**
+  String get noCity;
+
+  /// No description provided for @typeCoordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'Type coordinates'**
+  String get typeCoordinates;
+
+  /// No description provided for @pickCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a city'**
+  String get pickCity;
+
+  /// No description provided for @latitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude'**
+  String get latitude;
+
+  /// No description provided for @longitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Longitude'**
+  String get longitude;
+
+  /// No description provided for @coordinatesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'In degrees. South and west are negative. Times follow the clock of this phone.'**
+  String get coordinatesHelp;
+
+  /// No description provided for @whichWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Which way does the room face?'**
+  String get whichWay;
+
+  /// No description provided for @lookAtWall.
+  ///
+  /// In en, this message translates to:
+  /// **'Look straight at this wall'**
+  String get lookAtWall;
+
+  /// No description provided for @directionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the direction you look in, or use the compass.'**
+  String get directionHelp;
+
+  /// No description provided for @useCompass.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the compass'**
+  String get useCompass;
+
+  /// No description provided for @holdDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this direction'**
+  String get holdDirection;
+
+  /// No description provided for @compassHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the phone flat, its top towards the wall. Keep away from metal. Compasses are often wrong indoors, so compare with a map.'**
+  String get compassHelp;
+
+  /// No description provided for @noCompass.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone has no working compass. Set the direction by hand.'**
+  String get noCompass;
+
+  /// No description provided for @changeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Change light'**
+  String get changeLight;
+
+  /// No description provided for @lightOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Light on'**
+  String get lightOn;
+
+  /// No description provided for @brightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness: {lumens} lumens'**
+  String brightness(int lumens);
+
+  /// No description provided for @warmth.
+  ///
+  /// In en, this message translates to:
+  /// **'White: {kelvin} K'**
+  String warmth(int kelvin);
+
+  /// No description provided for @lightColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get lightColor;
+
+  /// No description provided for @stripPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Stick it'**
+  String get stripPlace;
+
+  /// No description provided for @stripDesk.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind the desk'**
+  String get stripDesk;
+
+  /// No description provided for @stripScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Behind the screen'**
+  String get stripScreen;
+
+  /// No description provided for @stripCeiling.
+  ///
+  /// In en, this message translates to:
+  /// **'Along the ceiling'**
+  String get stripCeiling;
+
+  /// No description provided for @noDeskOrScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a desk or a screen first.'**
+  String get noDeskOrScreen;
+
+  /// No description provided for @colorWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get colorWhite;
+
+  /// No description provided for @colorRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get colorRed;
+
+  /// No description provided for @colorOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get colorOrange;
+
+  /// No description provided for @colorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get colorGreen;
+
+  /// No description provided for @colorTurquoise.
+  ///
+  /// In en, this message translates to:
+  /// **'Turquoise'**
+  String get colorTurquoise;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get colorBlue;
+
+  /// No description provided for @colorPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get colorPurple;
+
+  /// No description provided for @colorPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get colorPink;
 }
 
 class _AppLocalizationsDelegate

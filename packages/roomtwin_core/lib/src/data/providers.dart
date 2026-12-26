@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../light/compass.dart';
 import '../rendering/scene_renderer.dart';
 import '../scanning/room_scanner.dart';
 import 'app_database.dart';
@@ -21,6 +22,9 @@ final createSceneRendererProvider = Provider<CreateSceneRenderer>(
 final roomScannerProvider = Provider<RoomScanner>(
   (ref) => throw StateError('roomScannerProvider was not set at startup'),
 );
+
+/// Set at startup.
+final compassProvider = Provider<Compass>((ref) => const NoCompass());
 
 final projectRepositoryProvider = Provider(
   (ref) => ProjectRepository(ref.watch(databaseProvider)),
