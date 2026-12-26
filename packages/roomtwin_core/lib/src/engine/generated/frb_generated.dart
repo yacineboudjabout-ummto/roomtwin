@@ -178,6 +178,7 @@ abstract class EngineLibraryApi extends BaseApi {
     required List<FloorPoint> corners,
     required double cornerUncertaintyM,
     required double scaleUncertainty,
+    required List<int> typedWalls,
   });
 
   (double, double) crateApiFurnitureMonitorPanel({
@@ -790,6 +791,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     required List<FloorPoint> corners,
     required double cornerUncertaintyM,
     required double scaleUncertainty,
+    required List<int> typedWalls,
   }) {
     return handler.executeSync(
       SyncTask(
@@ -798,6 +800,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_list_floor_point(corners, serializer);
           sse_encode_f_64(cornerUncertaintyM, serializer);
           sse_encode_f_64(scaleUncertainty, serializer);
+          sse_encode_list_prim_u_32_loose(typedWalls, serializer);
           return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 18)!;
         },
         codec: SseCodec(
@@ -805,7 +808,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           decodeErrorData: sse_decode_engine_failure,
         ),
         constMeta: kCrateApiOutlineMeasureOutlineConstMeta,
-        argValues: [corners, cornerUncertaintyM, scaleUncertainty],
+        argValues: [corners, cornerUncertaintyM, scaleUncertainty, typedWalls],
         apiImpl: this,
       ),
     );
@@ -814,7 +817,12 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   TaskConstMeta get kCrateApiOutlineMeasureOutlineConstMeta =>
       const TaskConstMeta(
         debugName: "measure_outline",
-        argNames: ["corners", "cornerUncertaintyM", "scaleUncertainty"],
+        argNames: [
+          "corners",
+          "cornerUncertaintyM",
+          "scaleUncertainty",
+          "typedWalls",
+        ],
       );
 
   @override
@@ -1333,13 +1341,14 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   EngineAccuracy dco_decode_engine_accuracy(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return EngineAccuracy(
       cornerM: dco_decode_f_64(arr[0]),
       scale: dco_decode_f_64(arr[1]),
       ceilingM: dco_decode_f_64(arr[2]),
       itemM: dco_decode_f_64(arr[3]),
+      typedWalls: dco_decode_list_prim_u_32_strict(arr[4]),
     );
   }
 
@@ -1417,8 +1426,8 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   EngineFit dco_decode_engine_fit(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return EngineFit(
       axis: dco_decode_engine_axis(arr[0]),
       margin: dco_decode_f_64(arr[1]),
@@ -1429,6 +1438,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
       blocksDoor: dco_decode_opt_box_autoadd_u_32(arr[6]),
       coversWindow: dco_decode_opt_box_autoadd_engine_cover(arr[7]),
       sticksOut: dco_decode_opt_box_autoadd_f_64(arr[8]),
+      settledBy: dco_decode_opt_box_autoadd_u_32(arr[9]),
     );
   }
 
@@ -1707,6 +1717,12 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   Float32List dco_decode_list_prim_f_32_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Float32List;
+  }
+
+  @protected
+  List<int> dco_decode_list_prim_u_32_loose(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as List<int>;
   }
 
   @protected
@@ -2205,11 +2221,13 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     var var_scale = sse_decode_f_64(deserializer);
     var var_ceilingM = sse_decode_f_64(deserializer);
     var var_itemM = sse_decode_f_64(deserializer);
+    var var_typedWalls = sse_decode_list_prim_u_32_strict(deserializer);
     return EngineAccuracy(
       cornerM: var_cornerM,
       scale: var_scale,
       ceilingM: var_ceilingM,
       itemM: var_itemM,
+      typedWalls: var_typedWalls,
     );
   }
 
@@ -2288,6 +2306,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
       deserializer,
     );
     var var_sticksOut = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_settledBy = sse_decode_opt_box_autoadd_u_32(deserializer);
     return EngineFit(
       axis: var_axis,
       margin: var_margin,
@@ -2298,6 +2317,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
       blocksDoor: var_blocksDoor,
       coversWindow: var_coversWindow,
       sticksOut: var_sticksOut,
+      settledBy: var_settledBy,
     );
   }
 
@@ -2629,6 +2649,13 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getFloat32List(len_);
+  }
+
+  @protected
+  List<int> sse_decode_list_prim_u_32_loose(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var len_ = sse_decode_i_32(deserializer);
+    return deserializer.buffer.getUint32List(len_);
   }
 
   @protected
@@ -3238,6 +3265,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     sse_encode_f_64(self.scale, serializer);
     sse_encode_f_64(self.ceilingM, serializer);
     sse_encode_f_64(self.itemM, serializer);
+    sse_encode_list_prim_u_32_strict(self.typedWalls, serializer);
   }
 
   @protected
@@ -3300,6 +3328,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     sse_encode_opt_box_autoadd_u_32(self.blocksDoor, serializer);
     sse_encode_opt_box_autoadd_engine_cover(self.coversWindow, serializer);
     sse_encode_opt_box_autoadd_f_64(self.sticksOut, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.settledBy, serializer);
   }
 
   @protected
@@ -3582,6 +3611,18 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putFloat32List(self);
+  }
+
+  @protected
+  void sse_encode_list_prim_u_32_loose(
+    List<int> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    serializer.buffer.putUint32List(
+      self is Uint32List ? self : Uint32List.fromList(self),
+    );
   }
 
   @protected

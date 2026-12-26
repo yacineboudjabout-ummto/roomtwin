@@ -7,11 +7,12 @@ use glam::DVec3;
 pub const QUARTER: f64 = std::f64::consts::FRAC_PI_2;
 
 /// No error anywhere, so margins can be compared exactly.
-pub const EXACT: Accuracy = Accuracy {
+pub const EXACT: Accuracy<'static> = Accuracy {
     corner_m: 0.0,
     scale: 0.0,
     ceiling_m: 0.0,
     item_m: 0.0,
+    typed_walls: &[],
 };
 
 /// 4 m along x by 3 m along z, 2.5 m high.

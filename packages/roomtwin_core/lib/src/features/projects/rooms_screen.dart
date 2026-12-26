@@ -46,10 +46,12 @@ class RoomsScreen extends ConsumerWidget {
               ? MessageView(
                   title: l10n.roomsEmptyTitle,
                   body: l10n.roomsEmptyBody,
-                  actionLabel: l10n.drawRoom,
-                  onAction: () => context.go(Routes.newRoom),
-                  secondLabel: l10n.openSample,
-                  onSecond: () => _openSample(context, ref),
+                  actionLabel: l10n.scanRoom,
+                  onAction: () => context.go(Routes.scan),
+                  secondLabel: l10n.drawRoom,
+                  onSecond: () => context.go(Routes.newRoom),
+                  thirdLabel: l10n.openSample,
+                  onThird: () => _openSample(context, ref),
                 )
               : _RoomList(projects),
         AsyncError() => MessageView(
@@ -98,9 +100,18 @@ class _RoomList extends StatelessWidget {
           Expanded(child: list),
           Padding(
             padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.s, Gap.xl, Gap.l),
-            child: FilledButton(
-              onPressed: () => context.go(Routes.newRoom),
-              child: Text(l10n.drawRoom),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FilledButton(
+                  onPressed: () => context.go(Routes.scan),
+                  child: Text(l10n.scanRoom),
+                ),
+                TextButton(
+                  onPressed: () => context.go(Routes.newRoom),
+                  child: Text(l10n.drawRoom),
+                ),
+              ],
             ),
           ),
         ],

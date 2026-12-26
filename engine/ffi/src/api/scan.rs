@@ -2,11 +2,10 @@
 //! fast enough for the UI thread.
 
 use capture::{
-    Anchor, Calibration, CameraPose, Frame, Hint, Marked, Plane, Refusal, TYPED_M, TapScan,
-    Tracking,
+    Anchor, Calibration, CameraPose, Frame, Hint, Marked, Plane, Refusal, TapScan, Tracking,
 };
 use flutter_rust_bridge::frb;
-use geometry::RoomShape;
+use geometry::{RoomShape, TYPED_M};
 use glam::{DQuat, DVec2, DVec3};
 
 use super::{

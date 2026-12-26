@@ -1,4 +1,4 @@
-use geometry::RoomShape;
+use geometry::{RoomShape, TYPED_M};
 use glam::DVec2;
 
 use crate::{
@@ -6,6 +6,9 @@ use crate::{
     kind::Mount,
     model::Part,
 };
+
+/// Walls this close to square are square: 1 mm per metre.
+const SQUARE: f64 = 0.001;
 
 /// Space in front of a door or passage that must stay free. Design assumption.
 const DOOR_ZONE_M: f64 = 0.6;
@@ -117,6 +120,9 @@ pub struct FitReport {
     pub covers_window: Option<(usize, f64)>,
     /// How far it sticks out past what it stands on.
     pub sticks_out: Option<f64>,
+    /// When the answer is [`Verdict::Tight`]: the wall whose exact length would
+    /// give a clearer one.
+    pub settled_by: Option<usize>,
 }
 
 /// Checks item `index` against the room and everything in it.
@@ -125,14 +131,14 @@ pub fn check_fit(
     doors: &[DoorSwing],
     items: &[Item],
     index: usize,
-    accuracy: Accuracy,
+    accuracy: Accuracy<'_>,
 ) -> FitReport {
     let item = &items[index];
     let sweep = Sweep::new(room, items, index);
-    let mut worst = (f64::INFINITY, Axis::Width, 0.0, 0.0);
-    let mut consider = |axis: Axis, margin: f64, uncertainty: f64| {
+    let mut worst = (f64::INFINITY, Axis::Width, 0.0, 0.0, None);
+    let mut consider = |axis: Axis, margin: f64, uncertainty: f64, spanning: Option<usize>| {
         if margin - uncertainty < worst.0 {
-            worst = (margin - uncertainty, axis, margin, uncertainty);
+            worst = (margin - uncertainty, axis, margin, uncertainty, spanning);
         }
     };
     for (axis, sides, size) in [
@@ -141,6 +147,13 @@ pub fn check_fit(
     ] {
         let sides = sides.map(|s| sweep.gaps[s]);
         let margin = sides[0].gap.distance + sides[1].gap.distance;
+        let along = item.axes()[usize::from(axis == Axis::Depth)];
+        let spanning = spanning_walls(room, along, sides.map(|side| side.gap.obstacle));
+        let typed = root_sum_square(&[TYPED_M, accuracy.item_m]);
+        if spanning.iter().any(|w| accuracy.typed_walls.contains(w)) {
+            consider(axis, margin, typed, None);
+            continue;
+        }
         let mut errors = vec![accuracy.item_m];
         let mut touches_wall = false;
         for side in sides {
@@ -156,7 +169,16 @@ pub fn check_fit(
         if touches_wall {
             errors.push(accuracy.scale * (margin + size).max(0.0));
         }
-        consider(axis, margin, root_sum_square(&errors));
+        let uncertainty = root_sum_square(&errors);
+        // Pointless when the room is already known as well as a tape can tell.
+        let nearest = spanning
+            .into_iter()
+            .filter(|_| typed < uncertainty - EPS)
+            .min_by(|a, b| {
+                let from_item = |w: &usize| distance_to_wall(room, *w, item.centre());
+                from_item(a).total_cmp(&from_item(b))
+            });
+        consider(axis, margin, uncertainty, nearest);
     }
     let mut above = room_above(room, items, index);
     if let Some(headroom) = sweep.too_tall_by.map(|by| -by)
@@ -171,21 +193,55 @@ pub fn check_fit(
     };
     let doubt = root_sum_square(&[error, accuracy.item_m]);
     if above.0 - doubt < HEIGHT_MATTERS_M {
-        consider(Axis::Height, above.0, doubt);
+        consider(Axis::Height, above.0, doubt, None);
     }
 
-    let (_, axis, margin, uncertainty) = worst;
+    let (_, axis, margin, uncertainty, spanning) = worst;
+    let verdict = Verdict::of(margin, uncertainty);
     FitReport {
         axis,
         margin,
         uncertainty,
-        verdict: Verdict::of(margin, uncertainty),
+        verdict,
         gaps: sweep.gaps.map(|side| side.gap),
         overlap: sweep.overlap(room, item),
         blocks_door: blocked_door(room, doors, item),
         covers_window: covered_window(room, item),
         sticks_out: sticks_out(items, index),
+        settled_by: spanning.filter(|_| verdict == Verdict::Tight),
     }
+}
+
+/// Walls that run straight from one of two obstacles to the other, square to
+/// both and along `along`. The length of such a wall is exactly the space
+/// between the obstacles.
+fn spanning_walls(room: &RoomShape, along: DVec2, ends: [Obstacle; 2]) -> Vec<usize> {
+    let [Obstacle::Wall(a), Obstacle::Wall(b)] = ends else {
+        return Vec::new();
+    };
+    let count = room.corners.len();
+    let direction = |w: usize| {
+        let (from, to) = room.wall(w);
+        (to - from).normalize_or_zero()
+    };
+    (0..count)
+        .filter(|&w| {
+            let (before, after) = ((w + count - 1) % count, (w + 1) % count);
+            let joins = (before, after) == (a, b) || (before, after) == (b, a);
+            joins
+                && direction(w).perp_dot(along).abs() < SQUARE
+                && direction(a).dot(along).abs() < SQUARE
+                && direction(b).dot(along).abs() < SQUARE
+        })
+        .collect()
+}
+
+fn distance_to_wall(room: &RoomShape, wall: usize, from: DVec2) -> f64 {
+    let (start, end) = room.wall(wall);
+    (end - start)
+        .normalize_or_zero()
+        .perp_dot(from - start)
+        .abs()
 }
 
 /// Free height above an item, and whether the ceiling is what limits it.

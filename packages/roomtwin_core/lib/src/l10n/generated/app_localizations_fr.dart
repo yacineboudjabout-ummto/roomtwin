@@ -20,7 +20,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get roomsEmptyBody =>
-      'Dessinez votre pièce en saisissant ses dimensions, ou ouvrez l’exemple pour découvrir.';
+      'Scannez votre pièce avec l’appareil photo, ou dessinez-la en saisissant ses dimensions.';
 
   @override
   String get openSample => 'Ouvrir la pièce exemple';
@@ -658,5 +658,236 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String sizeOf(String width, String depth, String height) {
     return '$width × $depth × $height';
+  }
+
+  @override
+  String get scanRoom => 'Scanner une pièce';
+
+  @override
+  String get scanIntroTitle => 'Mesurez avec votre appareil photo';
+
+  @override
+  String get scanStep1 =>
+      'Placez-vous dans la pièce et bougez lentement le téléphone pour qu’il trouve le sol.';
+
+  @override
+  String get scanStep2 =>
+      'Visez chaque coin du sol et marquez-le. Faites le tour de la pièce jusqu’au premier.';
+
+  @override
+  String get scanStep3 =>
+      'Visez le plafond au-dessus d’un coin pour mesurer sa hauteur.';
+
+  @override
+  String get scanAccuracy =>
+      'Un scan est moins précis qu’un mètre ruban. Mesurer un mur ensuite corrige toute la pièce.';
+
+  @override
+  String get scanPrivacy =>
+      'L’image de la caméra reste sur ce téléphone et n’est jamais enregistrée.';
+
+  @override
+  String get arNotice =>
+      'Cette application fonctionne avec les services Google Play pour la RA (ARCore), fournis par Google LLC et régis par les Règles de confidentialité de Google.';
+
+  @override
+  String get googlePrivacyPolicy => 'Règles de confidentialité de Google';
+
+  @override
+  String get startScan => 'Commencer le scan';
+
+  @override
+  String get scanUnsupportedTitle =>
+      'Ce téléphone ne peut pas scanner de pièce';
+
+  @override
+  String get scanUnsupportedBody =>
+      'Il ne prend pas en charge la RA. Mesurez avec un mètre ruban et dessinez la pièce.';
+
+  @override
+  String get scanNeedsArTitle => 'Il manque un élément';
+
+  @override
+  String get scanNeedsArBody =>
+      'Le scan a besoin des services Google Play pour la RA. Ils sont gratuits, sur Google Play.';
+
+  @override
+  String get install => 'Installer';
+
+  @override
+  String get cameraDeniedTitle => 'RoomTwin a besoin de l’appareil photo';
+
+  @override
+  String get cameraDeniedBody =>
+      'Il trouve le sol et suit vos mouvements. Aucune image n’est enregistrée.';
+
+  @override
+  String get allowCamera => 'Autoriser l’appareil photo';
+
+  @override
+  String get cameraBlockedBody =>
+      'L’appareil photo est désactivé pour RoomTwin. Activez-le dans les paramètres du téléphone, sous Autorisations.';
+
+  @override
+  String get openPhoneSettings => 'Ouvrir les paramètres';
+
+  @override
+  String get cameraBusyTitle => 'L’appareil photo est occupé';
+
+  @override
+  String get cameraBusyBody =>
+      'Fermez les autres applications qui l’utilisent ou terminez votre appel, puis réessayez.';
+
+  @override
+  String get scanFailedTitle => 'Le scan s’est arrêté';
+
+  @override
+  String get scanFailedBody =>
+      'L’appareil photo s’est arrêté et les coins marqués sont perdus. Vous pouvez recommencer.';
+
+  @override
+  String get hintMoveSlowly =>
+      'Bougez lentement le téléphone de gauche à droite.';
+
+  @override
+  String get hintSlowDown => 'Ralentissez.';
+
+  @override
+  String get hintTooDark => 'Trop sombre. Allumez une lumière.';
+
+  @override
+  String get hintTooPlain =>
+      'Visez quelque chose de plus détaillé, comme le bord du sol.';
+
+  @override
+  String get hintLost => 'Suivi perdu. Visez de nouveau l’endroit précédent.';
+
+  @override
+  String get hintFindFloor => 'Visez le sol et bougez lentement.';
+
+  @override
+  String get hintPointAtFloor => 'Visez un coin du sol.';
+
+  @override
+  String get hintStepCloser => 'Rapprochez-vous du coin.';
+
+  @override
+  String get hintHoldStill => 'Ne bougez plus.';
+
+  @override
+  String get hintMarkCorner =>
+      'Placez la croix sur un coin du sol, puis marquez-le.';
+
+  @override
+  String get hintCloseRoom => 'C’est le premier coin. Fermez la pièce.';
+
+  @override
+  String get hintPointAtCeiling =>
+      'Visez maintenant le plafond, au-dessus d’un coin.';
+
+  @override
+  String get hintAimAboveCorner => 'Visez juste au-dessus d’un coin marqué.';
+
+  @override
+  String get hintMarkCeiling =>
+      'Placez la croix là où les murs touchent le plafond, puis marquez.';
+
+  @override
+  String get hintFinished => 'Tout est mesuré.';
+
+  @override
+  String get markCorner => 'Marquer le coin';
+
+  @override
+  String get closeRoom => 'Fermer la pièce';
+
+  @override
+  String get markCeiling => 'Marquer le plafond';
+
+  @override
+  String get typeHeight => 'Saisir la hauteur';
+
+  @override
+  String get refusedMoving =>
+      'Le téléphone bougeait. Ne bougez plus et réessayez.';
+
+  @override
+  String get refusedTooFar =>
+      'C’est trop loin pour bien mesurer. Rapprochez-vous.';
+
+  @override
+  String get refusedTooClose => 'Ce coin est déjà marqué.';
+
+  @override
+  String get refusedNoFloor =>
+      'Le sol n’est pas encore trouvé. Visez-le et bougez lentement.';
+
+  @override
+  String get refusedNotOnFloor => 'Visez le sol pour marquer un coin.';
+
+  @override
+  String get refusedNotTracking =>
+      'Le téléphone ne sait pas encore où il est. Bougez-le lentement.';
+
+  @override
+  String get scanHot =>
+      'Votre téléphone chauffe. Terminez bientôt ou laissez-le refroidir.';
+
+  @override
+  String get scanMap => 'Plan des coins marqués';
+
+  @override
+  String get leaveScanTitle => 'Quitter le scan ?';
+
+  @override
+  String get leaveScanBody => 'Les coins marqués seront perdus.';
+
+  @override
+  String get keepScanning => 'Continuer';
+
+  @override
+  String get leave => 'Quitter';
+
+  @override
+  String cornersMarked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count coins',
+      one: '1 coin',
+      zero: 'Aucun coin',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get measureOneWall => 'Mesurer un mur';
+
+  @override
+  String get measureOneWallHint =>
+      'Cette pièce a été scannée. Mesurez un mur au mètre ruban pour la rendre plus précise.';
+
+  @override
+  String get wallChange => 'Que corriger';
+
+  @override
+  String get wholeRoom => 'Toute la pièce';
+
+  @override
+  String get onlyThisWall => 'Ce mur seulement';
+
+  @override
+  String calibrationFar(int percent, int number) {
+    return 'C’est $percent % d’écart avec le scan. Vérifiez le mètre ruban et qu’il s’agit bien du mur $number. Enregistrez de nouveau pour l’utiliser.';
+  }
+
+  @override
+  String measureWall(int number) {
+    return 'Mesurer le mur $number';
+  }
+
+  @override
+  String fitTightWall(int number) {
+    return 'Mesurez le mur $number au mètre ruban pour en être sûr.';
   }
 }

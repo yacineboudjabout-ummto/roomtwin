@@ -1,0 +1,210 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../engine/room_engine.dart';
+import '../../engine/scan_engine.dart';
+import '../../model/room.dart';
+import '../../scanning/room_scanner.dart';
+
+/// Where the user is on the way to a finished scan.
+enum ScanStage {
+  checking,
+  intro,
+  unsupported,
+  needsInstall,
+  cameraDenied,
+  cameraBlocked,
+  starting,
+  scanning,
+  failed,
+}
+
+/// Why the last mark did not count. Exactly one of them is set.
+typedef ScanProblem = ({ScanRefusal? refusal, EngineProblem? room});
+
+/// Connects the camera to the measuring engine.
+class ScanController extends ChangeNotifier {
+  ScanController(this._scanner);
+
+  final RoomScanner _scanner;
+  ScannerSupport? _support;
+  ScanSession? _session;
+  StreamSubscription<ScanFrame>? _frames;
+  RoomScan? _scan;
+  Timer? _problemTimer;
+  bool _disposed = false;
+
+  ScanStage get stage => _stage;
+  var _stage = ScanStage.checking;
+
+  /// Why the stage is [ScanStage.failed].
+  ScannerProblem? failure;
+
+  /// What went wrong with the last mark, for a few seconds.
+  ScanProblem? problem;
+
+  /// The latest camera image, and what the engine makes of it. Separate from
+  /// this notifier, because it changes with every image.
+  final ValueNotifier<(ScanFrame, ScanView)?> latest = ValueNotifier(null);
+
+  ScanSession? get session => _session;
+
+  bool get hasMarks => latest.value?.$2.corners.isNotEmpty ?? false;
+
+  Future<void> check() async {
+    _show(ScanStage.checking);
+    try {
+      final support = _support = await _scanner.checkSupport();
+      _show(
+        support == ScannerSupport.unsupported
+            ? ScanStage.unsupported
+            : ScanStage.intro,
+      );
+    } on Exception catch (error, stack) {
+      _fail(error, stack);
+    }
+  }
+
+  /// Installs what is missing, asks for the camera, and starts it.
+  Future<void> start() async {
+    _show(ScanStage.starting);
+    try {
+      if (_support != ScannerSupport.ready) {
+        final support = _support = await _scanner.install();
+        if (support != ScannerSupport.ready) {
+          return _show(
+            support == ScannerSupport.unsupported
+                ? ScanStage.unsupported
+                : ScanStage.needsInstall,
+          );
+        }
+      }
+      final access = await _scanner.requestCamera();
+      if (access != CameraAccess.granted) {
+        return _show(
+          access == CameraAccess.denied
+              ? ScanStage.cameraDenied
+              : ScanStage.cameraBlocked,
+        );
+      }
+      if (_disposed) return;
+      final session = await _scanner.start();
+      if (_disposed) return await session.stop();
+      _session = session;
+      _scan = RoomScan(record: false);
+      latest.value = null;
+      _frames = session.frames.listen(_onFrame, onError: _onCameraError);
+      _show(ScanStage.scanning);
+    } on Exception catch (error, stack) {
+      _fail(error, stack);
+    }
+  }
+
+  Future<void> openAppSettings() => _scanner.openAppSettings();
+
+  Future<void> openPrivacyPolicy() => _scanner.openPrivacyPolicy();
+
+  void _onFrame(ScanFrame frame) {
+    final scan = _scan;
+    if (scan == null) return;
+    latest.value = (frame, scan.onReport(report: frame.report));
+  }
+
+  void _onCameraError(Object error, StackTrace stack) => _fail(error, stack);
+
+  /// Marks what the phone points at. True when it counted.
+  bool mark() {
+    final scan = _scan;
+    if (scan == null) return false;
+    final mark = scan.mark();
+    final refusal = mark.refusal;
+    if (refusal != null) {
+      final room = mark.problem;
+      _tell((refusal: room == null ? refusal : null, room: room));
+      return false;
+    }
+    final anchor = mark.anchor;
+    if (anchor != null) unawaited(_session?.addAnchor(anchor));
+    _clearProblem();
+    return true;
+  }
+
+  void undo() {
+    final id = _scan?.undo();
+    if (id != null) unawaited(_session?.removeAnchor(id));
+    _clearProblem();
+  }
+
+  /// The measured room. Null, with [problem] set, when it cannot exist.
+  Room? finish({double? typedCeiling}) {
+    final scan = _scan;
+    if (scan == null) return null;
+    try {
+      return finishScan(scan, typedCeiling: typedCeiling);
+    } on EngineFailure catch (failure) {
+      _tell((refusal: null, room: failure.problem));
+      return null;
+    }
+  }
+
+  void _tell(ScanProblem problem) {
+    this.problem = problem;
+    notifyListeners();
+    _problemTimer?.cancel();
+    _problemTimer = Timer(const Duration(seconds: 3), _clearProblem);
+  }
+
+  void _clearProblem() {
+    _problemTimer?.cancel();
+    if (problem == null || _disposed) return;
+    problem = null;
+    notifyListeners();
+  }
+
+  void _show(ScanStage stage) {
+    if (_disposed) return;
+    _stage = stage;
+    notifyListeners();
+  }
+
+  void _fail(Object error, StackTrace stack) {
+    final problem = failure = error is ScannerException
+        ? error.problem
+        : ScannerProblem.other;
+    // A camera in use is not a fault of the app, and the screen says so.
+    if (problem != ScannerProblem.cameraBusy) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'roomtwin_core',
+          context: ErrorDescription('while scanning a room'),
+        ),
+      );
+    }
+    unawaited(_close());
+    _show(ScanStage.failed);
+  }
+
+  /// Lets go of the camera and the scan.
+  Future<void> _close() async {
+    final session = _session;
+    _session = null;
+    _scan?.dispose();
+    _scan = null;
+    _problemTimer?.cancel();
+    problem = null;
+    unawaited(_frames?.cancel());
+    _frames = null;
+    await session?.stop();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    unawaited(_close());
+    latest.dispose();
+    super.dispose();
+  }
+}

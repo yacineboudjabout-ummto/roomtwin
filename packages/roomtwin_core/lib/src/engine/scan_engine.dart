@@ -66,6 +66,8 @@ Room calibrateRoom(Room room, int wall, double length) {
           ),
     openings: room.openings,
     scanTier: room.scanTier,
+    // Every other length changed with it.
+    typedWalls: {wall},
     heading: room.heading,
     latitude: room.latitude,
     longitude: room.longitude,

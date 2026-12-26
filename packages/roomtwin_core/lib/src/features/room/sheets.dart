@@ -16,11 +16,31 @@ import '../../widgets/measure_text.dart';
 Future<void> showLengthSheet(
   BuildContext context, {
   required String title,
-  required double metres,
   required TrySave<double> onSave,
+  double? metres,
 }) => showFormSheet(
   context,
   _LengthSheet(title: title, metres: metres, onSave: onSave),
+);
+
+/// What a measured wall corrects.
+enum WallChange {
+  /// Every wall, by the same share.
+  wholeRoom,
+  onlyThisWall,
+}
+
+/// Asks for the real length of a wall. With [suggested], the user also chooses
+/// what it corrects; without, only the wall changes.
+Future<void> showWallSheet(
+  BuildContext context, {
+  required int wall,
+  required Future<String?> Function(double metres, WallChange change) onSave,
+  double? metres,
+  WallChange? suggested,
+}) => showFormSheet(
+  context,
+  _WallSheet(wall: wall, metres: metres, suggested: suggested, onSave: onSave),
 );
 
 Future<void> showNameSheet(
@@ -44,7 +64,9 @@ class _LengthSheet extends ConsumerStatefulWidget {
   });
 
   final String title;
-  final double metres;
+
+  /// Null to start empty.
+  final double? metres;
   final TrySave<double> onSave;
 
   @override
@@ -63,8 +85,10 @@ class _LengthSheetState extends ConsumerState<_LengthSheet> with SheetSaving {
   @override
   Widget build(BuildContext context) {
     final format = MeasureFormat.watch(context, ref);
-    final length = _length ??= LengthController.of(widget.metres, format)
-      ..selectAll();
+    final metres = widget.metres;
+    final length = _length ??= metres == null
+        ? LengthController()
+        : (LengthController.of(metres, format)..selectAll());
     void submit() {
       final metres = length.read(format.unit);
       unawaited(save(metres == null ? null : () => widget.onSave(metres)));
@@ -81,6 +105,80 @@ class _LengthSheetState extends ConsumerState<_LengthSheet> with SheetSaving {
           onChanged: () => setState(() => problem = null),
           onSubmitted: submit,
         ),
+        saveButton(submit),
+      ],
+    );
+  }
+}
+
+class _WallSheet extends ConsumerStatefulWidget {
+  const _WallSheet({
+    required this.wall,
+    required this.metres,
+    required this.suggested,
+    required this.onSave,
+  });
+
+  final int wall;
+  final double? metres;
+  final WallChange? suggested;
+  final Future<String?> Function(double metres, WallChange change) onSave;
+
+  @override
+  ConsumerState<_WallSheet> createState() => _WallSheetState();
+}
+
+class _WallSheetState extends ConsumerState<_WallSheet> with SheetSaving {
+  LengthController? _length;
+  late WallChange _change = widget.suggested ?? WallChange.onlyThisWall;
+
+  @override
+  void dispose() {
+    _length?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final format = MeasureFormat.watch(context, ref);
+    final metres = widget.metres;
+    final length = _length ??= metres == null
+        ? LengthController()
+        : (LengthController.of(metres, format)..selectAll());
+    void submit() {
+      final metres = length.read(format.unit);
+      unawaited(
+        save(metres == null ? null : () => widget.onSave(metres, _change)),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LengthField(
+          controller: length,
+          label: l10n.wallLength(widget.wall + 1),
+          autofocus: true,
+          showError: tried,
+          onChanged: () => setState(() => problem = null),
+          onSubmitted: submit,
+        ),
+        if (widget.suggested != null) ...[
+          const SizedBox(height: Gap.l),
+          ChoiceRow(
+            label: l10n.wallChange,
+            selected: _change,
+            onSelected: (change) => setState(() {
+              _change = change;
+              problem = null;
+            }),
+            options: {
+              WallChange.wholeRoom: l10n.wholeRoom,
+              WallChange.onlyThisWall: l10n.onlyThisWall,
+            },
+          ),
+        ],
         saveButton(submit),
       ],
     );

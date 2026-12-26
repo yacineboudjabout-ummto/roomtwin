@@ -36,7 +36,7 @@ pub struct DoorSwing {
 
 /// How far the numbers may be off.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Accuracy {
+pub struct Accuracy<'a> {
     /// Each room corner, in metres.
     pub corner_m: f64,
     /// The whole room, as a share. 0.03 means 3%.
@@ -45,6 +45,8 @@ pub struct Accuracy {
     pub ceiling_m: f64,
     /// Each size of an item, in metres.
     pub item_m: f64,
+    /// Walls whose length was read from a tape measure.
+    pub typed_walls: &'a [usize],
 }
 
 /// Combines independent errors.

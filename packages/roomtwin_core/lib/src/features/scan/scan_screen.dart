@@ -1,0 +1,277 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/providers.dart';
+import '../../l10n/generated/app_localizations.dart';
+import '../../model/room.dart';
+import '../../routing/router.dart';
+import '../../scanning/room_scanner.dart';
+import '../../theme/tokens.dart';
+import '../../widgets/message_view.dart';
+import '../../widgets/run_and_report.dart';
+import '../room/sheets.dart';
+import 'scan_controller.dart';
+import 'scan_intro.dart';
+import 'scan_overlay.dart';
+import 'scan_panel.dart';
+
+/// Measures a room with the camera, one marked corner at a time.
+class ScanScreen extends ConsumerStatefulWidget {
+  const ScanScreen({super.key});
+
+  @override
+  ConsumerState<ScanScreen> createState() => _ScanScreenState();
+}
+
+class _ScanScreenState extends ConsumerState<ScanScreen> {
+  late final _scan = ScanController(ref.read(roomScannerProvider))
+    ..addListener(_onChanged);
+  bool _isUpright = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_scan.check());
+  }
+
+  @override
+  void dispose() {
+    _scan
+      ..removeListener(_onChanged)
+      ..dispose();
+    if (_isUpright) unawaited(SystemChrome.setPreferredOrientations(const []));
+    super.dispose();
+  }
+
+  void _onChanged() {
+    final isScanning = _scan.stage == ScanStage.scanning;
+    if (isScanning != _isUpright) {
+      // Turning the picture halfway through a scan only confuses.
+      _isUpright = isScanning;
+      unawaited(
+        SystemChrome.setPreferredOrientations([
+          if (isScanning) DeviceOrientation.portraitUp,
+        ]),
+      );
+    }
+    setState(() {});
+  }
+
+  void _mark() {
+    unawaited(
+      _scan.mark() ? HapticFeedback.mediumImpact() : HapticFeedback.vibrate(),
+    );
+  }
+
+  Future<void> _save(Room? room) async {
+    if (room == null) return;
+    final name = AppLocalizations.of(context).defaultRoomName;
+    final id = await runAndReport(
+      context,
+      () => ref.read(projectRepositoryProvider).create(name: name, room: room),
+    );
+    if (id != null && mounted) context.go(Routes.room(id));
+  }
+
+  Future<void> _typeCeiling() async {
+    Room? room;
+    await showLengthSheet(
+      context,
+      title: AppLocalizations.of(context).ceilingHeight,
+      onSave: (metres) async {
+        room = _scan.finish(typedCeiling: metres);
+        if (room != null || !mounted) return null;
+        return AppLocalizations.of(context).problemCeiling;
+      },
+    );
+    if (mounted) await _save(room);
+  }
+
+  Future<void> _confirmLeave() async {
+    final l10n = AppLocalizations.of(context);
+    final leaves = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(l10n.leaveScanTitle),
+        content: Text(l10n.leaveScanBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.leave),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.keepScanning),
+          ),
+        ],
+      ),
+    );
+    if (leaves == true && mounted) context.go(Routes.rooms);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isScanning = _scan.stage == ScanStage.scanning;
+    return ValueListenableBuilder(
+      valueListenable: _scan.latest,
+      // Built once, not for every camera image.
+      child: Scaffold(
+        extendBodyBehindAppBar: isScanning,
+        appBar: AppBar(
+          backgroundColor: isScanning ? Colors.transparent : null,
+          leading: isScanning ? const _BackOnPicture() : null,
+          title: isScanning
+              ? null
+              : Text(AppLocalizations.of(context).scanRoom),
+        ),
+        body: _body(),
+      ),
+      builder: (context, _, screen) => PopScope(
+        canPop: !(isScanning && _scan.hasMarks),
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) unawaited(_confirmLeave());
+        },
+        child: screen!,
+      ),
+    );
+  }
+
+  Widget _body() {
+    final l10n = AppLocalizations.of(context);
+    void draw() => context.go(Routes.newRoom);
+    void start() => unawaited(_scan.start());
+    switch (_scan.stage) {
+      case ScanStage.checking || ScanStage.starting:
+        return const Center(child: CircularProgressIndicator());
+      case ScanStage.intro:
+        return ScanIntro(
+          onStart: start,
+          onDraw: draw,
+          onPrivacyPolicy: () => unawaited(_scan.openPrivacyPolicy()),
+        );
+      case ScanStage.unsupported:
+        return MessageView(
+          title: l10n.scanUnsupportedTitle,
+          body: l10n.scanUnsupportedBody,
+          actionLabel: l10n.drawRoom,
+          onAction: draw,
+        );
+      case ScanStage.needsInstall:
+        return MessageView(
+          title: l10n.scanNeedsArTitle,
+          body: l10n.scanNeedsArBody,
+          actionLabel: l10n.install,
+          onAction: start,
+          secondLabel: l10n.drawRoom,
+          onSecond: draw,
+        );
+      case ScanStage.cameraDenied:
+        return MessageView(
+          title: l10n.cameraDeniedTitle,
+          body: l10n.cameraDeniedBody,
+          actionLabel: l10n.allowCamera,
+          onAction: start,
+          secondLabel: l10n.drawRoom,
+          onSecond: draw,
+        );
+      case ScanStage.cameraBlocked:
+        return MessageView(
+          title: l10n.cameraDeniedTitle,
+          body: l10n.cameraBlockedBody,
+          actionLabel: l10n.openPhoneSettings,
+          onAction: () => unawaited(_scan.openAppSettings()),
+          secondLabel: l10n.tryAgain,
+          onSecond: start,
+        );
+      case ScanStage.failed:
+        final (title, body) = switch (_scan.failure) {
+          ScannerProblem.cameraBusy => (
+            l10n.cameraBusyTitle,
+            l10n.cameraBusyBody,
+          ),
+          ScannerProblem.arUnavailable => (
+            l10n.scanNeedsArTitle,
+            l10n.scanNeedsArBody,
+          ),
+          _ => (l10n.scanFailedTitle, l10n.scanFailedBody),
+        };
+        return MessageView(
+          title: title,
+          body: body,
+          actionLabel: l10n.tryAgain,
+          onAction: start,
+          secondLabel: l10n.drawRoom,
+          onSecond: draw,
+        );
+      case ScanStage.scanning:
+        return _camera();
+    }
+  }
+
+  Widget _camera() {
+    final tokens = RoomTwinTokens.of(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // The picture keeps its size whatever the panel does, so its middle
+        // stays where the phone aims.
+        _scan.session!.buildPreview(),
+        ExcludeSemantics(
+          child: ValueListenableBuilder(
+            valueListenable: _scan.latest,
+            builder: (context, latest, _) => latest == null
+                ? const SizedBox.expand()
+                : CustomPaint(
+                    size: Size.infinite,
+                    painter: ScanOverlayPainter(
+                      frame: latest.$1,
+                      view: latest.$2,
+                      tokens: tokens,
+                    ),
+                  ),
+          ),
+        ),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: ValueListenableBuilder(
+            valueListenable: _scan.latest,
+            builder: (context, latest, _) => ScanPanel(
+              view: latest?.$2,
+              isHot: latest?.$1.isHot ?? false,
+              problem: _scan.problem,
+              onMark: _mark,
+              onUndo: _scan.undo,
+              onTypeCeiling: () => unawaited(_typeCeiling()),
+              onFinish: () => unawaited(_save(_scan.finish())),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Stays visible on any camera picture.
+class _BackOnPicture extends StatelessWidget {
+  const _BackOnPicture();
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = RoomTwinTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.all(4),
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: tokens.sheet,
+          shape: const CircleBorder(),
+        ),
+        child: BackButton(color: tokens.ink),
+      ),
+    );
+  }
+}

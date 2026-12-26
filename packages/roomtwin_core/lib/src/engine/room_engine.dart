@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import '../model/room.dart';
 import 'generated/api/outline.dart' as rust;
@@ -26,6 +27,7 @@ rust.OutlineReport measureRoom(Room room) => rust.measureOutline(
   corners: _points(room.corners),
   cornerUncertaintyM: room.cornerUncertainty,
   scaleUncertainty: room.scaleUncertainty,
+  typedWalls: Uint32List.fromList([...room.typedWalls]),
 );
 
 Room drawRectangle({
@@ -60,12 +62,15 @@ Room moveCorner(Room room, int corner, Corner to) => _edited(
   rust.moveCorner(room: toEngineRoom(room), corner: corner, to: _point(to)),
 );
 
-/// Sets the exact length of a wall. The next wall slides along, so right
-/// angles stay right angles.
-Room setWallLength(Room room, int wall, double length) => _edited(
-  room,
-  rust.setWallLength(room: toEngineRoom(room), wall: wall, length: length),
-);
+/// Sets the exact length of a wall, as read from a tape measure. The next wall
+/// slides along, so right angles stay right angles.
+Room setWallLength(Room room, int wall, double length) {
+  final after = _edited(
+    room,
+    rust.setWallLength(room: toEngineRoom(room), wall: wall, length: length),
+  );
+  return after.copyWith(typedWalls: {...after.typedWalls, wall});
+}
 
 /// Splits [wall] in two, [offset] metres from its first corner.
 Room addCorner(Room room, int wall, double offset) => _edited(
@@ -141,6 +146,7 @@ Room _drawn(rust.EngineRoom room) => Room(
 /// keeps its kind, hinge and swing.
 Room _edited(Room before, rust.EngineRoom after) => before.copyWith(
   corners: cornersOf(after),
+  typedWalls: _stillTyped(before, cornersOf(after)),
   openings: [
     for (final (index, o) in before.openings.indexed)
       o.copyWith(
@@ -149,3 +155,29 @@ Room _edited(Room before, rust.EngineRoom after) => before.copyWith(
       ),
   ],
 );
+
+/// The walls that kept their measured length through an edit.
+Set<int> _stillTyped(Room before, List<Corner> after) {
+  double length(List<Corner> corners, int wall) {
+    final (a, b) = (corners[wall], corners[(wall + 1) % corners.length]);
+    return math.sqrt(math.pow(b.x - a.x, 2) + math.pow(b.z - a.z, 2));
+  }
+
+  // Adding or removing a corner moves no other corner, but renumbers walls.
+  final isRenumbered = before.corners.length != after.length;
+  int? now(int wall) {
+    if (!isRenumbered) return wall;
+    final corners = before.corners;
+    final start = after.indexOf(corners[wall]);
+    final end = after.indexOf(corners[(wall + 1) % corners.length]);
+    return start >= 0 && end == (start + 1) % after.length ? start : null;
+  }
+
+  return {
+    for (final wall in before.typedWalls)
+      if (now(wall) case final same?
+          when (length(before.corners, wall) - length(after, same)).abs() <
+              1e-6)
+        same,
+  };
+}

@@ -20,7 +20,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roomsEmptyBody =>
-      'Draw your own room by typing its sizes, or open the sample to look around.';
+      'Scan your room with the camera, or draw it by typing its sizes.';
 
   @override
   String get openSample => 'Open the sample room';
@@ -655,5 +655,230 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sizeOf(String width, String depth, String height) {
     return '$width × $depth × $height';
+  }
+
+  @override
+  String get scanRoom => 'Scan a room';
+
+  @override
+  String get scanIntroTitle => 'Measure with your camera';
+
+  @override
+  String get scanStep1 =>
+      'Stand in the room and move the phone slowly, so it finds the floor.';
+
+  @override
+  String get scanStep2 =>
+      'Aim at each floor corner and mark it. Go around the room, back to the first one.';
+
+  @override
+  String get scanStep3 =>
+      'Aim at the ceiling above a corner to measure its height.';
+
+  @override
+  String get scanAccuracy =>
+      'A scan is less exact than a tape measure. Measuring one wall afterwards corrects the whole room.';
+
+  @override
+  String get scanPrivacy =>
+      'The camera picture stays on this phone and is never saved.';
+
+  @override
+  String get arNotice =>
+      'This application runs on Google Play Services for AR (ARCore), which is provided by Google LLC and governed by the Google Privacy Policy.';
+
+  @override
+  String get googlePrivacyPolicy => 'Google Privacy Policy';
+
+  @override
+  String get startScan => 'Start scanning';
+
+  @override
+  String get scanUnsupportedTitle => 'This phone cannot scan rooms';
+
+  @override
+  String get scanUnsupportedBody =>
+      'It does not support AR. Measure with a tape and draw the room instead.';
+
+  @override
+  String get scanNeedsArTitle => 'One part is missing';
+
+  @override
+  String get scanNeedsArBody =>
+      'Scanning needs Google Play Services for AR. It is free and comes from Google Play.';
+
+  @override
+  String get install => 'Install';
+
+  @override
+  String get cameraDeniedTitle => 'RoomTwin needs the camera';
+
+  @override
+  String get cameraDeniedBody =>
+      'It finds the floor and follows how you move. Pictures are never saved.';
+
+  @override
+  String get allowCamera => 'Allow the camera';
+
+  @override
+  String get cameraBlockedBody =>
+      'The camera is turned off for RoomTwin. Turn it on in the phone settings, under Permissions.';
+
+  @override
+  String get openPhoneSettings => 'Open phone settings';
+
+  @override
+  String get cameraBusyTitle => 'The camera is being used';
+
+  @override
+  String get cameraBusyBody =>
+      'Close other apps that use it, or end your call. Then try again.';
+
+  @override
+  String get scanFailedTitle => 'The scan stopped';
+
+  @override
+  String get scanFailedBody =>
+      'The camera stopped working, so the marked corners are lost. You can start again.';
+
+  @override
+  String get hintMoveSlowly => 'Move the phone slowly from side to side.';
+
+  @override
+  String get hintSlowDown => 'Slow down.';
+
+  @override
+  String get hintTooDark => 'Too dark. Turn on a light.';
+
+  @override
+  String get hintTooPlain =>
+      'Point at something with more detail, such as the floor edge.';
+
+  @override
+  String get hintLost => 'Lost track. Point back at where you were.';
+
+  @override
+  String get hintFindFloor => 'Point at the floor and move slowly.';
+
+  @override
+  String get hintPointAtFloor => 'Point down at a corner of the floor.';
+
+  @override
+  String get hintStepCloser => 'Step closer to the corner.';
+
+  @override
+  String get hintHoldStill => 'Hold still.';
+
+  @override
+  String get hintMarkCorner => 'Put the cross on a floor corner, then mark it.';
+
+  @override
+  String get hintCloseRoom => 'This is the first corner. Close the room.';
+
+  @override
+  String get hintPointAtCeiling => 'Now point at the ceiling, above a corner.';
+
+  @override
+  String get hintAimAboveCorner => 'Aim straight above a corner you marked.';
+
+  @override
+  String get hintMarkCeiling =>
+      'Put the cross where the walls meet the ceiling, then mark it.';
+
+  @override
+  String get hintFinished => 'Everything is measured.';
+
+  @override
+  String get markCorner => 'Mark corner';
+
+  @override
+  String get closeRoom => 'Close room';
+
+  @override
+  String get markCeiling => 'Mark ceiling';
+
+  @override
+  String get typeHeight => 'Type the height';
+
+  @override
+  String get refusedMoving => 'The phone was moving. Hold still and try again.';
+
+  @override
+  String get refusedTooFar => 'That is too far to measure well. Step closer.';
+
+  @override
+  String get refusedTooClose => 'That corner is already marked.';
+
+  @override
+  String get refusedNoFloor =>
+      'The floor is not found yet. Point at it and move slowly.';
+
+  @override
+  String get refusedNotOnFloor => 'Point down at the floor to mark a corner.';
+
+  @override
+  String get refusedNotTracking =>
+      'The phone does not know where it is yet. Move it slowly.';
+
+  @override
+  String get scanHot =>
+      'Your phone is getting hot. Finish soon, or let it cool down.';
+
+  @override
+  String get scanMap => 'Map of the marked corners';
+
+  @override
+  String get leaveScanTitle => 'Leave the scan?';
+
+  @override
+  String get leaveScanBody => 'The corners you marked will be lost.';
+
+  @override
+  String get keepScanning => 'Keep scanning';
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String cornersMarked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count corners',
+      one: '1 corner',
+      zero: 'No corners yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get measureOneWall => 'Measure one wall';
+
+  @override
+  String get measureOneWallHint =>
+      'This room was scanned. Measure one wall with a tape to make all of it more exact.';
+
+  @override
+  String get wallChange => 'What to correct';
+
+  @override
+  String get wholeRoom => 'Whole room';
+
+  @override
+  String get onlyThisWall => 'Only this wall';
+
+  @override
+  String calibrationFar(int percent, int number) {
+    return 'That is $percent% away from the scan. Check the tape, and that this is wall $number. Save again to use it.';
+  }
+
+  @override
+  String measureWall(int number) {
+    return 'Measure wall $number';
+  }
+
+  @override
+  String fitTightWall(int number) {
+    return 'Measure wall $number with a tape to be sure.';
   }
 }

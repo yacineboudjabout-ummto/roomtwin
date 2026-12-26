@@ -34,12 +34,17 @@ impl From<geometry::Measured> for EngineMeasured {
     }
 }
 
+pub(super) fn indices(from_dart: &[u32]) -> Vec<usize> {
+    from_dart.iter().map(|i| *i as usize).collect()
+}
+
 /// Measures every wall and the floor. Fast enough to call on the UI thread.
 #[flutter_rust_bridge::frb(sync)]
 pub fn measure_outline(
     corners: Vec<FloorPoint>,
     corner_uncertainty_m: f64,
     scale_uncertainty: f64,
+    typed_walls: Vec<u32>,
 ) -> Result<OutlineReport, EngineFailure> {
     let corners: Vec<_> = corners.iter().map(|p| DVec2::new(p.x, p.z)).collect();
     let measured = geometry::measure_outline(
@@ -48,7 +53,8 @@ pub fn measure_outline(
             corner_m: corner_uncertainty_m,
             scale: scale_uncertainty,
         },
-    )?;
+    )?
+    .with_typed_walls(&indices(&typed_walls));
     Ok(OutlineReport {
         area: measured.area.into(),
         walls: measured.walls.into_iter().map(Into::into).collect(),

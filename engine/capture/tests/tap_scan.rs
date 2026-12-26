@@ -397,3 +397,19 @@ fn a_live_wall_is_as_uncertain_as_the_finished_one() {
     // 3% of 4 m, and a little for each mark.
     assert!(aim.wall_uncertainty > 0.12 && aim.wall_uncertainty < 0.14);
 }
+
+#[test]
+fn the_live_ceiling_is_as_uncertain_as_the_finished_one() {
+    let mut phone = Phone::new();
+    phone.walk(&RECTANGLE, 2.5);
+    phone.scan.undo();
+    let (x, z) = RECTANGLE[1];
+    let shown = phone
+        .aim(DVec3::new(2.0, 0.0, -1.0), DVec3::new(x, FLOOR + 2.5, z))
+        .ceiling
+        .unwrap();
+    phone.scan.mark().unwrap();
+    let room = phone.scan.result(None).unwrap();
+    assert!((shown.uncertainty - room.ceiling_uncertainty).abs() < 1e-9);
+    assert!(shown.uncertainty > 0.075);
+}

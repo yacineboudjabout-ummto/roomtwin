@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roomtwin_core/src/engine/generated/api/failure.dart';
 import 'package:roomtwin_core/src/engine/generated/api/outline.dart';
@@ -19,6 +21,7 @@ void main() {
       corners: rectangle,
       cornerUncertaintyM: 0,
       scaleUncertainty: 0.03,
+      typedWalls: Uint32List(0),
     );
 
     expect(report.area.value, closeTo(13.02, 1e-9));
@@ -32,6 +35,7 @@ void main() {
         corners: rectangle.take(2).toList(),
         cornerUncertaintyM: 0,
         scaleUncertainty: 0,
+        typedWalls: Uint32List(0),
       ),
       throwsA(
         isA<EngineFailure>()

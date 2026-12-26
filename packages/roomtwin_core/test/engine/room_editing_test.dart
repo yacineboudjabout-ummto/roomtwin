@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roomtwin_core/src/engine/room_engine.dart';
+import 'package:roomtwin_core/src/engine/scan_engine.dart';
 import 'package:roomtwin_core/src/model/room.dart';
 
 import '../support/engine.dart';
@@ -85,5 +86,45 @@ void main() {
       expect(m.normals, hasLength(m.positions.length));
       expect(m.indices.every((i) => i < m.positions.length ~/ 3), isTrue);
     }
+  });
+
+  group('walls measured with a tape', () {
+    Room scanned(Set<int> typed) =>
+        rectangularRoom(openings: const []).copyWith(typedWalls: typed);
+
+    test('typing a length makes the wall exact', () {
+      final room = setWallLength(scanned({}), 1, 3.2);
+      expect(room.typedWalls, {1});
+      final walls = measureRoom(room).walls;
+      expect(walls[1].uncertainty, typedUncertainty);
+      expect(walls[0].uncertainty, greaterThan(0.1));
+    });
+
+    test('a wall that another edit changes is no longer measured', () {
+      // The far wall follows, so its own measured length is gone.
+      final room = setWallLength(scanned({0, 1, 2}), 0, 4.3);
+      expect(room.typedWalls, {0, 1});
+    });
+
+    test('typing the length it already has still counts', () {
+      expect(setWallLength(scanned({}), 0, 4.2).typedWalls, {0});
+    });
+
+    test('moving a corner forgets both of its walls', () {
+      final room = moveCorner(scanned({0, 1, 2, 3}), 1, const Corner(4.5, 0.3));
+      expect(room.typedWalls, {2, 3});
+    });
+
+    test('walls keep their mark when corners are added and removed', () {
+      final more = addCorner(scanned({0, 1, 3}), 0, 1.5);
+      expect(more.typedWalls, {2, 4});
+      expect(removeCorner(more, 1).typedWalls, {1, 3});
+    });
+
+    test('calibrating counts as measuring that wall', () {
+      final room = calibrateRoom(scanned({2, 3}), 0, 4);
+      expect(room.typedWalls, {0});
+      expect(measureRoom(room).walls[0].uncertainty, typedUncertainty);
+    });
   });
 }

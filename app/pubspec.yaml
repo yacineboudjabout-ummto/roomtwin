@@ -11,6 +11,8 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: 1.14.0
+  room_scanner:
+    path: ../packages/room_scanner
   roomtwin_core:
     path: ../packages/roomtwin_core
   thermion_dart: 0.8.0

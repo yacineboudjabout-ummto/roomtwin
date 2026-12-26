@@ -11,8 +11,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'room.dart';
 
-// These functions are ignored because they are not marked as `pub`: `checked`, `existing`, `from_items`, `possible`, `size`, `split`, `to_items`, `to_meshes`, `to_swings`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `checked`, `existing`, `from_items`, `possible`, `size`, `split`, `to_items`, `to_meshes`, `to_swings`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// Checks one item against the room and everything in it.
 EngineFit checkFit({
@@ -176,16 +176,24 @@ class EngineAccuracy {
   final double ceilingM;
   final double itemM;
 
+  /// Walls whose length was read from a tape measure.
+  final Uint32List typedWalls;
+
   const EngineAccuracy({
     required this.cornerM,
     required this.scale,
     required this.ceilingM,
     required this.itemM,
+    required this.typedWalls,
   });
 
   @override
   int get hashCode =>
-      cornerM.hashCode ^ scale.hashCode ^ ceilingM.hashCode ^ itemM.hashCode;
+      cornerM.hashCode ^
+      scale.hashCode ^
+      ceilingM.hashCode ^
+      itemM.hashCode ^
+      typedWalls.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -195,7 +203,8 @@ class EngineAccuracy {
           cornerM == other.cornerM &&
           scale == other.scale &&
           ceilingM == other.ceilingM &&
-          itemM == other.itemM;
+          itemM == other.itemM &&
+          typedWalls == other.typedWalls;
 }
 
 /// Items after adding one, which is last.
@@ -315,6 +324,9 @@ class EngineFit {
   final EngineCover? coversWindow;
   final double? sticksOut;
 
+  /// The wall to measure when the answer is tight.
+  final int? settledBy;
+
   const EngineFit({
     required this.axis,
     required this.margin,
@@ -325,6 +337,7 @@ class EngineFit {
     this.blocksDoor,
     this.coversWindow,
     this.sticksOut,
+    this.settledBy,
   });
 
   @override
@@ -337,7 +350,8 @@ class EngineFit {
       overlap.hashCode ^
       blocksDoor.hashCode ^
       coversWindow.hashCode ^
-      sticksOut.hashCode;
+      sticksOut.hashCode ^
+      settledBy.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -352,7 +366,8 @@ class EngineFit {
           overlap == other.overlap &&
           blocksDoor == other.blocksDoor &&
           coversWindow == other.coversWindow &&
-          sticksOut == other.sticksOut;
+          sticksOut == other.sticksOut &&
+          settledBy == other.settledBy;
 }
 
 /// Free space on one side of an item, up to a wall or another item.

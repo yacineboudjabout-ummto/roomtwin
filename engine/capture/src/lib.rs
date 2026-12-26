@@ -15,6 +15,4 @@ mod scan;
 pub use frame::{Anchor, CameraPose, Frame, Plane, Tracking};
 pub use record::{Event, RecordingError, Replay, replay};
 pub use refine::{Calibration, calibrate, straighten};
-pub use scan::{
-    Aim, CeilingAim, Hint, Marked, Refusal, ScanError, ScannedRoom, TYPED_M, TapScan, View,
-};
+pub use scan::{Aim, CeilingAim, Hint, Marked, Refusal, ScanError, ScannedRoom, TapScan, View};

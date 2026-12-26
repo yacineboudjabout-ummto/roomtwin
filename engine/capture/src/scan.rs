@@ -1,6 +1,6 @@
 use std::{collections::VecDeque, fmt};
 
-use geometry::{RoomError, RoomShape, Winding, winding};
+use geometry::{RoomError, RoomShape, TYPED_M, Winding, winding};
 use glam::{DVec2, DVec3};
 
 use crate::{
@@ -19,9 +19,6 @@ const FLOOR_ERROR_M: f64 = 0.01;
 /// How far the phone's idea of a metre may be off before calibration. The
 /// target of the specification for scans, not a measured value.
 const SCALE_ERROR: f64 = 0.03;
-
-/// How far a length read from a tape may be off, in metres.
-pub const TYPED_M: f64 = 0.005;
 
 /// A mark less certain than this is refused, in metres.
 const WORST_CORNER_M: f64 = 0.05;
@@ -556,7 +553,7 @@ impl TapScan {
         Ok(CeilingAim {
             corner,
             height,
-            uncertainty: aiming.hypot(FLOOR_ERROR_M),
+            uncertainty: aiming.hypot(FLOOR_ERROR_M).hypot(SCALE_ERROR * height),
         })
     }
 
@@ -633,7 +630,7 @@ impl TapScan {
         }
         let (height, uncertainty) = match (typed_ceiling, self.ceiling) {
             (Some(typed), _) => (typed, TYPED_M),
-            (None, Some(c)) => (c.height, c.uncertainty.hypot(SCALE_ERROR * c.height)),
+            (None, Some(c)) => (c.height, c.uncertainty),
             (None, None) => return Err(ScanError::NoCeiling),
         };
         let shape = self.shape(height);

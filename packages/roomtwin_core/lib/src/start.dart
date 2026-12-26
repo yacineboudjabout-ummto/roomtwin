@@ -9,10 +9,12 @@ import 'data/providers.dart';
 import 'engine/room_engine.dart';
 import 'features/startup/startup_failure_app.dart';
 import 'rendering/scene_renderer.dart';
+import 'scanning/room_scanner.dart';
 
 /// Loads the engine, opens the database and shows the app.
 Future<void> startRoomTwin({
   required CreateSceneRenderer createRenderer,
+  required RoomScanner scanner,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(_fontLicense);
@@ -31,6 +33,7 @@ Future<void> startRoomTwin({
     ProviderScope(
       overrides: [
         createSceneRendererProvider.overrideWithValue(createRenderer),
+        roomScannerProvider.overrideWithValue(scanner),
         databaseProvider.overrideWith((ref) {
           final db = AppDatabase.onDevice();
           ref.onDispose(db.close);

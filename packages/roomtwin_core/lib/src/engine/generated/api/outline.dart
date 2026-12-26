@@ -8,6 +8,7 @@ import 'failure.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+// These functions are ignored because they are not marked as `pub`: `indices`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `from`
 
 /// Measures every wall and the floor. Fast enough to call on the UI thread.
@@ -15,10 +16,12 @@ OutlineReport measureOutline({
   required List<FloorPoint> corners,
   required double cornerUncertaintyM,
   required double scaleUncertainty,
+  required List<int> typedWalls,
 }) => EngineLibrary.instance.api.crateApiOutlineMeasureOutline(
   corners: corners,
   cornerUncertaintyM: cornerUncertaintyM,
   scaleUncertainty: scaleUncertainty,
+  typedWalls: typedWalls,
 );
 
 /// A value with the margin it may be wrong by, in the same unit.

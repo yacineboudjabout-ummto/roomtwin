@@ -96,6 +96,7 @@ class ItemPanel extends ConsumerWidget {
     required this.index,
     required this.fit,
     required this.actions,
+    required this.onMeasureWall,
     super.key,
     this.isDragging = false,
   });
@@ -104,6 +105,7 @@ class ItemPanel extends ConsumerWidget {
   final int index;
   final EngineFit fit;
   final ItemActions actions;
+  final Future<void> Function(int wall) onMeasureWall;
 
   /// Shows only the answer. The buttons keep their space, so nothing jumps.
   final bool isDragging;
@@ -117,6 +119,7 @@ class ItemPanel extends ConsumerWidget {
     final item = design.items[index];
     final answer = ItemAnswer.of(l10n, format, design, fit);
     final isTight = answer.icon == Icons.compress;
+    final wall = isTight ? fit.settledBy : null;
     final window = fit.coversWindow;
     final sticksOut = fit.sticksOut;
     final warnings = [
@@ -131,7 +134,11 @@ class ItemPanel extends ConsumerWidget {
       children: [
         Text(itemName(l10n, item), style: text.bodySmall),
         AnswerLine(answer),
-        if (isTight) Text(l10n.fitTightHelp, style: text.bodySmall),
+        if (isTight)
+          Text(
+            wall == null ? l10n.fitTightHelp : l10n.fitTightWall(wall + 1),
+            style: text.bodySmall,
+          ),
         for (final warning in warnings)
           Padding(
             padding: const EdgeInsets.only(top: Gap.xs),
@@ -160,7 +167,7 @@ class ItemPanel extends ConsumerWidget {
             maintainSize: true,
             maintainAnimation: true,
             maintainState: true,
-            child: _buttons(l10n, isLocked: item.locked),
+            child: _buttons(l10n, isLocked: item.locked, wall: wall),
           ),
         ),
       ],
@@ -180,15 +187,26 @@ class ItemPanel extends ConsumerWidget {
     return '$answer ${l10n.deliveryEstimate}';
   }
 
-  Widget _buttons(AppLocalizations l10n, {required bool isLocked}) => Wrap(
+  Widget _buttons(
+    AppLocalizations l10n, {
+    required bool isLocked,
+    required int? wall,
+  }) => Wrap(
     spacing: Gap.s,
     runSpacing: Gap.s,
     children: [
-      FilledButton(
-        onPressed: () => unawaited(actions.editSize()),
-        child: Text(l10n.editSize),
-      ),
+      if (wall != null)
+        FilledButton(
+          onPressed: () => unawaited(onMeasureWall(wall)),
+          child: Text(l10n.measureWall(wall + 1)),
+        )
+      else
+        FilledButton(
+          onPressed: () => unawaited(actions.editSize()),
+          child: Text(l10n.editSize),
+        ),
       for (final (label, action) in [
+        if (wall != null) (l10n.editSize, actions.editSize),
         if (!isLocked) (l10n.rotate, actions.rotate),
         (isLocked ? l10n.unlock : l10n.lock, actions.toggleLock),
         (l10n.duplicate, actions.duplicate),

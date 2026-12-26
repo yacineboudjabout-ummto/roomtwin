@@ -10,6 +10,7 @@ import '../../data/providers.dart';
 import '../../editor/room_editor.dart';
 import '../../engine/furniture_engine.dart';
 import '../../engine/room_engine.dart';
+import '../../engine/scan_engine.dart';
 import '../../furniture/catalog.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../model/design.dart';
@@ -250,6 +251,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
           design: design,
           index: index,
           fit: checkFit(design, index),
+          onMeasureWall: _measureWall,
           actions: ItemActions(
             editSize: actions.editSize,
             rotate: actions.rotate,
@@ -267,12 +269,54 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
     await runAndReport(context, step);
   }
 
-  Future<void> _editWall(OutlineReport report, int wall) => showLengthSheet(
-    context,
-    title: AppLocalizations.of(context).wallLength(wall + 1),
-    metres: report.walls[wall].value,
-    onSave: (metres) => _apply((room) => setWallLength(room, wall, metres)),
-  );
+  static bool _isScanned(Room room) => room.scanTier != ScanTier.drawn;
+
+  /// A scan that no tape measure has corrected yet.
+  static bool _needsTape(Room room) =>
+      _isScanned(room) && room.typedWalls.isEmpty;
+
+  /// Shows which wall is meant while its length is typed.
+  Future<void> _measureLongestWall(OutlineReport report) {
+    var longest = 0;
+    for (final (wall, length) in report.walls.indexed) {
+      if (length.value > report.walls[longest].value + 0.01) longest = wall;
+    }
+    setState(() => _selected = WallTarget(longest));
+    return _measureWall(longest);
+  }
+
+  /// Asks for a length read from a tape. The field is empty, so the scanned
+  /// number does not lead anyone to agree with it.
+  Future<void> _measureWall(int wall) => _editWall(null, wall);
+
+  Future<void> _editWall(OutlineReport? report, int wall) {
+    final l10n = AppLocalizations.of(context);
+    final room = ref.read(roomEditorProvider(widget.projectId)).value?.room;
+    if (room == null) return Future.value();
+    final scanned = measureRoom(room).walls[wall].value;
+    double? confirmed;
+    return showWallSheet(
+      context,
+      wall: wall,
+      metres: report?.walls[wall].value,
+      suggested: !_isScanned(room)
+          ? null
+          : _needsTape(room)
+          ? WallChange.wholeRoom
+          : WallChange.onlyThisWall,
+      onSave: (metres, change) async {
+        if (change == WallChange.onlyThisWall) {
+          return _apply((room) => setWallLength(room, wall, metres));
+        }
+        final away = (metres / scanned - 1).abs();
+        if (away > 0.1 && confirmed != metres) {
+          confirmed = metres;
+          return l10n.calibrationFar((away * 100).round(), wall + 1);
+        }
+        return _apply((room) => calibrateRoom(room, wall, metres));
+      },
+    );
+  }
 
   Future<void> _editCeiling(Room room) => showLengthSheet(
     context,
@@ -572,17 +616,23 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           hint: switch (_mode) {
+            _ when _needsTape(room) => l10n.measureOneWallHint,
             _RoomMode.plan => l10n.planHint,
             _RoomMode.scene => l10n.sceneHint,
             _RoomMode.list => null,
           },
-          actions: {l10n.addItem: _chooseItem},
+          actions: {
+            if (_needsTape(room))
+              l10n.measureOneWall: () => _measureLongestWall(report),
+            l10n.addItem: _chooseItem,
+          },
         );
       case ItemTarget(:final index):
         return ItemPanel(
           design: design,
           index: index,
           fit: fits[index],
+          onMeasureWall: _measureWall,
           actions: _itemActions(design, index),
           isDragging: _held != null,
         );

@@ -118,7 +118,7 @@ abstract class AppLocalizations {
   /// No description provided for @roomsEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Draw your own room by typing its sizes, or open the sample to look around.'**
+  /// **'Scan your room with the camera, or draw it by typing its sizes.'**
   String get roomsEmptyBody;
 
   /// No description provided for @openSample.
@@ -1236,6 +1236,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{width} × {depth} × {height}'**
   String sizeOf(String width, String depth, String height);
+
+  /// No description provided for @scanRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a room'**
+  String get scanRoom;
+
+  /// No description provided for @scanIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure with your camera'**
+  String get scanIntroTitle;
+
+  /// No description provided for @scanStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand in the room and move the phone slowly, so it finds the floor.'**
+  String get scanStep1;
+
+  /// No description provided for @scanStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim at each floor corner and mark it. Go around the room, back to the first one.'**
+  String get scanStep2;
+
+  /// No description provided for @scanStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim at the ceiling above a corner to measure its height.'**
+  String get scanStep3;
+
+  /// No description provided for @scanAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'A scan is less exact than a tape measure. Measuring one wall afterwards corrects the whole room.'**
+  String get scanAccuracy;
+
+  /// No description provided for @scanPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera picture stays on this phone and is never saved.'**
+  String get scanPrivacy;
+
+  /// No description provided for @arNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This application runs on Google Play Services for AR (ARCore), which is provided by Google LLC and governed by the Google Privacy Policy.'**
+  String get arNotice;
+
+  /// No description provided for @googlePrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Privacy Policy'**
+  String get googlePrivacyPolicy;
+
+  /// No description provided for @startScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Start scanning'**
+  String get startScan;
+
+  /// No description provided for @scanUnsupportedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone cannot scan rooms'**
+  String get scanUnsupportedTitle;
+
+  /// No description provided for @scanUnsupportedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It does not support AR. Measure with a tape and draw the room instead.'**
+  String get scanUnsupportedBody;
+
+  /// No description provided for @scanNeedsArTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One part is missing'**
+  String get scanNeedsArTitle;
+
+  /// No description provided for @scanNeedsArBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning needs Google Play Services for AR. It is free and comes from Google Play.'**
+  String get scanNeedsArBody;
+
+  /// No description provided for @install.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get install;
+
+  /// No description provided for @cameraDeniedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'RoomTwin needs the camera'**
+  String get cameraDeniedTitle;
+
+  /// No description provided for @cameraDeniedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It finds the floor and follows how you move. Pictures are never saved.'**
+  String get cameraDeniedBody;
+
+  /// No description provided for @allowCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the camera'**
+  String get allowCamera;
+
+  /// No description provided for @cameraBlockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is turned off for RoomTwin. Turn it on in the phone settings, under Permissions.'**
+  String get cameraBlockedBody;
+
+  /// No description provided for @openPhoneSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open phone settings'**
+  String get openPhoneSettings;
+
+  /// No description provided for @cameraBusyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is being used'**
+  String get cameraBusyTitle;
+
+  /// No description provided for @cameraBusyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Close other apps that use it, or end your call. Then try again.'**
+  String get cameraBusyBody;
+
+  /// No description provided for @scanFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan stopped'**
+  String get scanFailedTitle;
+
+  /// No description provided for @scanFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera stopped working, so the marked corners are lost. You can start again.'**
+  String get scanFailedBody;
+
+  /// No description provided for @hintMoveSlowly.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the phone slowly from side to side.'**
+  String get hintMoveSlowly;
+
+  /// No description provided for @hintSlowDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow down.'**
+  String get hintSlowDown;
+
+  /// No description provided for @hintTooDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Too dark. Turn on a light.'**
+  String get hintTooDark;
+
+  /// No description provided for @hintTooPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Point at something with more detail, such as the floor edge.'**
+  String get hintTooPlain;
+
+  /// No description provided for @hintLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost track. Point back at where you were.'**
+  String get hintLost;
+
+  /// No description provided for @hintFindFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'Point at the floor and move slowly.'**
+  String get hintFindFloor;
+
+  /// No description provided for @hintPointAtFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'Point down at a corner of the floor.'**
+  String get hintPointAtFloor;
+
+  /// No description provided for @hintStepCloser.
+  ///
+  /// In en, this message translates to:
+  /// **'Step closer to the corner.'**
+  String get hintStepCloser;
+
+  /// No description provided for @hintHoldStill.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold still.'**
+  String get hintHoldStill;
+
+  /// No description provided for @hintMarkCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'Put the cross on a floor corner, then mark it.'**
+  String get hintMarkCorner;
+
+  /// No description provided for @hintCloseRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the first corner. Close the room.'**
+  String get hintCloseRoom;
+
+  /// No description provided for @hintPointAtCeiling.
+  ///
+  /// In en, this message translates to:
+  /// **'Now point at the ceiling, above a corner.'**
+  String get hintPointAtCeiling;
+
+  /// No description provided for @hintAimAboveCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim straight above a corner you marked.'**
+  String get hintAimAboveCorner;
+
+  /// No description provided for @hintMarkCeiling.
+  ///
+  /// In en, this message translates to:
+  /// **'Put the cross where the walls meet the ceiling, then mark it.'**
+  String get hintMarkCeiling;
+
+  /// No description provided for @hintFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is measured.'**
+  String get hintFinished;
+
+  /// No description provided for @markCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark corner'**
+  String get markCorner;
+
+  /// No description provided for @closeRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Close room'**
+  String get closeRoom;
+
+  /// No description provided for @markCeiling.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark ceiling'**
+  String get markCeiling;
+
+  /// No description provided for @typeHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the height'**
+  String get typeHeight;
+
+  /// No description provided for @refusedMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone was moving. Hold still and try again.'**
+  String get refusedMoving;
+
+  /// No description provided for @refusedTooFar.
+  ///
+  /// In en, this message translates to:
+  /// **'That is too far to measure well. Step closer.'**
+  String get refusedTooFar;
+
+  /// No description provided for @refusedTooClose.
+  ///
+  /// In en, this message translates to:
+  /// **'That corner is already marked.'**
+  String get refusedTooClose;
+
+  /// No description provided for @refusedNoFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'The floor is not found yet. Point at it and move slowly.'**
+  String get refusedNoFloor;
+
+  /// No description provided for @refusedNotOnFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'Point down at the floor to mark a corner.'**
+  String get refusedNotOnFloor;
+
+  /// No description provided for @refusedNotTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone does not know where it is yet. Move it slowly.'**
+  String get refusedNotTracking;
+
+  /// No description provided for @scanHot.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is getting hot. Finish soon, or let it cool down.'**
+  String get scanHot;
+
+  /// No description provided for @scanMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map of the marked corners'**
+  String get scanMap;
+
+  /// No description provided for @leaveScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the scan?'**
+  String get leaveScanTitle;
+
+  /// No description provided for @leaveScanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The corners you marked will be lost.'**
+  String get leaveScanBody;
+
+  /// No description provided for @keepScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep scanning'**
+  String get keepScanning;
+
+  /// No description provided for @leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leave;
+
+  /// No description provided for @cornersMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No corners yet} =1{1 corner} other{{count} corners}}'**
+  String cornersMarked(int count);
+
+  /// No description provided for @measureOneWall.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure one wall'**
+  String get measureOneWall;
+
+  /// No description provided for @measureOneWallHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This room was scanned. Measure one wall with a tape to make all of it more exact.'**
+  String get measureOneWallHint;
+
+  /// No description provided for @wallChange.
+  ///
+  /// In en, this message translates to:
+  /// **'What to correct'**
+  String get wallChange;
+
+  /// No description provided for @wholeRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole room'**
+  String get wholeRoom;
+
+  /// No description provided for @onlyThisWall.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this wall'**
+  String get onlyThisWall;
+
+  /// No description provided for @calibrationFar.
+  ///
+  /// In en, this message translates to:
+  /// **'That is {percent}% away from the scan. Check the tape, and that this is wall {number}. Save again to use it.'**
+  String calibrationFar(int percent, int number);
+
+  /// No description provided for @measureWall.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure wall {number}'**
+  String measureWall(int number);
+
+  /// No description provided for @fitTightWall.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure wall {number} with a tape to be sure.'**
+  String fitTightWall(int number);
 }
 
 class _AppLocalizationsDelegate

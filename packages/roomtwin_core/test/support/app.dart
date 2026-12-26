@@ -9,6 +9,7 @@ import 'package:roomtwin_core/src/data/preferences_repository.dart';
 import 'package:roomtwin_core/src/data/providers.dart';
 
 import 'fake_renderer.dart';
+import 'fake_scanner.dart';
 
 /// Runs the whole app on an in-memory database, sized like a small phone.
 Future<AppDatabase> pumpApp(
@@ -17,6 +18,7 @@ Future<AppDatabase> pumpApp(
   double textScale = 1,
   Size size = const Size(360, 740),
   CreateSceneRenderer? createRenderer,
+  RoomScanner? scanner,
   Future<void> Function(AppDatabase db)? fill,
 }) async {
   final db = AppDatabase(
@@ -50,6 +52,7 @@ Future<AppDatabase> pumpApp(
         createSceneRendererProvider.overrideWithValue(
           createRenderer ?? () async => FakeRenderer(),
         ),
+        roomScannerProvider.overrideWithValue(scanner ?? FakeScanner()),
       ],
       child: const RoomTwinApp(),
     ),

@@ -5,7 +5,7 @@ analyzer:
     - "**/*.g.dart"
     - lib/src/engine/generated/**
     - lib/src/l10n/generated/**
-    - test/data/generated/**
+    - test/data/app/generated/**
     - build/**
   language:
     strict-casts: true

@@ -540,6 +540,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.5.0"
+  room_scanner:
+    dependency: "direct main"
+    description:
+      path: "../packages/room_scanner"
+      relative: true
+    source: path
+    version: "0.1.0"
   roomtwin_core:
     dependency: "direct main"
     description:

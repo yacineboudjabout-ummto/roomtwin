@@ -11,11 +11,12 @@ use crate::{
 };
 
 /// Only used where uncertainty plays no part.
-const NO_ERROR: Accuracy = Accuracy {
+const NO_ERROR: Accuracy<'static> = Accuracy {
     corner_m: 0.0,
     scale: 0.0,
     ceiling_m: 0.0,
     item_m: 0.0,
+    typed_walls: &[],
 };
 
 /// Furniture further apart than this does not line up with each other.

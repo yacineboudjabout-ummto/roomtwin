@@ -117,6 +117,7 @@ fn uncertainty_turns_a_small_gap_into_tight() {
         scale: 0.0,
         ceiling_m: 0.0,
         item_m: 0.005,
+        typed_walls: &[],
     };
     let wide = |w: f64| {
         check_fit(
@@ -142,6 +143,7 @@ fn scale_error_counts_for_the_whole_span() {
         scale: 0.03,
         ceiling_m: 0.0,
         item_m: 0.0,
+        typed_walls: &[],
     };
     let report = check_fit(
         &room(),
@@ -162,6 +164,7 @@ fn the_most_doubtful_direction_decides() {
         scale: 0.0,
         ceiling_m: 0.1,
         item_m: 0.0,
+        typed_walls: &[],
     };
     let report = check_fit(
         &room(),

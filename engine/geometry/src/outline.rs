@@ -75,6 +75,24 @@ pub struct OutlineMeasurements {
     pub walls: Vec<Measured>,
 }
 
+/// How far a length read from a tape measure may be off, in metres. Design
+/// assumption.
+pub const TYPED_M: f64 = 0.005;
+
+impl OutlineMeasurements {
+    /// Makes the walls whose length was read from a tape as exact as the tape.
+    /// The area keeps its error, because it depends on every corner.
+    #[must_use]
+    pub fn with_typed_walls(mut self, typed_walls: &[usize]) -> Self {
+        for &wall in typed_walls {
+            if let Some(wall) = self.walls.get_mut(wall) {
+                wall.uncertainty = wall.uncertainty.min(TYPED_M);
+            }
+        }
+        self
+    }
+}
+
 /// Area in square metres. Positive when the corners run counter-clockwise.
 pub fn signed_area(corners: &[DVec2]) -> Result<f64, OutlineError> {
     if corners.len() < 3 {

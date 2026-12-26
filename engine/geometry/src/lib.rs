@@ -14,7 +14,7 @@ mod triangulate;
 
 pub use mesh::{Mesh, RoomMeshes, room_meshes};
 pub use outline::{
-    Measured, OutlineError, OutlineMeasurements, OutlineUncertainty, Winding, floor_area,
+    Measured, OutlineError, OutlineMeasurements, OutlineUncertainty, TYPED_M, Winding, floor_area,
     measure_outline, signed_area, winding,
 };
 pub use room::{RoomError, RoomShape, Snap, WallOpening, snap_corner};

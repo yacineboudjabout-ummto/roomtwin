@@ -725,12 +725,14 @@ fn wire__crate__api__outline__measure_outline_impl(
             let api_corners = <Vec<crate::api::outline::FloorPoint>>::sse_decode(&mut deserializer);
             let api_corner_uncertainty_m = <f64>::sse_decode(&mut deserializer);
             let api_scale_uncertainty = <f64>::sse_decode(&mut deserializer);
+            let api_typed_walls = <Vec<u32>>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, crate::api::failure::EngineFailure>((move || {
                 let output_ok = crate::api::outline::measure_outline(
                     api_corners,
                     api_corner_uncertainty_m,
                     api_scale_uncertainty,
+                    api_typed_walls,
                 )?;
                 std::result::Result::Ok(output_ok)
             })())
@@ -1162,11 +1164,13 @@ impl SseDecode for crate::api::furniture::EngineAccuracy {
         let mut var_scale = <f64>::sse_decode(deserializer);
         let mut var_ceilingM = <f64>::sse_decode(deserializer);
         let mut var_itemM = <f64>::sse_decode(deserializer);
+        let mut var_typedWalls = <Vec<u32>>::sse_decode(deserializer);
         return crate::api::furniture::EngineAccuracy {
             corner_m: var_cornerM,
             scale: var_scale,
             ceiling_m: var_ceilingM,
             item_m: var_itemM,
+            typed_walls: var_typedWalls,
         };
     }
 }
@@ -1266,6 +1270,7 @@ impl SseDecode for crate::api::furniture::EngineFit {
         let mut var_coversWindow =
             <Option<crate::api::furniture::EngineCover>>::sse_decode(deserializer);
         let mut var_sticksOut = <Option<f64>>::sse_decode(deserializer);
+        let mut var_settledBy = <Option<u32>>::sse_decode(deserializer);
         return crate::api::furniture::EngineFit {
             axis: var_axis,
             margin: var_margin,
@@ -1276,6 +1281,7 @@ impl SseDecode for crate::api::furniture::EngineFit {
             blocks_door: var_blocksDoor,
             covers_window: var_coversWindow,
             sticks_out: var_sticksOut,
+            settled_by: var_settledBy,
         };
     }
 }
@@ -2258,6 +2264,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::furniture::EngineAccuracy {
             self.scale.into_into_dart().into_dart(),
             self.ceiling_m.into_into_dart().into_dart(),
             self.item_m.into_into_dart().into_dart(),
+            self.typed_walls.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -2417,6 +2424,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::furniture::EngineFit {
             self.blocks_door.into_into_dart().into_dart(),
             self.covers_window.into_into_dart().into_dart(),
             self.sticks_out.into_into_dart().into_dart(),
+            self.settled_by.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -3211,6 +3219,7 @@ impl SseEncode for crate::api::furniture::EngineAccuracy {
         <f64>::sse_encode(self.scale, serializer);
         <f64>::sse_encode(self.ceiling_m, serializer);
         <f64>::sse_encode(self.item_m, serializer);
+        <Vec<u32>>::sse_encode(self.typed_walls, serializer);
     }
 }
 
@@ -3287,6 +3296,7 @@ impl SseEncode for crate::api::furniture::EngineFit {
         <Option<u32>>::sse_encode(self.blocks_door, serializer);
         <Option<crate::api::furniture::EngineCover>>::sse_encode(self.covers_window, serializer);
         <Option<f64>>::sse_encode(self.sticks_out, serializer);
+        <Option<u32>>::sse_encode(self.settled_by, serializer);
     }
 }
 

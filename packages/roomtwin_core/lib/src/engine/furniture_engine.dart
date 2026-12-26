@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../furniture/catalog.dart' show kindOf;
 import '../model/design.dart';
 import '../model/item.dart';
@@ -168,6 +170,7 @@ rust.EngineAccuracy _accuracy(Room room) => rust.EngineAccuracy(
   scale: room.scaleUncertainty,
   ceilingM: room.ceilingHeight.uncertainty,
   itemM: typedUncertainty,
+  typedWalls: Uint32List.fromList([...room.typedWalls]),
 );
 
 List<rust.EngineDoor> _doors(Room room) => [

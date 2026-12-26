@@ -3,7 +3,7 @@
   "appTitle": "RoomTwin",
   "roomsTitle": "Rooms",
   "roomsEmptyTitle": "No rooms yet",
-  "roomsEmptyBody": "Draw your own room by typing its sizes, or open the sample to look around.",
+  "roomsEmptyBody": "Scan your room with the camera, or draw it by typing its sizes.",
   "openSample": "Open the sample room",
   "sampleRoomName": "Sample bedroom",
   "sampleBadge": "Sample",
@@ -392,6 +392,101 @@
       },
       "height": {
         "type": "String"
+      }
+    }
+  },
+  "scanRoom": "Scan a room",
+  "scanIntroTitle": "Measure with your camera",
+  "scanStep1": "Stand in the room and move the phone slowly, so it finds the floor.",
+  "scanStep2": "Aim at each floor corner and mark it. Go around the room, back to the first one.",
+  "scanStep3": "Aim at the ceiling above a corner to measure its height.",
+  "scanAccuracy": "A scan is less exact than a tape measure. Measuring one wall afterwards corrects the whole room.",
+  "scanPrivacy": "The camera picture stays on this phone and is never saved.",
+  "arNotice": "This application runs on Google Play Services for AR (ARCore), which is provided by Google LLC and governed by the Google Privacy Policy.",
+  "googlePrivacyPolicy": "Google Privacy Policy",
+  "startScan": "Start scanning",
+  "scanUnsupportedTitle": "This phone cannot scan rooms",
+  "scanUnsupportedBody": "It does not support AR. Measure with a tape and draw the room instead.",
+  "scanNeedsArTitle": "One part is missing",
+  "scanNeedsArBody": "Scanning needs Google Play Services for AR. It is free and comes from Google Play.",
+  "install": "Install",
+  "cameraDeniedTitle": "RoomTwin needs the camera",
+  "cameraDeniedBody": "It finds the floor and follows how you move. Pictures are never saved.",
+  "allowCamera": "Allow the camera",
+  "cameraBlockedBody": "The camera is turned off for RoomTwin. Turn it on in the phone settings, under Permissions.",
+  "openPhoneSettings": "Open phone settings",
+  "cameraBusyTitle": "The camera is being used",
+  "cameraBusyBody": "Close other apps that use it, or end your call. Then try again.",
+  "scanFailedTitle": "The scan stopped",
+  "scanFailedBody": "The camera stopped working, so the marked corners are lost. You can start again.",
+  "hintMoveSlowly": "Move the phone slowly from side to side.",
+  "hintSlowDown": "Slow down.",
+  "hintTooDark": "Too dark. Turn on a light.",
+  "hintTooPlain": "Point at something with more detail, such as the floor edge.",
+  "hintLost": "Lost track. Point back at where you were.",
+  "hintFindFloor": "Point at the floor and move slowly.",
+  "hintPointAtFloor": "Point down at a corner of the floor.",
+  "hintStepCloser": "Step closer to the corner.",
+  "hintHoldStill": "Hold still.",
+  "hintMarkCorner": "Put the cross on a floor corner, then mark it.",
+  "hintCloseRoom": "This is the first corner. Close the room.",
+  "hintPointAtCeiling": "Now point at the ceiling, above a corner.",
+  "hintAimAboveCorner": "Aim straight above a corner you marked.",
+  "hintMarkCeiling": "Put the cross where the walls meet the ceiling, then mark it.",
+  "hintFinished": "Everything is measured.",
+  "markCorner": "Mark corner",
+  "closeRoom": "Close room",
+  "markCeiling": "Mark ceiling",
+  "typeHeight": "Type the height",
+  "refusedMoving": "The phone was moving. Hold still and try again.",
+  "refusedTooFar": "That is too far to measure well. Step closer.",
+  "refusedTooClose": "That corner is already marked.",
+  "refusedNoFloor": "The floor is not found yet. Point at it and move slowly.",
+  "refusedNotOnFloor": "Point down at the floor to mark a corner.",
+  "refusedNotTracking": "The phone does not know where it is yet. Move it slowly.",
+  "scanHot": "Your phone is getting hot. Finish soon, or let it cool down.",
+  "scanMap": "Map of the marked corners",
+  "leaveScanTitle": "Leave the scan?",
+  "leaveScanBody": "The corners you marked will be lost.",
+  "keepScanning": "Keep scanning",
+  "leave": "Leave",
+  "cornersMarked": "{count, plural, =0{No corners yet} =1{1 corner} other{{count} corners}}",
+  "@cornersMarked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "measureOneWall": "Measure one wall",
+  "measureOneWallHint": "This room was scanned. Measure one wall with a tape to make all of it more exact.",
+  "wallChange": "What to correct",
+  "wholeRoom": "Whole room",
+  "onlyThisWall": "Only this wall",
+  "calibrationFar": "That is {percent}% away from the scan. Check the tape, and that this is wall {number}. Save again to use it.",
+  "@calibrationFar": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "measureWall": "Measure wall {number}",
+  "@measureWall": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "fitTightWall": "Measure wall {number} with a tape to be sure.",
+  "@fitTightWall": {
+    "placeholders": {
+      "number": {
+        "type": "int"
       }
     }
   }

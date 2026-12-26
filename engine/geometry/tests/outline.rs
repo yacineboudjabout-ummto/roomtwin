@@ -168,3 +168,18 @@ proptest! {
         prop_assert!((signed_area(&room).unwrap() - w * d).abs() < 1e-7);
     }
 }
+
+#[test]
+fn a_wall_read_from_a_tape_is_as_exact_as_the_tape() {
+    let scanned = uncertainty(0.02, 0.03);
+    let m = measure_outline(&rectangle(), scanned)
+        .unwrap()
+        .with_typed_walls(&[1, 9]);
+    assert!((m.walls[1].uncertainty - geometry::TYPED_M).abs() < 1e-12);
+    assert!(m.walls[0].uncertainty > 0.03);
+    // A wall that is already known better keeps its own error.
+    let exact = measure_outline(&rectangle(), uncertainty(0.0, 0.0))
+        .unwrap()
+        .with_typed_walls(&[1]);
+    assert_eq!(exact.walls[1].uncertainty, 0.0);
+}

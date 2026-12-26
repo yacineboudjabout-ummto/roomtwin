@@ -71,8 +71,9 @@ class ScanFrame {
 abstract interface class RoomScanner {
   Future<ScannerSupport> checkSupport();
 
-  /// Asks the user to install what is missing. True when it is there.
-  Future<bool> install();
+  /// Offers to install what is missing. Returns [ScannerSupport.needsInstall]
+  /// when the user declines.
+  Future<ScannerSupport> install();
 
   /// Asks for the camera if needed.
   Future<CameraAccess> requestCamera();

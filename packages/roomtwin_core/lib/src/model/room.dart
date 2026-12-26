@@ -141,16 +141,21 @@ class Room {
     required this.ceilingHeight,
     required List<Opening> openings,
     required this.scanTier,
+    Set<int> typedWalls = const {},
     this.heading,
     this.latitude,
     this.longitude,
-  }) : corners = List.unmodifiable(corners),
+  }) : typedWalls = Set.unmodifiable(typedWalls),
+       corners = List.unmodifiable(corners),
        openings = List.unmodifiable(openings) {
     if (corners.length < 3) {
       throw ArgumentError.value(corners.length, 'corners', 'needs at least 3');
     }
     _checkUncertainty(cornerUncertainty);
     _checkUncertainty(scaleUncertainty);
+    for (final wall in typedWalls) {
+      RangeError.checkValidIndex(wall, corners, 'typedWalls');
+    }
     for (final opening in openings) {
       RangeError.checkValidIndex(opening.wallIndex, corners, 'wallIndex');
     }
@@ -167,6 +172,10 @@ class Room {
   final List<Opening> openings;
   final ScanTier scanTier;
 
+  /// Walls whose length was read from a tape measure. They are exact, even in
+  /// a scanned room.
+  final Set<int> typedWalls;
+
   /// Compass direction of the negative z axis, in radians clockwise from
   /// north. Null until the user sets it.
   final double? heading;
@@ -177,6 +186,7 @@ class Room {
     List<Corner>? corners,
     List<Opening>? openings,
     Measurement? ceilingHeight,
+    Set<int>? typedWalls,
   }) => Room(
     corners: corners ?? this.corners,
     cornerUncertainty: cornerUncertainty,
@@ -184,6 +194,7 @@ class Room {
     ceilingHeight: ceilingHeight ?? this.ceilingHeight,
     openings: openings ?? this.openings,
     scanTier: scanTier,
+    typedWalls: typedWalls ?? this.typedWalls,
     heading: heading,
     latitude: latitude,
     longitude: longitude,
@@ -198,6 +209,7 @@ class Room {
       other.ceilingHeight == ceilingHeight &&
       listEquals(other.openings, openings) &&
       other.scanTier == scanTier &&
+      setEquals(other.typedWalls, typedWalls) &&
       other.heading == heading &&
       other.latitude == latitude &&
       other.longitude == longitude;
@@ -210,6 +222,7 @@ class Room {
     ceilingHeight,
     Object.hashAll(openings),
     scanTier,
+    Object.hashAllUnordered(typedWalls),
     heading,
     latitude,
     longitude,

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../rendering/scene_renderer.dart';
+import '../scanning/room_scanner.dart';
 import 'app_database.dart';
 import 'preferences_repository.dart';
 import 'project_repository.dart';
@@ -14,6 +15,11 @@ final databaseProvider = Provider<AppDatabase>(
 final createSceneRendererProvider = Provider<CreateSceneRenderer>(
   (ref) =>
       throw StateError('createSceneRendererProvider was not set at startup'),
+);
+
+/// Set at startup. This package does not know which AR system is used.
+final roomScannerProvider = Provider<RoomScanner>(
+  (ref) => throw StateError('roomScannerProvider was not set at startup'),
 );
 
 final projectRepositoryProvider = Provider(

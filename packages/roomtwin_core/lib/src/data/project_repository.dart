@@ -227,6 +227,7 @@ class ProjectRepository {
           position: position,
           xM: corner.x,
           zM: corner.z,
+          wallTyped: Value(room.typedWalls.contains(position)),
         ),
     ]);
     batch.insertAll(_db.openings, [
@@ -279,6 +280,10 @@ class ProjectRepository {
           ),
       ],
       scanTier: row.scanTier,
+      typedWalls: {
+        for (final (wall, c) in corners.indexed)
+          if (c.wallTyped) wall,
+      },
       heading: row.headingRad,
       latitude: row.latitude,
       longitude: row.longitude,

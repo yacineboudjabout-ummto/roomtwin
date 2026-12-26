@@ -20,7 +20,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get roomsEmptyBody =>
-      'ارسم غرفتك بكتابة أبعادها، أو افتح المثال لتتجول فيه.';
+      'امسح غرفتك بالكاميرا، أو ارسمها بكتابة أبعادها.';
 
   @override
   String get openSample => 'افتح غرفة المثال';
@@ -649,5 +649,229 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String sizeOf(String width, String depth, String height) {
     return '$width × $depth × $height';
+  }
+
+  @override
+  String get scanRoom => 'امسح غرفة';
+
+  @override
+  String get scanIntroTitle => 'قِس بكاميرا هاتفك';
+
+  @override
+  String get scanStep1 => 'قف داخل الغرفة وحرّك الهاتف ببطء حتى يجد الأرضية.';
+
+  @override
+  String get scanStep2 =>
+      'صوّب نحو كل زاوية في الأرضية وحدّدها. دُر حول الغرفة حتى تعود إلى الأولى.';
+
+  @override
+  String get scanStep3 => 'صوّب نحو السقف فوق إحدى الزوايا لقياس ارتفاعه.';
+
+  @override
+  String get scanAccuracy =>
+      'المسح أقل دقة من شريط القياس. قياس جدار واحد بعد ذلك يصحّح الغرفة كلها.';
+
+  @override
+  String get scanPrivacy =>
+      'تبقى صورة الكاميرا على هذا الهاتف ولا تُحفظ أبدًا.';
+
+  @override
+  String get arNotice =>
+      'يعمل هذا التطبيق باستخدام خدمات Google Play للواقع المعزّز (ARCore)، المقدَّمة من Google LLC والخاضعة لسياسة خصوصية Google.';
+
+  @override
+  String get googlePrivacyPolicy => 'سياسة خصوصية Google';
+
+  @override
+  String get startScan => 'ابدأ المسح';
+
+  @override
+  String get scanUnsupportedTitle => 'لا يستطيع هذا الهاتف مسح الغرف';
+
+  @override
+  String get scanUnsupportedBody =>
+      'لا يدعم الواقع المعزّز. قِس بشريط القياس وارسم الغرفة بدلًا من ذلك.';
+
+  @override
+  String get scanNeedsArTitle => 'ينقص جزء واحد';
+
+  @override
+  String get scanNeedsArBody =>
+      'يحتاج المسح إلى خدمات Google Play للواقع المعزّز. وهي مجانية ومتوفرة على Google Play.';
+
+  @override
+  String get install => 'تثبيت';
+
+  @override
+  String get cameraDeniedTitle => 'يحتاج RoomTwin إلى الكاميرا';
+
+  @override
+  String get cameraDeniedBody =>
+      'فهي تجد الأرضية وتتابع حركتك. لا تُحفظ أي صور.';
+
+  @override
+  String get allowCamera => 'اسمح بالكاميرا';
+
+  @override
+  String get cameraBlockedBody =>
+      'الكاميرا متوقفة لتطبيق RoomTwin. فعّلها من إعدادات الهاتف ضمن الأذونات.';
+
+  @override
+  String get openPhoneSettings => 'افتح إعدادات الهاتف';
+
+  @override
+  String get cameraBusyTitle => 'الكاميرا قيد الاستخدام';
+
+  @override
+  String get cameraBusyBody =>
+      'أغلق التطبيقات الأخرى التي تستخدمها أو أنهِ مكالمتك، ثم حاول مجددًا.';
+
+  @override
+  String get scanFailedTitle => 'توقف المسح';
+
+  @override
+  String get scanFailedBody =>
+      'توقفت الكاميرا عن العمل ففُقدت الزوايا المحددة. يمكنك البدء من جديد.';
+
+  @override
+  String get hintMoveSlowly => 'حرّك الهاتف ببطء من جانب إلى آخر.';
+
+  @override
+  String get hintSlowDown => 'تمهّل.';
+
+  @override
+  String get hintTooDark => 'المكان مظلم. أشعل ضوءًا.';
+
+  @override
+  String get hintTooPlain => 'صوّب نحو شيء فيه تفاصيل أكثر، مثل حافة الأرضية.';
+
+  @override
+  String get hintLost => 'ضاع التتبّع. صوّب مجددًا نحو المكان السابق.';
+
+  @override
+  String get hintFindFloor => 'صوّب نحو الأرضية وتحرّك ببطء.';
+
+  @override
+  String get hintPointAtFloor => 'صوّب إلى الأسفل نحو زاوية في الأرضية.';
+
+  @override
+  String get hintStepCloser => 'اقترب من الزاوية.';
+
+  @override
+  String get hintHoldStill => 'اثبت مكانك.';
+
+  @override
+  String get hintMarkCorner =>
+      'ضع علامة التصويب على زاوية في الأرضية ثم حدّدها.';
+
+  @override
+  String get hintCloseRoom => 'هذه هي الزاوية الأولى. أغلق الغرفة.';
+
+  @override
+  String get hintPointAtCeiling => 'صوّب الآن نحو السقف فوق إحدى الزوايا.';
+
+  @override
+  String get hintAimAboveCorner => 'صوّب مباشرة فوق زاوية حدّدتها.';
+
+  @override
+  String get hintMarkCeiling =>
+      'ضع علامة التصويب حيث تلتقي الجدران بالسقف ثم حدّد.';
+
+  @override
+  String get hintFinished => 'اكتمل القياس.';
+
+  @override
+  String get markCorner => 'حدّد الزاوية';
+
+  @override
+  String get closeRoom => 'أغلق الغرفة';
+
+  @override
+  String get markCeiling => 'حدّد السقف';
+
+  @override
+  String get typeHeight => 'اكتب الارتفاع';
+
+  @override
+  String get refusedMoving => 'كان الهاتف يتحرك. اثبت وحاول مجددًا.';
+
+  @override
+  String get refusedTooFar => 'المسافة بعيدة جدًا لقياس جيد. اقترب أكثر.';
+
+  @override
+  String get refusedTooClose => 'هذه الزاوية محددة بالفعل.';
+
+  @override
+  String get refusedNoFloor =>
+      'لم يُعثر على الأرضية بعد. صوّب نحوها وتحرّك ببطء.';
+
+  @override
+  String get refusedNotOnFloor => 'صوّب نحو الأرضية لتحديد زاوية.';
+
+  @override
+  String get refusedNotTracking => 'لا يعرف الهاتف مكانه بعد. حرّكه ببطء.';
+
+  @override
+  String get scanHot => 'هاتفك يسخن. أنهِ المسح قريبًا أو دعه يبرد.';
+
+  @override
+  String get scanMap => 'خريطة الزوايا المحددة';
+
+  @override
+  String get leaveScanTitle => 'هل تريد مغادرة المسح؟';
+
+  @override
+  String get leaveScanBody => 'ستفقد الزوايا التي حدّدتها.';
+
+  @override
+  String get keepScanning => 'واصل المسح';
+
+  @override
+  String get leave => 'غادر';
+
+  @override
+  String cornersMarked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زاوية',
+      many: '$count زاوية',
+      few: '$count زوايا',
+      two: 'زاويتان',
+      one: 'زاوية واحدة',
+      zero: 'لا زوايا بعد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get measureOneWall => 'قِس جدارًا واحدًا';
+
+  @override
+  String get measureOneWallHint =>
+      'هذه الغرفة ممسوحة. قِس جدارًا واحدًا بالشريط لتصبح كلها أدق.';
+
+  @override
+  String get wallChange => 'ما الذي يُصحَّح';
+
+  @override
+  String get wholeRoom => 'الغرفة كلها';
+
+  @override
+  String get onlyThisWall => 'هذا الجدار فقط';
+
+  @override
+  String calibrationFar(int percent, int number) {
+    return 'هذا يبعد $percent% عن المسح. تحقّق من الشريط ومن أن هذا هو الجدار $number. احفظ مرة أخرى لاستخدامه.';
+  }
+
+  @override
+  String measureWall(int number) {
+    return 'قِس الجدار $number';
+  }
+
+  @override
+  String fitTightWall(int number) {
+    return 'قِس الجدار $number بالشريط للتأكد.';
   }
 }

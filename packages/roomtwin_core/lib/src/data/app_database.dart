@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../model/room.dart';
+import 'app_database.steps.dart';
 
 part 'app_database.g.dart';
 
@@ -46,6 +47,9 @@ class RoomCorners extends Table {
   IntColumn get position => integer()();
   RealColumn get xM => real()();
   RealColumn get zM => real()();
+
+  /// The wall from this corner to the next was measured with a tape.
+  BoolColumn get wallTyped => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {roomId, position};
@@ -126,10 +130,14 @@ class AppDatabase extends _$AppDatabase {
   /// Raise this with every change to a table, then run
   /// `dart run drift_dev make-migrations`.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) =>
+          m.addColumn(schema.roomCorners, schema.roomCorners.wallTyped),
+    ),
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
 }

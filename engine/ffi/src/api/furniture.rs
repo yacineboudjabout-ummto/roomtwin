@@ -6,7 +6,7 @@ use glam::{DVec2, DVec3};
 
 use super::{
     failure::{EngineFailure, EngineProblem},
-    outline::FloorPoint,
+    outline::{FloorPoint, indices},
     room::{EngineMesh, EngineRoom},
 };
 
@@ -79,12 +79,14 @@ pub struct EngineDoor {
 }
 
 /// How far the numbers may be off.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct EngineAccuracy {
     pub corner_m: f64,
     pub scale: f64,
     pub ceiling_m: f64,
     pub item_m: f64,
+    /// Walls whose length was read from a tape measure.
+    pub typed_walls: Vec<u32>,
 }
 
 /// The size of an item that decides.
@@ -141,6 +143,8 @@ pub struct EngineFit {
     pub blocks_door: Option<u32>,
     pub covers_window: Option<EngineCover>,
     pub sticks_out: Option<f64>,
+    /// The wall to measure when the answer is tight.
+    pub settled_by: Option<u32>,
 }
 
 /// Can it be carried through a door? Ignores corridors and stairs.
@@ -327,14 +331,15 @@ impl From<Item> for EngineItem {
     }
 }
 
-impl From<EngineAccuracy> for Accuracy {
-    fn from(a: EngineAccuracy) -> Self {
-        Self {
-            corner_m: a.corner_m,
-            scale: a.scale,
-            ceiling_m: a.ceiling_m,
-            item_m: a.item_m,
-        }
+impl EngineAccuracy {
+    fn with<T>(&self, use_it: impl FnOnce(Accuracy<'_>) -> T) -> T {
+        use_it(Accuracy {
+            corner_m: self.corner_m,
+            scale: self.scale,
+            ceiling_m: self.ceiling_m,
+            item_m: self.item_m,
+            typed_walls: &indices(&self.typed_walls),
+        })
     }
 }
 
@@ -420,7 +425,8 @@ pub fn check_fit(
     accuracy: EngineAccuracy,
 ) -> Result<EngineFit, EngineFailure> {
     let (room, items, index) = checked(room, items, index)?;
-    let fit = furniture::check_fit(&room, &to_swings(&doors), &items, index, accuracy.into());
+    let doors = to_swings(&doors);
+    let fit = accuracy.with(|a| furniture::check_fit(&room, &doors, &items, index, a));
     Ok(EngineFit {
         axis: fit.axis.into(),
         margin: fit.margin,
@@ -454,6 +460,7 @@ pub fn check_fit(
             by,
         }),
         sticks_out: fit.sticks_out,
+        settled_by: fit.settled_by.map(|w| w as u32),
     })
 }
 
@@ -468,7 +475,8 @@ pub fn check_delivery(
     if !ItemKind::from(item.kind).is_rigid() {
         return Ok(None);
     }
-    let report = furniture::check_delivery(&room.into(), size(&item), accuracy.into());
+    let room = room.into();
+    let report = accuracy.with(|a| furniture::check_delivery(&room, size(&item), a));
     Ok(report.map(|r| EngineDelivery {
         opening: r.opening as u32,
         margin: r.margin,
