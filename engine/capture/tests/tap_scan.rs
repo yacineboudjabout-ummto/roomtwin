@@ -158,6 +158,7 @@ fn corners_marked_on_a_table_by_mistake_move_down_when_the_floor_is_found() {
 fn marks_follow_the_phone_when_it_corrects_itself() {
     let mut phone = Phone::new();
     phone.mark_corner((0.0, 0.0), (2.0, 2.0));
+    phone.aim(DVec3::new(1.0, 0.0, 0.0), DVec3::new(1.0, FLOOR, -1.0));
     // ARCore moves its anchors when it learns more about the room.
     phone.anchors[0].position += DVec3::new(0.05, 0.0, -0.02);
     let view = phone.aim(DVec3::new(1.0, 0.0, 1.0), DVec3::new(2.0, FLOOR, 0.0));
@@ -412,4 +413,91 @@ fn the_live_ceiling_is_as_uncertain_as_the_finished_one() {
     let room = phone.scan.result(None).unwrap();
     assert!((shown.uncertainty - room.ceiling_uncertainty).abs() < 1e-9);
     assert!(shown.uncertainty > 0.075);
+}
+
+fn surface(id: u64, height: f64, area: f64) -> Plane {
+    Plane {
+        id,
+        faces_up: true,
+        height,
+        area,
+    }
+}
+
+#[test]
+fn small_false_surfaces_below_the_floor_are_ignored() {
+    // Reported by a real phone on a real floor: reflections look deeper.
+    let mut phone = Phone::new();
+    let mut floor = |planes: Vec<Plane>| {
+        phone.planes = planes;
+        phone
+            .aim(DVec3::new(1.0, 0.0, 1.0), DVec3::new(0.0, FLOOR, 0.0))
+            .floor
+    };
+    let real = surface(1, FLOOR, 26.7);
+    assert_eq!(
+        floor(vec![surface(2, FLOOR - 0.09, 2.3), real]),
+        Some(FLOOR)
+    );
+    assert_eq!(
+        floor(vec![surface(2, FLOOR - 0.12, 0.3), real]),
+        Some(FLOOR)
+    );
+    // Too large to be a speck, but the floor next to it is larger.
+    let half = surface(3, FLOOR - 0.11, 6.9);
+    assert_eq!(floor(vec![half, surface(1, FLOOR, 12.8)]), Some(FLOOR));
+    // Deep and small.
+    assert_eq!(
+        floor(vec![surface(4, FLOOR - 0.27, 1.3), real]),
+        Some(FLOOR)
+    );
+}
+
+#[test]
+fn a_bed_larger_than_the_free_floor_is_not_the_floor() {
+    let mut phone = Phone::new();
+    phone.planes = vec![surface(1, FLOOR + 0.5, 3.2), surface(2, FLOOR, 0.6)];
+    let view = phone.aim(DVec3::new(1.0, 0.0, 1.0), DVec3::new(0.0, FLOOR, 0.0));
+    assert_eq!(view.floor, Some(FLOOR));
+}
+
+#[test]
+fn a_phone_that_lost_every_corner_says_so() {
+    // After a pause, ARCore calls its tracking good while it is somewhere else.
+    let mut phone = Phone::new();
+    for corner in &RECTANGLE[..2] {
+        phone.mark_corner(*corner, (1.0, -0.5));
+    }
+    let (eye, target) = (DVec3::new(2.0, 0.0, 0.0), DVec3::new(3.2, FLOOR, 1.1));
+    assert_eq!(phone.aim(eye, target).hint, Hint::MarkCorner);
+
+    let known = std::mem::take(&mut phone.anchors);
+    phone.planes = vec![surface(9, FLOOR - 0.3, 1.0)];
+    let view = phone.aim(eye, target);
+    assert_eq!(view.hint, Hint::Lost);
+    assert_eq!(view.floor, Some(FLOOR));
+    assert_eq!(phone.scan.mark(), Err(Refusal::NotTracking));
+
+    phone.anchors = known;
+    phone.planes = vec![floor_plane()];
+    assert_eq!(phone.aim(eye, target).hint, Hint::MarkCorner);
+    assert!(phone.scan.mark().is_ok());
+}
+
+#[test]
+fn an_anchor_only_tells_how_far_the_corner_moved() {
+    // In a recording made by an older version, anchors sit where that version
+    // put them, not where this one would.
+    let mut phone = Phone::new();
+    phone.mark_corner(RECTANGLE[0], (1.0, -0.5));
+    phone.anchors[0].position += DVec3::new(0.04, -0.1, 0.03);
+    phone.mark_corner(RECTANGLE[1], (1.0, -0.5));
+    phone.anchors[0].position += DVec3::new(0.02, 0.0, 0.0);
+    let view = phone.aim(DVec3::new(2.0, 0.0, 0.0), DVec3::new(3.2, FLOOR, 1.1));
+    let expected = DVec3::new(RECTANGLE[0].0 + 0.02, FLOOR, RECTANGLE[0].1);
+    assert!(
+        view.corners[0].distance(expected) < 1e-6,
+        "{}",
+        view.corners[0]
+    );
 }

@@ -13,11 +13,17 @@ No image leaves the plugin. About 30 small messages a second reach Dart. Depth i
 ## Measuring
 
 - A corner is where the middle of the view meets the floor. Walls are never recognised, so blank ones are no problem.
-- The floor is the lowest level surface of at least 0.3 m². When a lower one appears, marked corners are worked out again.
+- The floor is the largest level surface within 20 cm above the lowest one. Surfaces under 0.3 m², or under a tenth of the largest, do not count. When the floor changes, marked corners are worked out again.
 - The ceiling is measured on the vertical line above a marked corner, or typed.
 - Each corner has an ARCore anchor, so it follows when the phone corrects itself.
 - A mark uses the steadiest 0.3 s of the last 0.7 s, because pressing the button shakes the phone.
 - Corners become square only if no corner has to move further than twice its error. A room that is really out of square stays that way.
+
+## What the first real scans changed (2026-12-26, POCO X4 GT, two rooms)
+
+- "The lowest surface is the floor" was wrong. ARCore reported small false surfaces 9 to 27 cm below the real floor. In one room this made a wall 7 cm too long and the ceiling 15 cm too high.
+- After the app was paused, ARCore reported good tracking for 25 s while it had lost every anchor. The scan now counts as lost until a known corner is back.
+- Opposite walls agreed within 1 to 3 cm. That says marks are repeatable, not that the sizes are right: nothing has been compared with a tape yet.
 
 ## How exact
 

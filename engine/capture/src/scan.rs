@@ -26,6 +26,13 @@ const WORST_CORNER_M: f64 = 0.05;
 /// Smaller level surfaces are noise.
 const MIN_FLOOR_M2: f64 = 0.3;
 
+/// Surfaces smaller than this share of the largest one are not the floor.
+const FLOOR_SHARE: f64 = 0.1;
+
+/// False surfaces, such as reflections, appear this close below the real floor,
+/// in metres. Beds and tables are further above it.
+const FALSE_FLOOR_M: f64 = 0.2;
+
 /// The camera is held at least this far above the floor.
 const MIN_CAMERA_HEIGHT_M: f64 = 0.5;
 
@@ -232,9 +239,11 @@ fn from_first_corner(corners: &[DVec2]) -> Vec<DVec2> {
 struct Corner {
     id: u32,
     ray: Ray,
-    /// Where its anchor was put, and how far that has moved since.
+    /// Where it was when it was marked, and how far its anchor moved since.
     anchored: DVec3,
     moved: DVec3,
+    /// Where the phone first reported its anchor.
+    first_seen: Option<DVec3>,
     uncertainty: f64,
 }
 
@@ -303,13 +312,17 @@ impl TapScan {
     /// Takes in one camera image and says what to show.
     pub fn on_frame(&mut self, frame: &Frame) -> View {
         self.note(|| Event::Frame(frame.clone()));
-        self.tracking = frame.tracking;
-        if frame.tracking == Tracking::Good {
+        self.tracking = match frame.tracking {
+            Tracking::Good if self.lost_the_corners(frame) => Tracking::Lost,
+            tracking => tracking,
+        };
+        if self.tracking == Tracking::Good {
             self.find_floor(frame);
             for corner in &mut self.corners {
                 // An anchor the phone gave up on keeps its last place.
                 if let Some(anchor) = frame.anchors.iter().find(|a| a.id == corner.id) {
-                    corner.moved = anchor.position - corner.anchored;
+                    let first = *corner.first_seen.get_or_insert(anchor.position);
+                    corner.moved = anchor.position - first;
                 }
             }
             let ray = frame.ray();
@@ -337,17 +350,40 @@ impl TapScan {
         }
     }
 
-    /// The lowest large surface below the camera. Tables are higher.
+    /// The largest surface near the lowest one. The lowest alone will not do:
+    /// phones report small surfaces up to 12 cm below a shiny floor. The largest
+    /// alone will not do either: it may be a bed.
     fn find_floor(&mut self, frame: &Frame) {
         let highest = frame.camera.position.y - MIN_CAMERA_HEIGHT_M;
-        let found = frame
+        let level: Vec<_> = frame
             .planes
             .iter()
             .filter(|p| p.faces_up && p.area >= MIN_FLOOR_M2 && p.height < highest)
-            .min_by(|a, b| a.height.total_cmp(&b.height));
+            .collect();
+        let largest = level.iter().map(|p| p.area).fold(0.0, f64::max);
+        let lowest = level
+            .iter()
+            .filter(|p| p.area >= largest * FLOOR_SHARE)
+            .map(|p| p.height)
+            .fold(f64::INFINITY, f64::min);
+        let found = level
+            .into_iter()
+            .filter(|p| p.height >= lowest && p.height <= lowest + FALSE_FLOOR_M)
+            .max_by(|a, b| a.area.total_cmp(&b.area));
         if let Some(found) = found {
             self.floor = Some(*found);
         }
+    }
+
+    /// The phone followed the corners before and now knows none of them. It
+    /// calls that good tracking, but it is counting from somewhere else.
+    fn lost_the_corners(&self, frame: &Frame) -> bool {
+        let mut followed = self
+            .corners
+            .iter()
+            .filter(|c| c.first_seen.is_some())
+            .peekable();
+        followed.peek().is_some() && followed.all(|c| frame.anchors.iter().all(|a| a.id != c.id))
     }
 
     /// Where a corner is now.
@@ -575,6 +611,7 @@ impl TapScan {
                 ray,
                 anchored: aim.point,
                 moved: DVec3::ZERO,
+                first_seen: None,
                 uncertainty: aim.uncertainty,
             });
             return Ok(Marked::Corner { id, at: aim.point });
