@@ -3,7 +3,10 @@
 use geometry::{RoomError, RoomShape, WallOpening};
 use glam::DVec2;
 
-use super::{failure::EngineFailure, outline::FloorPoint};
+use super::{
+    failure::EngineFailure,
+    outline::{FloorPoint, indices},
+};
 
 /// A hole in a wall. Lengths are metres.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -199,10 +202,16 @@ pub fn snap_corner(
     })
 }
 
-/// Builds the room in 3D.
+/// Builds the room in 3D. `closed` are the openings that let no light in: all
+/// but the windows.
 #[flutter_rust_bridge::frb(sync)]
-pub fn build_room_meshes(room: EngineRoom) -> Result<EngineRoomMeshes, EngineFailure> {
-    let meshes = geometry::room_meshes(&room.into())?;
+pub fn build_room_meshes(
+    room: EngineRoom,
+    closed: Vec<u32>,
+) -> Result<EngineRoomMeshes, EngineFailure> {
+    let shape = room.into();
+    let mut meshes = geometry::room_meshes(&shape)?;
+    meshes.close(&shape, &indices(&closed));
     Ok(EngineRoomMeshes {
         floor: meshes.floor.into(),
         walls: meshes.walls.into(),

@@ -97,6 +97,29 @@ pub struct RoomMeshes {
     pub light_blockers: Mesh,
 }
 
+impl RoomMeshes {
+    /// Keeps light out of doors and passages: only windows let it in. `closed`
+    /// are positions in the list of openings.
+    pub fn close(&mut self, shape: &RoomShape, closed: &[usize]) {
+        for opening in closed.iter().filter_map(|&i| shape.openings.get(i)) {
+            let (start, end) = shape.wall(opening.wall);
+            let along = (end - start).normalize();
+            let out = outwards(along);
+            let hole = Rect {
+                left: opening.offset,
+                right: opening.offset + opening.width,
+                bottom: opening.sill,
+                top: opening.sill + opening.height,
+            };
+            let quad = hole
+                .corners()
+                .map(|(u, y)| at(start + along * u + out * BLOCKER_OFFSET_M, y));
+            self.light_blockers.quad(quad, at(out, 0.0));
+            self.light_blockers.quad(quad, at(-out, 0.0));
+        }
+    }
+}
+
 /// Builds the room. Fails when [`RoomShape::check`] does.
 pub fn room_meshes(shape: &RoomShape) -> Result<RoomMeshes, RoomError> {
     shape.check()?;

@@ -5,6 +5,7 @@
 
 import 'api/failure.dart';
 import 'api/furniture.dart';
+import 'api/light.dart';
 import 'api/outline.dart';
 import 'api/room.dart';
 import 'api/scan.dart';
@@ -104,6 +105,9 @@ abstract class EngineLibraryApiImplPlatform
   EngineOverlap dco_decode_box_autoadd_engine_overlap(dynamic raw);
 
   @protected
+  EnginePlace dco_decode_box_autoadd_engine_place(dynamic raw);
+
+  @protected
   EngineProblem dco_decode_box_autoadd_engine_problem(dynamic raw);
 
   @protected
@@ -170,6 +174,12 @@ abstract class EngineLibraryApiImplPlatform
   EngineGap dco_decode_engine_gap(dynamic raw);
 
   @protected
+  EngineGlare dco_decode_engine_glare(dynamic raw);
+
+  @protected
+  EngineGlareKind dco_decode_engine_glare_kind(dynamic raw);
+
+  @protected
   EngineItem dco_decode_engine_item(dynamic raw);
 
   @protected
@@ -191,6 +201,9 @@ abstract class EngineLibraryApiImplPlatform
   EngineOverlap dco_decode_engine_overlap(dynamic raw);
 
   @protected
+  EnginePlace dco_decode_engine_place(dynamic raw);
+
+  @protected
   EnginePlaced dco_decode_engine_placed(dynamic raw);
 
   @protected
@@ -207,6 +220,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   EngineRoomMeshes dco_decode_engine_room_meshes(dynamic raw);
+
+  @protected
+  EngineSky dco_decode_engine_sky(dynamic raw);
 
   @protected
   EngineVector dco_decode_engine_vector(dynamic raw);
@@ -240,6 +256,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   List<EngineGap> dco_decode_list_engine_gap(dynamic raw);
+
+  @protected
+  List<EngineGlare> dco_decode_list_engine_glare(dynamic raw);
 
   @protected
   List<EngineItem> dco_decode_list_engine_item(dynamic raw);
@@ -464,6 +483,9 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  EnginePlace sse_decode_box_autoadd_engine_place(SseDeserializer deserializer);
+
+  @protected
   EngineProblem sse_decode_box_autoadd_engine_problem(
     SseDeserializer deserializer,
   );
@@ -536,6 +558,12 @@ abstract class EngineLibraryApiImplPlatform
   EngineGap sse_decode_engine_gap(SseDeserializer deserializer);
 
   @protected
+  EngineGlare sse_decode_engine_glare(SseDeserializer deserializer);
+
+  @protected
+  EngineGlareKind sse_decode_engine_glare_kind(SseDeserializer deserializer);
+
+  @protected
   EngineItem sse_decode_engine_item(SseDeserializer deserializer);
 
   @protected
@@ -557,6 +585,9 @@ abstract class EngineLibraryApiImplPlatform
   EngineOverlap sse_decode_engine_overlap(SseDeserializer deserializer);
 
   @protected
+  EnginePlace sse_decode_engine_place(SseDeserializer deserializer);
+
+  @protected
   EnginePlaced sse_decode_engine_placed(SseDeserializer deserializer);
 
   @protected
@@ -573,6 +604,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   EngineRoomMeshes sse_decode_engine_room_meshes(SseDeserializer deserializer);
+
+  @protected
+  EngineSky sse_decode_engine_sky(SseDeserializer deserializer);
 
   @protected
   EngineVector sse_decode_engine_vector(SseDeserializer deserializer);
@@ -606,6 +640,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   List<EngineGap> sse_decode_list_engine_gap(SseDeserializer deserializer);
+
+  @protected
+  List<EngineGlare> sse_decode_list_engine_glare(SseDeserializer deserializer);
 
   @protected
   List<EngineItem> sse_decode_list_engine_item(SseDeserializer deserializer);
@@ -869,6 +906,12 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_box_autoadd_engine_place(
+    EnginePlace self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_engine_problem(
     EngineProblem self,
     SseSerializer serializer,
@@ -971,6 +1014,15 @@ abstract class EngineLibraryApiImplPlatform
   void sse_encode_engine_gap(EngineGap self, SseSerializer serializer);
 
   @protected
+  void sse_encode_engine_glare(EngineGlare self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_glare_kind(
+    EngineGlareKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_engine_item(EngineItem self, SseSerializer serializer);
 
   @protected
@@ -1001,6 +1053,9 @@ abstract class EngineLibraryApiImplPlatform
   void sse_encode_engine_overlap(EngineOverlap self, SseSerializer serializer);
 
   @protected
+  void sse_encode_engine_place(EnginePlace self, SseSerializer serializer);
+
+  @protected
   void sse_encode_engine_placed(EnginePlaced self, SseSerializer serializer);
 
   @protected
@@ -1023,6 +1078,9 @@ abstract class EngineLibraryApiImplPlatform
     EngineRoomMeshes self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_engine_sky(EngineSky self, SseSerializer serializer);
 
   @protected
   void sse_encode_engine_vector(EngineVector self, SseSerializer serializer);
@@ -1060,6 +1118,12 @@ abstract class EngineLibraryApiImplPlatform
   @protected
   void sse_encode_list_engine_gap(
     List<EngineGap> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_engine_glare(
+    List<EngineGlare> self,
     SseSerializer serializer,
   );
 

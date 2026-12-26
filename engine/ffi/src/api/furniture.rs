@@ -374,7 +374,7 @@ fn to_swings(doors: &[EngineDoor]) -> Vec<DoorSwing> {
         .collect()
 }
 
-fn to_items(items: Vec<EngineItem>) -> Result<Vec<Item>, EngineFailure> {
+pub(super) fn to_items(items: Vec<EngineItem>) -> Result<Vec<Item>, EngineFailure> {
     items
         .into_iter()
         .map(|item| {

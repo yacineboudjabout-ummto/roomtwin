@@ -205,3 +205,23 @@ proptest! {
         prop_assert_eq!(filled.len(), corners.len() - 2);
     }
 }
+
+#[test]
+fn a_closed_door_keeps_the_light_out() {
+    let mut shape = rectangle();
+    shape.openings.push(WallOpening {
+        wall: 2,
+        offset: 1.0,
+        width: 0.9,
+        height: 2.05,
+        sill: 0.0,
+    });
+    let inside = DVec3::new(2.0, 1.2, 1.5);
+    let door = DVec3::new(2.5, 1.0, 3.0) - inside;
+    let glass = DVec3::new(1.7, 1.5, 0.0) - inside;
+    let mut meshes = room_meshes(&shape).unwrap();
+    assert!(!blocked(&meshes.light_blockers, inside, door));
+    meshes.close(&shape, &[1, 7]);
+    assert!(blocked(&meshes.light_blockers, inside, door));
+    assert!(!blocked(&meshes.light_blockers, inside, glass));
+}

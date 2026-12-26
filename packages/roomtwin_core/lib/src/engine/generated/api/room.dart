@@ -95,9 +95,15 @@ SnappedCorner snapCorner({
   tolerance: tolerance,
 );
 
-/// Builds the room in 3D.
-EngineRoomMeshes buildRoomMeshes({required EngineRoom room}) =>
-    EngineLibrary.instance.api.crateApiRoomBuildRoomMeshes(room: room);
+/// Builds the room in 3D. `closed` are the openings that let no light in: all
+/// but the windows.
+EngineRoomMeshes buildRoomMeshes({
+  required EngineRoom room,
+  required List<int> closed,
+}) => EngineLibrary.instance.api.crateApiRoomBuildRoomMeshes(
+  room: room,
+  closed: closed,
+);
 
 /// Triangles in metres, with one normal per vertex.
 class EngineMesh {

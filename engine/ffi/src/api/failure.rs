@@ -25,6 +25,7 @@ pub enum EngineProblem {
     NotEnoughSeen,
     LookHigher,
     WallsNotClosed,
+    NoSuchPlace,
 }
 
 /// The problem, and an English detail for logs.

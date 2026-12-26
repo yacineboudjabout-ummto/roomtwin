@@ -49,4 +49,5 @@ enum EngineProblem {
   notEnoughSeen,
   lookHigher,
   wallsNotClosed,
+  noSuchPlace,
 }

@@ -1,1 +1,9 @@
-//! Sun direction from date, time, place and room heading. Built in Phase 6.
+//! Where the sun is, how bright the day is, and when light disturbs a screen.
+
+mod daylight;
+mod glare;
+mod position;
+
+pub use daylight::{Daylight, daylight};
+pub use glare::{Day, Glare, GlareKind, glare, sun_enters};
+pub use position::{NoSun, Place, SunPosition, sun_position, towards};

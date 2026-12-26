@@ -2,7 +2,7 @@ use glam::{DVec2, DVec3};
 
 use crate::{
     kind::{ItemKind, Mount},
-    model::{Part, Size, parts},
+    model::{Part, Role, Size, parts},
 };
 
 /// Slack for floating point error. Things this close are touching.
@@ -162,4 +162,68 @@ pub fn pick_item(items: &[Item], eye: DVec3, direction: DVec3) -> Option<usize> 
         .filter_map(|(i, item)| Some((i, hit(item)?)))
         .min_by(|a, b| a.1.total_cmp(&b.1))
         .map(|(i, _)| i)
+}
+
+/// The glass of a screen, in the axes of the room.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Screen {
+    /// Its middle.
+    pub middle: DVec3,
+    /// From the middle to the right edge.
+    pub across: DVec3,
+    /// From the middle to the upper edge.
+    pub up: DVec3,
+    /// Towards the viewer, with length 1.
+    pub facing: DVec3,
+}
+
+/// The largest screen of an item, if it has one.
+pub fn screen_of(item: &Item) -> Option<Screen> {
+    let glass = item
+        .parts()
+        .into_iter()
+        .filter(|part| part.role == Role::Screen)
+        .max_by(|a, b| {
+            let area = |p: &Part| (p.max.x - p.min.x) * (p.max.y - p.min.y);
+            area(a).total_cmp(&area(b))
+        })?;
+    let [x, z] = item.axes().map(|axis| DVec3::new(axis.x, 0.0, axis.y));
+    let half = (glass.max - glass.min) / 2.0;
+    let middle = (glass.min + glass.max) / 2.0;
+    Some(Screen {
+        middle: item.position + x * middle.x + DVec3::Y * middle.y + z * glass.max.z,
+        across: x * half.x,
+        up: DVec3::Y * half.y,
+        facing: z,
+    })
+}
+
+/// Does any item stand in the way of light that arrives from this direction?
+pub fn is_shaded(items: &[Item], at: DVec3, towards_light: DVec3) -> bool {
+    items.iter().any(|item| {
+        let [x, z] = item.axes();
+        let local = |v: DVec3| {
+            let floor = DVec2::new(v.x, v.z);
+            DVec3::new(floor.dot(x), v.y, floor.dot(z))
+        };
+        let (from, along) = (local(at - item.position), local(towards_light));
+        item.parts().iter().any(|part| {
+            let (mut near, mut far) = (1e-6_f64, f64::INFINITY);
+            for i in 0..3 {
+                if along[i].abs() < 1e-12 {
+                    if from[i] < part.min[i] || from[i] > part.max[i] {
+                        return false;
+                    }
+                    continue;
+                }
+                let (a, b) = (
+                    (part.min[i] - from[i]) / along[i],
+                    (part.max[i] - from[i]) / along[i],
+                );
+                near = near.max(a.min(b));
+                far = far.min(a.max(b));
+            }
+            near < far
+        })
+    })
 }
