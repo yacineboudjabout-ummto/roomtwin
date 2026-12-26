@@ -4,7 +4,7 @@ Status: accepted, 2026-12-26.
 
 ## The sun
 
-- `engine/sun` uses the `solar-positioning` crate, which implements NREL's algorithm. Tests compare it with the example in NREL's report, 38 positions from NREL's own program, and 23 days of US Naval Observatory sunrise tables.
+- `engine/sun` uses the `solar-positioning` crate, which implements NREL's algorithm. Tests compare it with the example in NREL's report, 37 positions from NREL's own program, and 24 days of US Naval Observatory sunrise tables.
 - The room stores a place and the compass direction of the top of its plan. Until both are known, the 3D view shows soft light only, and says why. No sun is invented.
 - The place is picked from a list of cities or typed. The app never asks for GPS. Cities bring their time zone (`timezone` package, 10 years of data). Typed places use the clock of the phone.
 - The direction is set by looking straight at one wall. The compass can fill it in, corrected to true north. The user can always change it, because compasses are often wrong indoors.
