@@ -63,9 +63,15 @@ pub const VIEW_BLOCKER_M: f64 = 0.9;
 pub const SOFA_TABLE_M: f64 = 0.4;
 
 /// Two layouts closer than this are variations of one. 0 is the same, 1 means
-/// everything moved far. Things count by their area, so the bed or the desk has
-/// to move, not only small things. Design assumption.
+/// everything moved far. Design assumption.
 pub const DIFFERENT: f64 = 0.4;
+
+/// Something that moved this far is somewhere else. Design assumption.
+pub const FAR_M: f64 = 2.0;
+
+/// A desk either touches a wall or leaves at least this much, enough to walk or
+/// to put something. Less is wasted floor. Design assumption.
+pub const WASTED_GAP_M: f64 = 0.55;
 
 /// Kept free around everything, for skirting boards and uneven walls. Design
 /// assumption.

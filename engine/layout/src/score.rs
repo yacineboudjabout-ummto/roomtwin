@@ -632,7 +632,7 @@ impl<'a> Scene<'a> {
         view: Option<f64>,
     ) -> f64 {
         let room = &self.brief.room;
-        let backs: Vec<f64> = groups
+        let mut backs: Vec<f64> = groups
             .iter()
             .map(|g| &items[g[0]])
             .filter(|i| wants_wall(i.kind))
@@ -642,6 +642,13 @@ impl<'a> Scene<'a> {
                 1.0 - ramp(gap, 0.05, 0.4)
             })
             .collect();
+        backs.extend(
+            groups
+                .iter()
+                .map(|g| &items[g[0]])
+                .filter(|i| is_desk(i.kind))
+                .map(|desk| self.wasted_beside(desk)),
+        );
         let (mut mass, mut centre) = (0.0, DVec2::ZERO);
         for b in bodies {
             let weight = b.block.half.x * b.block.half.y * (b.block.high - b.block.low);
@@ -655,6 +662,23 @@ impl<'a> Scene<'a> {
         let together = together(items, groups);
         let backs = average(&backs);
         mean([(backs, 1.0), (balance, 0.6), (together, 0.8), (view, 0.6)].into_iter()) * 100.0
+    }
+}
+
+impl Scene<'_> {
+    /// 1 when a desk touches the walls near it or stands well away from them.
+    fn wasted_beside(&self, desk: &Item) -> f64 {
+        let [x, z] = axes(desk.rotation);
+        let half = DVec2::new(desk.size.width, desk.size.depth) / 2.0;
+        [-z * half.y, x * half.x, -x * half.x]
+            .map(|side| {
+                let gap = self.brief.room.nearest_wall(floor_point(desk) + side).1;
+                let is_wasted = (0.05..config::WASTED_GAP_M).contains(&gap);
+                f64::from(u8::from(!is_wasted))
+            })
+            .iter()
+            .sum::<f64>()
+            / 3.0
     }
 }
 

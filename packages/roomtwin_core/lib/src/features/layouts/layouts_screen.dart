@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,7 +61,7 @@ class _LayoutsScreenState extends ConsumerState<LayoutsScreen> {
 
   Future<void> _use(Design design, _Choice choice) async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
+    final (view, direction) = (View.of(context), Directionality.of(context));
     final editor = ref.read(roomEditorProvider(widget.projectId).notifier);
     final used = await runAndReport(context, () async {
       await editor.editDesign((d) => d.copyWith(items: choice.judged.items));
@@ -68,8 +69,11 @@ class _LayoutsScreenState extends ConsumerState<LayoutsScreen> {
     });
     if (used == null || !mounted) return;
     context.go(Routes.room(widget.projectId));
-    // Undo stays in the bar of the room, so this can go away by itself.
-    messenger.showSnackBar(SnackBar(content: Text(l10n.layoutUsed)));
+    // The plan shows the result and Undo lights up. A message would only cover
+    // the button for 3D, so it is spoken to those who cannot see the plan.
+    unawaited(
+      SemanticsService.sendAnnouncement(view, l10n.layoutUsed, direction),
+    );
   }
 
   Future<void> _keep(_Choice choice) {
@@ -580,6 +584,7 @@ class _Reasons extends ConsumerWidget {
   final JudgedLayout layout;
   final JudgedLayout before;
 
+  /// The strongest come first, and the scores cover the rest.
   static const _mostLines = 4;
 
   @override
@@ -625,8 +630,20 @@ class _Reasons extends ConsumerWidget {
           Icons.error_outline,
           tokens.redline,
         ),
-        _group(context, l10n.better, better, Icons.add, tokens.action),
-        _group(context, l10n.worse, worse, Icons.remove, tokens.pencil),
+        _group(
+          context,
+          l10n.better,
+          better.take(_mostLines).toList(),
+          Icons.add,
+          tokens.action,
+        ),
+        _group(
+          context,
+          l10n.worse,
+          worse.take(_mostLines).toList(),
+          Icons.remove,
+          tokens.pencil,
+        ),
       ],
     );
   }
@@ -646,8 +663,7 @@ class _Reasons extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(title, style: text.titleMedium),
-          // The strongest come first. The scores below cover the rest.
-          for (final line in lines.take(_mostLines))
+          for (final line in lines)
             Padding(
               padding: const EdgeInsets.only(top: Gap.s),
               child: Row(

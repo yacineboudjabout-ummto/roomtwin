@@ -7,13 +7,13 @@ use std::{
     thread,
 };
 
-use furniture::{Item, ItemKind};
+use furniture::{Item, ItemKind, Mount};
 use glam::DVec2;
 
 use crate::{
     Brief, Focus, Layout, NoLayout, Rule, config,
     score::{Body, Found, Scene, Standing, judge, wants_wall},
-    shapes::{Block, blocks, floor_point, is_desk, is_out_of_the_way},
+    shapes::{Block, axes, blocks, floor_point, is_desk, is_out_of_the_way},
     units::{Pose, Unit, tidy, units},
 };
 
@@ -26,7 +26,7 @@ const DOOR_ZONE_M: f64 = 0.605;
 const WINDOW_ZONE_M: f64 = 0.305;
 
 /// Tries to place everything before giving up, and places tried for each item.
-const STARTS: usize = 60;
+const STARTS: usize = 300;
 const PLACES: usize = 250;
 
 /// Points lost for every main item without a way to it.
@@ -153,28 +153,36 @@ fn name_by_strength(found: &mut [Layout]) {
 }
 
 /// How much two arrangements of the same items differ: 0 is the same, 1 means
-/// everything moved far. Larger things count more.
+/// everything moved far. Larger things count more, and at least one of the two
+/// largest must have moved.
 pub fn difference(a: &[Item], b: &[Item]) -> f64 {
-    let (mut sum, mut all) = (0.0, 0.0);
-    for item in a.iter().filter(|i| !i.locked && !is_out_of_the_way(i)) {
-        if item.position.y > 0.05 {
-            continue;
-        }
-        // Two equal chairs that change places change nothing.
-        let moved = b
-            .iter()
-            .filter(|o| o.kind == item.kind && o.size == item.size)
-            .map(|o| {
-                let far = floor_point(o).distance(floor_point(item)) / 1.5;
-                let turned = tidy(o.rotation - item.rotation).abs() / PI;
-                (far + turned).min(1.0)
-            })
-            .fold(1.0, f64::min);
-        let weight = item.size.width * item.size.depth;
-        sum += moved * weight;
-        all += weight;
+    let mut moves: Vec<_> = a
+        .iter()
+        .filter(|i| !i.locked && !is_out_of_the_way(i) && i.position.y <= 0.05)
+        .map(|item| {
+            // Two equal chairs that change places change nothing.
+            let moved = b
+                .iter()
+                .filter(|o| o.kind == item.kind && o.size == item.size)
+                .map(|o| {
+                    let far = floor_point(o).distance(floor_point(item)) / config::FAR_M;
+                    // Turning alone is never a new idea.
+                    let turned = tidy(o.rotation - item.rotation).abs() / PI * 0.3;
+                    (far + turned).min(1.0)
+                })
+                .fold(1.0, f64::min);
+            (item.size.width * item.size.depth, moved)
+        })
+        .collect();
+    moves.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let all: f64 = moves.iter().map(|m| m.0).sum();
+    let sum: f64 = moves.iter().map(|m| m.0 * m.1).sum();
+    let largest = moves.iter().take(2).map(|m| m.1).fold(0.0, f64::max);
+    if all > 0.0 {
+        (sum / all).min(largest)
+    } else {
+        0.0
     }
-    if all > 0.0 { sum / all } else { 0.0 }
 }
 
 /// Numbers that look random but are the same for the same seed.
@@ -468,7 +476,7 @@ impl<'a> Search<'a> {
             return Err(Rule::OutsideRoom);
         }
         for body in bodies {
-            let is_surface = self.brief.items[body.item].kind.mount() == furniture::Mount::Surface;
+            let is_surface = self.brief.items[body.item].kind.mount() == Mount::Surface;
             for zone in &self.zones {
                 let matters = body.block.low < zone.from && body.block.high > zone.above;
                 let is_allowed = zone.rule == Rule::CoversWindow && is_surface;
@@ -525,7 +533,7 @@ impl<'a> Search<'a> {
             left -= lengths[wall];
             wall += 1;
         }
-        let is_free_to_turn = is_desk(kind) || matches!(kind, ItemKind::Bed | ItemKind::Sofa);
+        let is_free_to_turn = is_desk(kind) || kind == ItemKind::Sofa;
         let turn = match dice.share() {
             t if shape.unit.hangs || !is_free_to_turn || t < 0.7 => 0.0,
             t if t < 0.8 => FRAC_PI_2,
@@ -545,18 +553,22 @@ impl<'a> Search<'a> {
     fn nudge(&self, shape: &Shape, pose: Pose, dice: &mut Dice) -> Pose {
         let room = &self.brief.room;
         let kind = dice.share();
+        let reach = if dice.share() < 0.5 { 0.15 } else { 0.8 };
+        let mut to = pose;
+        if needs_its_back_at_a_wall(self.brief.items[shape.unit.main].kind) {
+            to.at += axes(pose.rotation)[0] * dice.between(-reach, reach);
+            return to;
+        }
         let (wall, _) = room.nearest_wall(pose.at);
         let (start, end) = room.wall(wall);
         let inwards = room.wall_inwards(wall);
         let along = (end - start).normalize_or_zero();
-        let reach = if dice.share() < 0.5 { 0.15 } else { 0.8 };
-        let mut to = pose;
         if kind < 0.55 {
             to.at += along * dice.between(-reach, reach);
-        } else if kind < 0.75 && !shape.unit.hangs {
+        } else if kind < 0.75 {
             let shift = DVec2::new(dice.between(-reach, reach), dice.between(-reach, reach));
             to.at += shift;
-        } else if !shape.unit.hangs {
+        } else {
             // Turn, and stand against the wall again.
             let turn = f64::from(1 + dice.below(3) as u32) * FRAC_PI_2;
             let back = tidy(pose.rotation - inwards.x.atan2(inwards.y) + turn);
@@ -686,7 +698,7 @@ impl<'a> Search<'a> {
 
     /// Pushes everything that is almost against a wall against it.
     fn straighten(&self, best: Best, focus: Focus, known: &[Vec<Item>]) -> Best {
-        const NEAR: f64 = 0.4;
+        const NEAR: f64 = config::WASTED_GAP_M;
         /// Points a straight room may cost.
         const PRICE: f64 = 1.0;
         let room = &self.brief.room;
@@ -703,10 +715,15 @@ impl<'a> Search<'a> {
                     .map(|c| (c - start).dot(inwards))
                     .fold(f64::INFINITY, f64::min)
                     - config::GAP_M;
-                if shape.unit.hangs || !(0.001..NEAR).contains(&gap) {
+                let mut pose = best.1.poses[unit];
+                let kind = self.brief.items[shape.unit.main].kind;
+                let is_in_front = axes(pose.rotation)[1].dot(inwards) < -0.5;
+                if shape.unit.hangs
+                    || !(0.001..NEAR).contains(&gap)
+                    || (is_in_front && needs_its_back_at_a_wall(kind))
+                {
                     continue;
                 }
-                let mut pose = best.1.poses[unit];
                 pose.at -= inwards * gap;
                 let Some(mut next) = self.moved(&best.1, unit, pose) else {
                     continue;
@@ -803,6 +820,11 @@ impl Shape {
             })
             .collect()
     }
+}
+
+/// Beds and cupboards keep the wall behind them. A sofa may stand free.
+fn needs_its_back_at_a_wall(kind: ItemKind) -> bool {
+    (wants_wall(kind) && kind != ItemKind::Sofa) || kind.mount() == Mount::Wall
 }
 
 /// Floor in front of doors and windows.

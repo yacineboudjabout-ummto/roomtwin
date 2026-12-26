@@ -61,14 +61,29 @@ void main() {
     expect(find.textContaining('Solves', skipOffstage: false), findsOneWidget);
     expect(find.byType(ScoreScale, skipOffstage: false), findsWidgets);
 
+    final solves = tester.widget<Text>(
+      find.textContaining('Solves', skipOffstage: false),
+    );
+    final problems = int.parse(
+      RegExp('[0-9]+').firstMatch(solves.data!)!.group(0)!,
+    );
+    expect(problems, greaterThan(4));
+
     // What is wrong now is said too, and there is nothing to use.
     await tapText(tester, 'Now');
     expect(find.text('Desk: blocks a door', skipOffstage: false), findsOne);
+    // As many as the suggestion claims to solve.
+    expect(find.byIcon(Icons.error_outline), findsNWidgets(problems));
     expect(find.text('Use this layout'), findsNothing);
 
     await tapText(tester, 'For working');
     await tapText(tester, 'Use this layout');
-    expect(find.text('The furniture was moved.'), findsOneWidget);
+    // Nothing covers the way to the 3D view.
+    expect(find.text('3D').hitTestable(), findsOneWidget);
+    expect(
+      tester.takeAnnouncements().single.message,
+      'The furniture was moved.',
+    );
     final used = await stored(tester, db);
     expect(used.items, isNot(messyItems));
     for (final (index, item) in used.items.indexed) {

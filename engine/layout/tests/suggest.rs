@@ -326,6 +326,46 @@ fn nothing_stands_almost_against_a_wall() {
 }
 
 #[test]
+fn no_floor_is_wasted_behind_a_desk() {
+    // Without a window nothing pulls the desk to a wall but good sense.
+    for seed in 0..8 {
+        let mut brief = bedroom();
+        brief.room = RoomShape::rectangle(3.6, 2.8, 2.4);
+        brief.windows.clear();
+        brief.doors.clear();
+        brief.items.drain(4..);
+        brief.items[0] = item(ItemKind::Bookcase, (0.8, 0.3, 1.9), (1.0, 1.0));
+        brief.seed = seed;
+        for layout in three(&brief) {
+            assert_sound(&brief, &layout);
+            let desk = &layout.items[1];
+            let (sin, cos) = desk.rotation.sin_cos();
+            let back = glam::DVec2::new(desk.position.x, desk.position.z)
+                - glam::DVec2::new(sin, cos) * desk.size.depth / 2.0;
+            let gap = brief.room.nearest_wall(back).1;
+            assert!(!(0.05..0.45).contains(&gap), "{gap} m, seed {seed}");
+        }
+    }
+}
+
+#[test]
+fn the_head_of_a_bed_is_at_a_wall() {
+    for brief in several() {
+        for layout in three(&brief) {
+            let bed = &layout.items[0];
+            let (sin, cos) = bed.rotation.sin_cos();
+            let head = glam::DVec2::new(bed.position.x, bed.position.z)
+                - glam::DVec2::new(sin, cos) * bed.size.depth / 2.0;
+            assert!(
+                brief.room.nearest_wall(head).1 < 0.02,
+                "room {}",
+                brief.seed
+            );
+        }
+    }
+}
+
+#[test]
 fn a_door_opens_fully_in_a_small_room() {
     // Little space, so the floor under the door is tempting.
     let mut found = 0;

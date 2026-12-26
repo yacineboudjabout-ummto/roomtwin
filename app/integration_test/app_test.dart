@@ -95,6 +95,21 @@ void main() {
       await _waitFor(tester, find.textContaining('Fits with'));
     }
 
+    // The search runs in Rust threads while the page keeps drawing.
+    await tester.tap(find.text('List'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Plan'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Suggest layouts'));
+    await tester.pumpAndSettle();
+    final search = Stopwatch()..start();
+    await tester.tap(find.text('Suggest layouts'));
+    await _waitFor(tester, find.text('Try others'));
+    debugPrint('SUGGESTED in ${search.elapsedMilliseconds} ms');
+    expect(find.text('Balanced'), findsOneWidget);
+    await tester.tap(find.text('Use this layout'));
+    await _waitFor(tester, find.text('3D'));
+
     for (var visit = 0; visit < 3; visit++) {
       await tester.tap(find.text('3D'));
       await _waitFor(tester, find.byType(ThermionWidget));
