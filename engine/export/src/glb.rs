@@ -153,9 +153,13 @@ impl File {
         });
         if has_limits {
             let limit = |start: f32, pick: fn(f32, f32) -> f32| {
-                values.chunks_exact(3).fold([start; 3], |known, p| {
-                    [0, 1, 2].map(|axis| pick(known[axis], p[axis]))
-                })
+                values
+                    .as_chunks::<3>()
+                    .0
+                    .iter()
+                    .fold([start; 3], |known, p| {
+                        [0, 1, 2].map(|axis| pick(known[axis], p[axis]))
+                    })
             };
             accessor["min"] = json!(limit(f32::INFINITY, f32::min));
             accessor["max"] = json!(limit(f32::NEG_INFINITY, f32::max));
