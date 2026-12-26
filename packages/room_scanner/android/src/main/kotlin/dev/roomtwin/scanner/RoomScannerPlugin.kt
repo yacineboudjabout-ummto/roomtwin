@@ -72,8 +72,9 @@ class RoomScannerPlugin :
         }
     }
 
-    private fun activity(): Activity =
-        binding?.activity ?: throw FlutterError("other", "The app is not on screen")
+    private fun activity(): Activity = binding?.activity ?: throw notOnScreen()
+
+    private fun notOnScreen() = FlutterError("other", "The app is not on screen")
 
     // ARCore
 
@@ -89,8 +90,11 @@ class RoomScannerPlugin :
         }
     }
 
+    // Calls that answer later must hand over their errors: Pigeon does not catch
+    // what they throw.
+
     override fun install(callback: (Result<ArSupport>) -> Unit) {
-        val activity = activity()
+        val activity = binding?.activity ?: return callback(Result.failure(notOnScreen()))
         requestInstall(activity, isFirstTime = true) { result ->
             if (result != null) return@requestInstall callback(result)
             // The store is open now. The answer is known when the user returns.
@@ -150,7 +154,7 @@ class RoomScannerPlugin :
 
     override fun requestCamera(callback: (Result<CameraPermission>) -> Unit) {
         if (hasCamera()) return callback(Result.success(CameraPermission.GRANTED))
-        val activity = activity()
+        val activity = binding?.activity ?: return callback(Result.failure(notOnScreen()))
         answerPermission?.invoke(Result.success(CameraPermission.DENIED))
         answerPermission = callback
         activity.requestPermissions(arrayOf(Manifest.permission.CAMERA), PERMISSION_REQUEST)
@@ -190,10 +194,13 @@ class RoomScannerPlugin :
     // Scanning
 
     override fun start(callback: (Result<Long>) -> Unit) {
-        if (session != null) throw FlutterError("other", "A scan is already running")
+        val activity = binding?.activity ?: return callback(Result.failure(notOnScreen()))
+        if (session != null) {
+            return callback(Result.failure(FlutterError("other", "A scan is already running")))
+        }
         unheardFailure = null
         val started = ScanSession(
-            activity(),
+            activity,
             textures,
             onFrame = { listener?.success(it) },
             onFailure = { error -> main.post { fail(error) } },

@@ -35,9 +35,7 @@ class ScanPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tokens = RoomTwinTokens.of(context);
-    final text = Theme.of(context).textTheme;
     final view = this.view;
-    final problem = this.problem;
     final isFinished = view?.hint == ScanHint.finished;
     final isClosed = view?.closed ?? false;
     final corners = view?.corners.length ?? 0;
@@ -53,75 +51,107 @@ class ScanPanel extends StatelessWidget {
         ),
         child: SafeArea(
           top: false,
-          child: SingleChildScrollView(
+          child: Padding(
             padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.l, Gap.xl, Gap.l),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (problem != null)
-                  ProblemLine(scanProblemText(l10n, problem))
-                else
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      hintText(l10n, view?.hint ?? ScanHint.moveSlowly),
-                      style: text.titleMedium,
-                    ),
+                // Large text scrolls. The buttons never move out of reach,
+                // because nobody can scroll while aiming.
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: _words(context, l10n, tokens),
                   ),
-                if (isHot)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Gap.xs),
-                    child: Text(l10n.scanHot, style: text.bodyMedium),
-                  ),
-                const SizedBox(height: Gap.m),
-                Row(
-                  children: [
-                    Expanded(child: _measure(l10n, text)),
-                    if (view != null)
-                      Semantics(
-                        label: l10n.scanMap,
-                        child: CustomPaint(
-                          size: const Size(88, 72),
-                          painter: ScanMapPainter(view: view, tokens: tokens),
-                        ),
-                      ),
-                  ],
                 ),
                 const SizedBox(height: Gap.m),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: isFinished ? onFinish : onMark,
-                        child: Text(
-                          isFinished
-                              ? l10n.createRoom
-                              : isClosed
-                              ? l10n.markCeiling
-                              : (view?.aim?.closes ?? false)
-                              ? l10n.closeRoom
-                              : l10n.markCorner,
-                        ),
+                // Larger buttons would cover what the phone aims at.
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: isFinished ? onFinish : onMark,
+                              child: Text(
+                                isFinished
+                                    ? l10n.createRoom
+                                    : isClosed
+                                    ? l10n.markCeiling
+                                    : (view?.aim?.closes ?? false)
+                                    ? l10n.closeRoom
+                                    : l10n.markCorner,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: Gap.s),
+                          IconButton(
+                            tooltip: l10n.undo,
+                            icon: const Icon(Icons.undo),
+                            onPressed: corners == 0 ? null : onUndo,
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: Gap.s),
-                    IconButton(
-                      tooltip: l10n.undo,
-                      icon: const Icon(Icons.undo),
-                      onPressed: corners == 0 ? null : onUndo,
-                    ),
-                  ],
-                ),
-                if (isClosed && !isFinished)
-                  TextButton(
-                    onPressed: onTypeCeiling,
-                    child: Text(l10n.typeHeight),
+                      if (isClosed && !isFinished)
+                        TextButton(
+                          onPressed: onTypeCeiling,
+                          child: Text(l10n.typeHeight),
+                        ),
+                    ],
                   ),
+                ),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _words(
+    BuildContext context,
+    AppLocalizations l10n,
+    RoomTwinTokens tokens,
+  ) {
+    final text = Theme.of(context).textTheme;
+    final view = this.view;
+    final problem = this.problem;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (problem != null)
+          ProblemLine(scanProblemText(l10n, problem))
+        else
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              hintText(l10n, view?.hint ?? ScanHint.moveSlowly),
+              style: text.titleMedium,
+            ),
+          ),
+        if (isHot)
+          Padding(
+            padding: const EdgeInsets.only(top: Gap.xs),
+            child: Text(l10n.scanHot, style: text.bodyMedium),
+          ),
+        const SizedBox(height: Gap.m),
+        Row(
+          children: [
+            Expanded(child: _measure(l10n, text)),
+            if (view != null)
+              Semantics(
+                label: l10n.scanMap,
+                child: CustomPaint(
+                  size: const Size(88, 72),
+                  painter: ScanMapPainter(view: view, tokens: tokens),
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 

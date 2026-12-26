@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -305,5 +307,31 @@ void main() {
     await goBack(tester);
     await tester.pumpAndSettle();
     expect(calls.last, isEmpty);
+  });
+
+  testWidgets('test builds keep a recording of each scan', (tester) async {
+    final folder = Directory.systemTemp.createTempSync('scans');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final scanner = FakeScanner(recordings: folder);
+    await openScan(tester, scanner);
+    await start(tester);
+    await markCorner(tester, scanner, corners[0]);
+    await goBack(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Leave'));
+    await tester.pumpAndSettle();
+    // Files need real time, and the code waiting for them the test clock.
+    String saved() => folder
+        .listSync()
+        .whereType<File>()
+        .map((file) => file.readAsStringSync())
+        .join();
+    for (var i = 0; i < 50 && saved().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
+    expect(saved(), contains('"mark"'));
   });
 }

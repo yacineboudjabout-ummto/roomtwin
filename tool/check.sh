@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every check that must pass before work is called finished. CI runs the same.
-# Usage: tool/check.sh [engine|core|app|generated]   (no argument runs all)
+# Usage: tool/check.sh [engine|core|scanner|app|generated]   (no argument runs all)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -20,6 +20,16 @@ core() (
   flutter test
 )
 
+# The Kotlin test needs `flutter build apk` or `flutter run` to have run once.
+scanner() (
+  cd packages/room_scanner
+  flutter pub get --enforce-lockfile
+  dart format --output=none --set-exit-if-changed lib pigeons
+  flutter analyze
+  cd ../../app/android
+  ./gradlew -q :room_scanner:testDebugUnitTest
+)
+
 app() (
   cd app
   flutter pub get --enforce-lockfile
@@ -35,11 +45,12 @@ generated() (
   dart run build_runner build
   flutter_rust_bridge_codegen generate
   dart format lib/src/l10n/generated lib/src/engine/generated > /dev/null
-  git diff --exit-code -- . ../../engine
+  (cd ../room_scanner && flutter pub get --enforce-lockfile && dart run pigeon --input pigeons/messages.dart && dart format lib > /dev/null)
+  git diff --exit-code -- . ../../engine ../room_scanner
 )
 
 if [ $# -eq 0 ]; then
-  engine && core && app && generated
+  engine && core && scanner && app && generated
 else
   "$1"
 fi

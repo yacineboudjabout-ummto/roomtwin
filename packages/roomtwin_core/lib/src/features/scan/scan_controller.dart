@@ -6,6 +6,7 @@ import '../../engine/room_engine.dart';
 import '../../engine/scan_engine.dart';
 import '../../model/room.dart';
 import '../../scanning/room_scanner.dart';
+import '../../scanning/scan_recorder.dart';
 
 /// Where the user is on the way to a finished scan.
 enum ScanStage {
@@ -32,6 +33,7 @@ class ScanController extends ChangeNotifier {
   ScanSession? _session;
   StreamSubscription<ScanFrame>? _frames;
   RoomScan? _scan;
+  ScanRecorder? _recorder;
   Timer? _problemTimer;
   bool _disposed = false;
 
@@ -89,16 +91,27 @@ class ScanController extends ChangeNotifier {
         );
       }
       if (_disposed) return;
+      final recorder = await _newRecorder();
       final session = await _scanner.start();
       if (_disposed) return await session.stop();
       _session = session;
-      _scan = RoomScan(record: false);
+      _scan = RoomScan(record: recorder != null);
+      _recorder = recorder;
       latest.value = null;
       _frames = session.frames.listen(_onFrame, onError: _onCameraError);
       _show(ScanStage.scanning);
     } on Exception catch (error, stack) {
       _fail(error, stack);
     }
+  }
+
+  /// Null in the released app, which records nothing.
+  Future<ScanRecorder?> _newRecorder() async {
+    if (kReleaseMode) return null;
+    final folder = await _scanner.recordingDirectory();
+    return folder == null
+        ? null
+        : ScanRecorder(folder, startedAt: DateTime.now());
   }
 
   Future<void> openAppSettings() => _scanner.openAppSettings();
@@ -109,6 +122,7 @@ class ScanController extends ChangeNotifier {
     final scan = _scan;
     if (scan == null) return;
     latest.value = (frame, scan.onReport(report: frame.report));
+    _recorder?.keep(scan);
   }
 
   void _onCameraError(Object error, StackTrace stack) => _fail(error, stack);
@@ -191,8 +205,13 @@ class ScanController extends ChangeNotifier {
   Future<void> _close() async {
     final session = _session;
     _session = null;
-    _scan?.dispose();
+    final scan = _scan;
+    if (scan != null) {
+      unawaited(_recorder?.finish(scan));
+      scan.dispose();
+    }
     _scan = null;
+    _recorder = null;
     _problemTimer?.cancel();
     problem = null;
     unawaited(_frames?.cancel());

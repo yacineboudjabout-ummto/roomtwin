@@ -29,6 +29,16 @@ void main() {
     await tester.pageBack();
     await _waitFor(tester, find.text('Draw a room'));
 
+    // Asks the real ARCore. A phone without it must lead to drawing by hand. One
+    // with it stops here, because a camera needs a person and a room.
+    await tester.tap(find.text('Scan a room'));
+    await _waitFor(tester, find.text('Draw a room'));
+    if (find.text('This phone cannot scan rooms').evaluate().isEmpty) {
+      expect(find.text('Start scanning'), findsOneWidget);
+    }
+    await tester.pageBack();
+    await _waitFor(tester, find.text('Scan a room'));
+
     // Draws a room from typed sizes and walks around it, more than once: the
     // 3D engine must start and stop cleanly each time.
     await tester.tap(find.text('Draw a room'));
