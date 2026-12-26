@@ -101,6 +101,17 @@ struct Voxel {
     mean: Vec3,
     weight: f32,
     count: u16,
+    /// How often the camera looked through it at something behind.
+    passes: u16,
+}
+
+impl Voxel {
+    /// Seen more than once, and hardly ever looked through. One line of sight
+    /// is checked for every 25 pixels, so on a real surface `count` is far
+    /// larger.
+    fn is_real(&self) -> bool {
+        self.count >= 2 && u32::from(self.passes) * 3 <= u32::from(self.count)
+    }
 }
 
 /// Everything seen so far, in limited memory.
@@ -180,6 +191,7 @@ impl DepthMap {
                 self.add_point(point, weight as f32);
                 if u % FREE_STEP == 0 && v % FREE_STEP == 0 {
                     self.add_free(eye, DVec2::new(point.x, point.z));
+                    self.look_through(image.position, point);
                 }
             }
         }
@@ -203,21 +215,39 @@ impl DepthMap {
                     mean: point.as_vec3(),
                     weight,
                     count: 1,
+                    passes: 0,
                 },
             );
         }
     }
 
-    /// Drops what was seen least, starting with single points. Real surfaces are
+    /// Drops what was looked through, then what was seen least. Real surfaces are
     /// seen many times.
     fn forget_noise(&mut self) {
-        for seen in 1..=3 {
-            self.voxels.retain(|_, voxel| voxel.count > seen);
+        for seen in 1..=4 {
+            self.voxels
+                .retain(|_, voxel| voxel.count > seen && voxel.is_real());
             if self.voxels.len() < Self::MAX_VOXELS * 3 / 4 {
                 return;
             }
         }
         self.is_full = self.voxels.len() >= Self::MAX_VOXELS;
+    }
+
+    /// Counts against every point between the camera and what it sees.
+    fn look_through(&mut self, from: DVec3, to: DVec3) {
+        let length = from.distance(to) - BEFORE_SURFACE_M;
+        let Some(along) = (to - from).try_normalize() else {
+            return;
+        };
+        for i in 0..(length.max(0.0) / VOXEL_M) as usize {
+            let at = from + along * ((i as f64 + 0.5) * VOXEL_M);
+            if let Some(voxel) =
+                cell(at.to_array(), VOXEL_M).and_then(|key| self.voxels.get_mut(&key))
+            {
+                voxel.passes = voxel.passes.saturating_add(1);
+            }
+        }
     }
 
     fn add_free(&mut self, from: DVec2, to: DVec2) {
@@ -250,7 +280,7 @@ impl DepthMap {
     pub(crate) fn points(&self) -> impl Iterator<Item = (DVec3, f64)> {
         self.voxels
             .values()
-            .filter(|v| v.count >= 2)
+            .filter(|v| v.is_real())
             .map(|v| (v.mean.as_dvec3(), f64::from(v.weight.min(1.0))))
     }
 

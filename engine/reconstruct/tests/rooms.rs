@@ -254,15 +254,15 @@ fn how_long_it_takes() {
 }
 
 #[test]
-fn noise_makes_way_for_walls_when_memory_is_full() {
-    let mut noisy = World::new(&BEDROOM);
-    noisy.wrong = 1.0;
-    let mut map = noisy.walk(&[(0.0, -1.0), (1.0, 0.0), (2.0, 0.5), (0.5, 0.5)]);
-    assert!(map.len() > DepthMap::MAX_VOXELS / 2);
-    let mut world = World::new(&BEDROOM);
+fn a_long_messy_scan_still_has_room_for_the_last_wall() {
+    // One pixel in five is wrong. The right half of the room comes last.
+    let mut world = World::new(&[(0.0, 0.0), (7.0, 0.0), (7.0, 3.5), (0.0, 3.5)]);
+    world.wrong = 0.2;
+    let mut map = DepthMap::new();
     for _ in 0..2 {
-        world.walk_on(&mut map, &[(0.3, -0.9), (2.0, 0.0)]);
+        world.walk_on(&mut map, &[(1.0, 1.0), (1.5, 2.5), (2.0, 1.7), (1.2, 1.8)]);
     }
+    world.walk_on(&mut map, &[(4.5, 1.2), (5.5, 2.2)]);
     assert!(map.len() <= DepthMap::MAX_VOXELS);
     let found = find_room(&map, &on_the_floor()).unwrap();
     assert_matches(&world, &found, 0.1);
