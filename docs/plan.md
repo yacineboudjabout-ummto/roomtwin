@@ -12,7 +12,7 @@ Each phase ends with a runnable app and evidence.
 | 4 Tap corners | One real wall, compared with a tape measure | Tapping precision; needs a real phone |
 | 5 Depth scan | Synthetic rooms with noise and clutter | Weak depth on plain white walls |
 | 6 Light | Sun angles match published values | Frame rate with shadows and lamps |
-| 7 Layouts | Property tests: no hard rule is ever broken | Three results that are truly different |
+| 7 Layouts (built) | Property tests: no hard rule is ever broken | Three results that are truly different |
 | 8 iOS | Blocked without a Mac | Skipped without one |
 | 9 Finish | Every quality target measured on a phone | Performance found too late |
 | 10 Assistant | App works fully with it off | Optional |
@@ -43,4 +43,5 @@ Done when the app runs, Dart calls the tested Rust function, and all checks pass
 
 - Screen distance 50 to 100 cm: OSHA eTool, Computer Workstations, Monitors.
 - Screen at right angles to windows: OSHA eTool, Workstation Environment.
-- Chair space behind a desk and walkway width: no source checked yet. Phase 7 finds one or marks the value as a design assumption.
+- Walkway width 91.5 cm: 2010 ADA Standards, 403.5.1.
+- Chair space behind a desk, 91 cm: only planning guides of furniture shops, no standard. See decision 0014.
