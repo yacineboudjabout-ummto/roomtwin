@@ -144,3 +144,7 @@ POCO X4 GT, Android 14, one run. [All results](docs/evidence/phase-9/quality.md)
 - Android only. An iPhone version needs a Mac.
 
 RoomTwin helps to arrange furniture. Measure again before you build or cut anything.
+
+## Licence
+
+[MIT](LICENSE). The Cairo font in the app has its own licence, the [SIL Open Font License](packages/roomtwin_core/assets/fonts/Cairo-OFL.txt).
