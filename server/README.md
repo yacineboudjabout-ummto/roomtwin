@@ -44,3 +44,5 @@ money on the account behind the key.
   call (`fallbacks`, a beta).
 - `npm test` needs no key. A stand-in answers in place of Claude, so it does not
   show how good real answers are.
+- `npm run real` asks the real Claude 13 questions and prints the answers. It costs
+  money.

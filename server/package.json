@@ -7,7 +7,8 @@
   "scripts": {
     "build": "tsc",
     "start": "node build/src/main.js",
-    "test": "node --test build/test/*.test.js"
+    "test": "node --test build/test/*.test.js",
+    "real": "tsc && node build/test/real.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",
