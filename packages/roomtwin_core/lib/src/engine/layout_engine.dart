@@ -17,7 +17,11 @@ export 'generated/api/layout.dart'
         EngineFocus,
         EngineRule,
         EngineScores,
-        EngineSpot;
+        EngineSpot,
+        EngineWeights,
+        EngineWish,
+        EngineWishKind,
+        EngineWishes;
 
 /// An arrangement of the furniture of a room, and what there is to say about it.
 class JudgedLayout {
@@ -54,9 +58,15 @@ abstract interface class LayoutFinder {
 }
 
 /// Starts a search. The same [seed] always gives the same layouts. Throws
-/// EngineFailure when the room or an item is impossible.
-LayoutFinder findLayouts(Design design, {required int seed}) =>
-    _RustFinder(design, rust.LayoutSearch(brief: _brief(design), seed: seed));
+/// EngineFailure when the room, an item or a wish is impossible.
+LayoutFinder findLayouts(
+  Design design, {
+  required int seed,
+  rust.EngineWishes? wishes,
+}) => _RustFinder(
+  design,
+  rust.LayoutSearch(brief: _brief(design), seed: seed, wishes: wishes),
+);
 
 /// Judges what stands in the room now, then [others]. All are compared with the
 /// first.

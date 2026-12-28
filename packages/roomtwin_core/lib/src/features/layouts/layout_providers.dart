@@ -37,6 +37,7 @@ class LayoutSearcher extends AsyncNotifier<LayoutAnswer?> {
   final int projectId;
   LayoutFinder? _finder;
   var _seed = 1;
+  EngineWishes? _wishes;
 
   /// From 0 to 1.
   double get progress => _finder?.progress ?? 0;
@@ -51,7 +52,11 @@ class LayoutSearcher extends AsyncNotifier<LayoutAnswer?> {
     // Only read: using a layout must not start another search.
     final state = await ref.read(roomEditorProvider(projectId).future);
     if (state == null || isGone) return null;
-    final finder = _finder = findLayouts(state.design, seed: _seed);
+    final finder = _finder = findLayouts(
+      state.design,
+      seed: _seed,
+      wishes: _wishes,
+    );
     return finder.run();
   }
 
@@ -60,6 +65,13 @@ class LayoutSearcher extends AsyncNotifier<LayoutAnswer?> {
   /// Starts again. Another seed finds other layouts.
   void searchAgain() {
     _seed++;
+    ref.invalidateSelf();
+  }
+
+  /// Starts again with what the user asked for. Null forgets it.
+  void searchFor(EngineWishes? wishes) {
+    if (wishes == null && _wishes == null) return;
+    _wishes = wishes;
     ref.invalidateSelf();
   }
 }

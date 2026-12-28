@@ -106,6 +106,18 @@ class Item {
   /// Set once the user has changed the light of a lamp.
   final ItemLight? light;
 
+  /// The same without the name the user gave it.
+  Item withoutName() => Item(
+    catalogId: catalogId,
+    size: size,
+    x: x,
+    y: y,
+    z: z,
+    rotation: rotation,
+    locked: locked,
+    light: light,
+  );
+
   Item copyWith({
     String? customName,
     ItemSize? size,

@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/preferences_repository.dart';
 import '../../data/providers.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../routing/router.dart';
 import '../../theme/tokens.dart';
 import '../../units/display_measure.dart';
 import '../../widgets/action_button.dart';
@@ -20,23 +22,12 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final now = ref.watch(preferencesProvider).value ?? const Preferences();
 
-    void save({
-      String? Function()? language,
-      ThemeChoice? theme,
-      LengthUnit? unit,
-    }) {
-      final next = Preferences(
-        languageCode: language == null ? now.languageCode : language(),
-        theme: theme ?? now.theme,
-        unit: unit ?? now.unit,
-      );
-      unawaited(
-        runAndReport(
-          context,
-          () => ref.read(preferencesRepositoryProvider).save(next),
-        ),
-      );
-    }
+    void save(Preferences next) => unawaited(
+      runAndReport(
+        context,
+        () => ref.read(preferencesRepositoryProvider).save(next),
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings)),
@@ -48,7 +39,8 @@ class SettingsScreen extends ConsumerWidget {
               title: l10n.language,
               icon: Icons.translate,
               selected: now.languageCode,
-              onSelected: (code) => save(language: () => code),
+              onSelected: (code) =>
+                  save(now.copyWith(languageCode: () => code)),
               options: {
                 null: l10n.sameAsPhone,
                 // Each language is written in itself, so its readers find it.
@@ -61,7 +53,7 @@ class SettingsScreen extends ConsumerWidget {
               title: l10n.units,
               icon: Icons.straighten,
               selected: now.unit,
-              onSelected: (unit) => save(unit: unit),
+              onSelected: (unit) => save(now.copyWith(unit: unit)),
               options: {
                 LengthUnit.centimetres: l10n.centimetres,
                 LengthUnit.inches: l10n.inches,
@@ -71,12 +63,27 @@ class SettingsScreen extends ConsumerWidget {
               title: l10n.appearance,
               icon: Icons.palette_outlined,
               selected: now.theme,
-              onSelected: (theme) => save(theme: theme),
+              onSelected: (theme) => save(now.copyWith(theme: theme)),
               options: {
                 ThemeChoice.system: l10n.sameAsPhone,
                 ThemeChoice.light: l10n.light,
                 ThemeChoice.dark: l10n.dark,
               },
+            ),
+            CardGroup(
+              title: l10n.assistant,
+              icon: Icons.auto_awesome_outlined,
+              children: [
+                ListTile(
+                  title: Text(
+                    now.agreedToAssistant
+                        ? l10n.assistantIsOn
+                        : l10n.assistantIsOff,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go(Routes.assistant),
+                ),
+              ],
             ),
             const SizedBox(height: Gap.xl),
             Padding(

@@ -1597,4 +1597,212 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tryAutomatic => 'Essayer le scan automatique';
+
+  @override
+  String get assistant => 'Assistant IA';
+
+  @override
+  String get assistantIsOff => 'Désactivé. Tout fonctionne sans lui.';
+
+  @override
+  String get assistantIsOn =>
+      'Activé. Il transforme vos souhaits en aménagements.';
+
+  @override
+  String get assistantIntro =>
+      'Dites avec vos mots ce que vous aimeriez, par exemple « chaleureux, avec plus d’espace au sol ». L’IA en fait des réglages. C’est toujours ce téléphone qui décide où va chaque chose.';
+
+  @override
+  String get sentTitle => 'Ce qui quitte ce téléphone';
+
+  @override
+  String get sentWish => 'Les mots que vous écrivez';
+
+  @override
+  String get sentRoom =>
+      'La longueur et la largeur de la pièce, et le nombre de portes et de fenêtres';
+
+  @override
+  String get sentItems =>
+      'Le type et la taille de chaque meuble, s’il est verrouillé, et s’il est près d’une fenêtre, contre un mur, dans un coin ou au milieu';
+
+  @override
+  String get sentReasons =>
+      'Si vous demandez des mots simples : les raisons affichées pour cet aménagement';
+
+  @override
+  String get notSentTitle => 'Ce qui n’en sort jamais';
+
+  @override
+  String get notSentPictures => 'Les images de la caméra et les scans';
+
+  @override
+  String get notSentNames =>
+      'Les noms que vous avez donnés aux pièces et aux meubles';
+
+  @override
+  String get notSentPlace => 'Votre ville et l’orientation de la pièce';
+
+  @override
+  String get whoGetsItTitle => 'Qui le reçoit';
+
+  @override
+  String get whoGetsIt =>
+      'Le serveur indiqué ci-dessous le transmet à Claude, une IA d’Anthropic. Anthropic le garde 30 jours, et plus longtemps si un contrôle de sécurité le signale. N’écrivez rien de privé.';
+
+  @override
+  String get serverAddress => 'Adresse du serveur';
+
+  @override
+  String get accessCode => 'Code d’accès';
+
+  @override
+  String get serverHint =>
+      'La personne qui gère le serveur RoomTwin vous donne les deux.';
+
+  @override
+  String get addressWrong => 'Entrez une adresse qui commence par https://';
+
+  @override
+  String get accessCodeMissing => 'Entrez le code d’accès';
+
+  @override
+  String get agreeAndTurnOn => 'Accepter et activer';
+
+  @override
+  String get turnOff => 'Désactiver';
+
+  @override
+  String get assistantOffline =>
+      'Le serveur est injoignable. Vérifiez la connexion internet et l’adresse.';
+
+  @override
+  String get assistantWrongCode => 'Le serveur refuse ce code d’accès.';
+
+  @override
+  String get assistantNotSetUp =>
+      'Le serveur fonctionne, mais l’IA le refuse. La personne qui le gère doit vérifier sa clé.';
+
+  @override
+  String get assistantBusy => 'L’IA est occupée. Réessayez dans une minute.';
+
+  @override
+  String get assistantTooMany =>
+      'Le serveur n’accepte pas plus de questions. Réessayez plus tard.';
+
+  @override
+  String get assistantRefused =>
+      'L’IA n’a pas répondu. Essayez avec d’autres mots.';
+
+  @override
+  String get assistantUnusable =>
+      'La réponse de l’IA est inutilisable. Réessayez ou changez de mots.';
+
+  @override
+  String get wishLabel => 'Qu’aimeriez-vous ?';
+
+  @override
+  String get wishExample => 'Chaleureux, avec plus d’espace au sol';
+
+  @override
+  String get wishAsk => 'Demander à l’IA';
+
+  @override
+  String get wishAsking => 'L’IA lit votre souhait';
+
+  @override
+  String get wishForget => 'Oublier ce souhait';
+
+  @override
+  String get seeWhatIsSent => 'Voir ce qui est envoyé';
+
+  @override
+  String get understood => 'Ce que l’IA a compris';
+
+  @override
+  String get understoodNothing => 'Rien ici ne change les aménagements.';
+
+  @override
+  String countsMore(String names) {
+    return 'Compte plus : $names';
+  }
+
+  @override
+  String countsLess(String names) {
+    return 'Compte moins : $names';
+  }
+
+  @override
+  String wishStay(String item) {
+    return '$item : ne bouge pas';
+  }
+
+  @override
+  String wishAtWindow(String item) {
+    return '$item : près d’une fenêtre';
+  }
+
+  @override
+  String wishAtCorner(String item) {
+    return '$item : dans un coin';
+  }
+
+  @override
+  String wishAtWall(String item) {
+    return '$item : contre un mur';
+  }
+
+  @override
+  String wishAtMiddle(String item) {
+    return '$item : loin des murs';
+  }
+
+  @override
+  String wishNotWindow(String item) {
+    return '$item : pas près d’une fenêtre';
+  }
+
+  @override
+  String wishNotCorner(String item) {
+    return '$item : pas dans un coin';
+  }
+
+  @override
+  String wishNotWall(String item) {
+    return '$item : pas contre un mur';
+  }
+
+  @override
+  String wishNotMiddle(String item) {
+    return '$item : pas au milieu';
+  }
+
+  @override
+  String wishNear(String item, String other) {
+    return '$item : tout près de : $other';
+  }
+
+  @override
+  String wishApart(String item, String other) {
+    return '$item : loin de : $other';
+  }
+
+  @override
+  String wishMissed(String wish) {
+    return '$wish. Cet aménagement n’y arrive pas.';
+  }
+
+  @override
+  String get sayItSimply => 'Le dire simplement';
+
+  @override
+  String get sayingItSimply => 'L’IA écrit';
+
+  @override
+  String get writtenByAi =>
+      'Écrit par l’IA. Les raisons exactes sont ci-dessous.';
+
+  @override
+  String get problemWish =>
+      'Ces souhaits ne correspondent pas aux meubles de cette pièce.';
 }

@@ -1586,4 +1586,206 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tryAutomatic => 'جرّب المسح التلقائي';
+
+  @override
+  String get assistant => 'المساعد الذكي';
+
+  @override
+  String get assistantIsOff => 'متوقف. كل شيء في التطبيق يعمل من دونه.';
+
+  @override
+  String get assistantIsOn => 'يعمل. يحوّل رغباتك إلى ترتيبات.';
+
+  @override
+  String get assistantIntro =>
+      'قل بكلماتك ما تريده، مثل «غرفة دافئة ومساحة أرضية أكبر». يحوّل الذكاء الاصطناعي ذلك إلى إعدادات، ويبقى هذا الهاتف هو من يقرر مكان كل شيء.';
+
+  @override
+  String get sentTitle => 'ما يخرج من هذا الهاتف';
+
+  @override
+  String get sentWish => 'الكلمات التي تكتبها';
+
+  @override
+  String get sentRoom => 'طول الغرفة وعرضها وعدد أبوابها ونوافذها';
+
+  @override
+  String get sentItems =>
+      'نوع كل قطعة أثاث ومقاسها، وهل هي مقفلة، وهل هي عند نافذة أو جدار أو في زاوية أو في الوسط';
+
+  @override
+  String get sentReasons =>
+      'عندما تطلب كلمات بسيطة: الأسباب المعروضة لذلك الترتيب';
+
+  @override
+  String get notSentTitle => 'ما لا يخرج منه أبدًا';
+
+  @override
+  String get notSentPictures => 'صور الكاميرا وعمليات المسح';
+
+  @override
+  String get notSentNames => 'الأسماء التي أعطيتها للغرف والأثاث';
+
+  @override
+  String get notSentPlace => 'مكانك واتجاه الغرفة';
+
+  @override
+  String get whoGetsItTitle => 'من يستلمه';
+
+  @override
+  String get whoGetsIt =>
+      'يمرّره الخادم الذي تكتبه أدناه إلى Claude، وهو ذكاء اصطناعي من شركة Anthropic. تحتفظ به Anthropic مدة 30 يومًا، وأطول إذا نبّه إليه فحص أمان. لا تكتب شيئًا خاصًا.';
+
+  @override
+  String get serverAddress => 'عنوان الخادم';
+
+  @override
+  String get accessCode => 'رمز الدخول';
+
+  @override
+  String get serverHint => 'تحصل على كليهما ممن يدير خادم RoomTwin.';
+
+  @override
+  String get addressWrong => 'أدخل عنوانًا يبدأ بـ https://';
+
+  @override
+  String get accessCodeMissing => 'أدخل رمز الدخول';
+
+  @override
+  String get agreeAndTurnOn => 'أوافق، شغّله';
+
+  @override
+  String get turnOff => 'أوقفه';
+
+  @override
+  String get assistantOffline =>
+      'لا يمكن الوصول إلى الخادم. تحقق من الإنترنت ومن العنوان.';
+
+  @override
+  String get assistantWrongCode => 'لا يقبل الخادم رمز الدخول هذا.';
+
+  @override
+  String get assistantNotSetUp =>
+      'الخادم يعمل، لكن الذكاء الاصطناعي لا يسمح له بالدخول. على من يديره أن يتحقق من المفتاح.';
+
+  @override
+  String get assistantBusy => 'الذكاء الاصطناعي مشغول. حاول بعد دقيقة.';
+
+  @override
+  String get assistantTooMany =>
+      'هذا أقصى عدد من الأسئلة يسمح به الخادم. حاول لاحقًا.';
+
+  @override
+  String get assistantRefused =>
+      'لم يجب الذكاء الاصطناعي عن هذا. جرّب كلمات أخرى.';
+
+  @override
+  String get assistantUnusable =>
+      'أعطى الذكاء الاصطناعي جوابًا لا يمكن استعماله. حاول ثانية أو غيّر كلماتك.';
+
+  @override
+  String get wishLabel => 'ماذا تريد؟';
+
+  @override
+  String get wishExample => 'غرفة دافئة ومساحة أرضية أكبر';
+
+  @override
+  String get wishAsk => 'اسأل الذكاء الاصطناعي';
+
+  @override
+  String get wishAsking => 'الذكاء الاصطناعي يقرأ رغبتك';
+
+  @override
+  String get wishForget => 'انسَ هذه الرغبة';
+
+  @override
+  String get seeWhatIsSent => 'انظر ما الذي يُرسل';
+
+  @override
+  String get understood => 'ما فهمه الذكاء الاصطناعي';
+
+  @override
+  String get understoodNothing => 'لا شيء هنا يغيّر الترتيبات.';
+
+  @override
+  String countsMore(String names) {
+    return 'أهم من المعتاد: $names';
+  }
+
+  @override
+  String countsLess(String names) {
+    return 'أقل أهمية من المعتاد: $names';
+  }
+
+  @override
+  String wishStay(String item) {
+    return '$item: يبقى في مكانه';
+  }
+
+  @override
+  String wishAtWindow(String item) {
+    return '$item: عند نافذة';
+  }
+
+  @override
+  String wishAtCorner(String item) {
+    return '$item: في زاوية';
+  }
+
+  @override
+  String wishAtWall(String item) {
+    return '$item: بمحاذاة جدار';
+  }
+
+  @override
+  String wishAtMiddle(String item) {
+    return '$item: بعيدًا عن الجدران';
+  }
+
+  @override
+  String wishNotWindow(String item) {
+    return '$item: ليس عند نافذة';
+  }
+
+  @override
+  String wishNotCorner(String item) {
+    return '$item: ليس في زاوية';
+  }
+
+  @override
+  String wishNotWall(String item) {
+    return '$item: ليس بمحاذاة جدار';
+  }
+
+  @override
+  String wishNotMiddle(String item) {
+    return '$item: ليس في الوسط';
+  }
+
+  @override
+  String wishNear(String item, String other) {
+    return '$item: قريب من: $other';
+  }
+
+  @override
+  String wishApart(String item, String other) {
+    return '$item: بعيد عن: $other';
+  }
+
+  @override
+  String wishMissed(String wish) {
+    return '$wish. هذا الترتيب لا يحقق ذلك.';
+  }
+
+  @override
+  String get sayItSimply => 'قلها بكلمات بسيطة';
+
+  @override
+  String get sayingItSimply => 'الذكاء الاصطناعي يكتب';
+
+  @override
+  String get writtenByAi => 'كتبه الذكاء الاصطناعي. الأسباب الدقيقة في الأسفل.';
+
+  @override
+  String get problemWish => 'هذه الرغبات لا تطابق أثاث هذه الغرفة.';
 }

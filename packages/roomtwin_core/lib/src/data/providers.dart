@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../assistant/assistant.dart';
+import '../assistant/http_assistant.dart';
 import '../export/room_file.dart';
 import '../light/compass.dart';
 import '../rendering/scene_renderer.dart';
@@ -64,3 +66,18 @@ final projectProvider = StreamProvider.autoDispose.family(
 final preferencesProvider = StreamProvider(
   (ref) => ref.watch(preferencesRepositoryProvider).watch(),
 );
+
+/// Tests put their own in place of the server.
+final connectAssistantProvider = Provider<Assistant Function(AssistantAccess)>(
+  (ref) => HttpAssistant.new,
+);
+
+/// Null unless the user agreed. Nothing is ever sent without it.
+final assistantProvider = Provider<Assistant?>((ref) {
+  final preferences = ref.watch(preferencesProvider).value;
+  final access = preferences?.assistantAccess;
+  if (preferences == null || !preferences.agreedToAssistant || access == null) {
+    return null;
+  }
+  return ref.watch(connectAssistantProvider)(access);
+});

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/assistant/assistant_screen.dart';
 import '../features/export/export_screen.dart';
 import '../features/layouts/layouts_screen.dart';
 import '../features/new_room/new_room_screen.dart';
@@ -12,6 +13,7 @@ import '../features/settings/settings_screen.dart';
 abstract final class Routes {
   static const rooms = '/';
   static const settings = '/settings';
+  static const assistant = '/settings/assistant';
   static const newRoom = '/new';
   static const scan = '/scan';
   static String room(int id) => '/rooms/$id';
@@ -49,7 +51,16 @@ final routerProvider = Provider((ref) {
           ),
           GoRoute(path: 'new', builder: (_, _) => const NewRoomScreen()),
           GoRoute(path: 'scan', builder: (_, _) => const ScanScreen()),
-          GoRoute(path: 'settings', builder: (_, _) => const SettingsScreen()),
+          GoRoute(
+            path: 'settings',
+            builder: (_, _) => const SettingsScreen(),
+            routes: [
+              GoRoute(
+                path: 'assistant',
+                builder: (_, _) => const AssistantScreen(),
+              ),
+            ],
+          ),
         ],
       ),
     ],

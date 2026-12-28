@@ -2760,6 +2760,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try automatic scan'**
   String get tryAutomatic;
+
+  /// No description provided for @assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'AI assistant'**
+  String get assistant;
+
+  /// No description provided for @assistantIsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off. Everything in the app works without it.'**
+  String get assistantIsOff;
+
+  /// No description provided for @assistantIsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On. It turns your wishes into layouts.'**
+  String get assistantIsOn;
+
+  /// No description provided for @assistantIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Say in your own words what you would like, such as “cozy, with more floor space”. The AI turns that into settings. This phone still decides where everything stands.'**
+  String get assistantIntro;
+
+  /// No description provided for @sentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What leaves this phone'**
+  String get sentTitle;
+
+  /// No description provided for @sentWish.
+  ///
+  /// In en, this message translates to:
+  /// **'The words you type'**
+  String get sentWish;
+
+  /// No description provided for @sentRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'The length and width of the room, and how many doors and windows it has'**
+  String get sentRoom;
+
+  /// No description provided for @sentItems.
+  ///
+  /// In en, this message translates to:
+  /// **'The kind and size of each piece of furniture, whether it is locked, and whether it is at a window, at a wall, in a corner or in the middle'**
+  String get sentItems;
+
+  /// No description provided for @sentReasons.
+  ///
+  /// In en, this message translates to:
+  /// **'When you ask for simple words: the reasons shown for that layout'**
+  String get sentReasons;
+
+  /// No description provided for @notSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What never leaves it'**
+  String get notSentTitle;
+
+  /// No description provided for @notSentPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera pictures and scans'**
+  String get notSentPictures;
+
+  /// No description provided for @notSentNames.
+  ///
+  /// In en, this message translates to:
+  /// **'The names you gave to rooms and furniture'**
+  String get notSentNames;
+
+  /// No description provided for @notSentPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place, and the direction of the room'**
+  String get notSentPlace;
+
+  /// No description provided for @whoGetsItTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who gets it'**
+  String get whoGetsItTitle;
+
+  /// No description provided for @whoGetsIt.
+  ///
+  /// In en, this message translates to:
+  /// **'The server you enter below passes it on to Claude, an AI made by Anthropic. Anthropic keeps it for 30 days, and longer if a safety check flags it. Do not type anything private.'**
+  String get whoGetsIt;
+
+  /// No description provided for @serverAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get serverAddress;
+
+  /// No description provided for @accessCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Access code'**
+  String get accessCode;
+
+  /// No description provided for @serverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Both come from whoever runs the RoomTwin server.'**
+  String get serverHint;
+
+  /// No description provided for @addressWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an address that starts with https://'**
+  String get addressWrong;
+
+  /// No description provided for @accessCodeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the access code'**
+  String get accessCodeMissing;
+
+  /// No description provided for @agreeAndTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree and turn on'**
+  String get agreeAndTurnOn;
+
+  /// No description provided for @turnOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get turnOff;
+
+  /// No description provided for @assistantOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached. Check the internet connection and the address.'**
+  String get assistantOffline;
+
+  /// No description provided for @assistantWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The server does not accept this access code.'**
+  String get assistantWrongCode;
+
+  /// No description provided for @assistantNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'The server works, but the AI does not let it in. Whoever runs it needs to check its key.'**
+  String get assistantNotSetUp;
+
+  /// No description provided for @assistantBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is busy. Try again in a minute.'**
+  String get assistantBusy;
+
+  /// No description provided for @assistantTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'That is as many questions as the server allows. Try again later.'**
+  String get assistantTooMany;
+
+  /// No description provided for @assistantRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI did not answer this. Try other words.'**
+  String get assistantRefused;
+
+  /// No description provided for @assistantUnusable.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI gave an answer that cannot be used. Try again or use other words.'**
+  String get assistantUnusable;
+
+  /// No description provided for @wishLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like?'**
+  String get wishLabel;
+
+  /// No description provided for @wishExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Cozy, with more floor space'**
+  String get wishExample;
+
+  /// No description provided for @wishAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the AI'**
+  String get wishAsk;
+
+  /// No description provided for @wishAsking.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is reading your wish'**
+  String get wishAsking;
+
+  /// No description provided for @wishForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget this wish'**
+  String get wishForget;
+
+  /// No description provided for @seeWhatIsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'See what is sent'**
+  String get seeWhatIsSent;
+
+  /// No description provided for @understood.
+  ///
+  /// In en, this message translates to:
+  /// **'What the AI understood'**
+  String get understood;
+
+  /// No description provided for @understoodNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here changes the layouts.'**
+  String get understoodNothing;
+
+  /// No description provided for @countsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts more: {names}'**
+  String countsMore(String names);
+
+  /// No description provided for @countsLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts less: {names}'**
+  String countsLess(String names);
+
+  /// No description provided for @wishStay.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} stays where it is'**
+  String wishStay(String item);
+
+  /// No description provided for @wishAtWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} at a window'**
+  String wishAtWindow(String item);
+
+  /// No description provided for @wishAtCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} in a corner'**
+  String wishAtCorner(String item);
+
+  /// No description provided for @wishAtWall.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} against a wall'**
+  String wishAtWall(String item);
+
+  /// No description provided for @wishAtMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} away from the walls'**
+  String wishAtMiddle(String item);
+
+  /// No description provided for @wishNotWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} not at a window'**
+  String wishNotWindow(String item);
+
+  /// No description provided for @wishNotCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} not in a corner'**
+  String wishNotCorner(String item);
+
+  /// No description provided for @wishNotWall.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} not against a wall'**
+  String wishNotWall(String item);
+
+  /// No description provided for @wishNotMiddle.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} not in the middle'**
+  String wishNotMiddle(String item);
+
+  /// No description provided for @wishNear.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} close to: {other}'**
+  String wishNear(String item, String other);
+
+  /// No description provided for @wishApart.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} well away from: {other}'**
+  String wishApart(String item, String other);
+
+  /// No description provided for @wishMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'{wish}. This layout does not manage it.'**
+  String wishMissed(String wish);
+
+  /// No description provided for @sayItSimply.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it in simple words'**
+  String get sayItSimply;
+
+  /// No description provided for @sayingItSimply.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is writing'**
+  String get sayingItSimply;
+
+  /// No description provided for @writtenByAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Written by AI. The exact reasons are below.'**
+  String get writtenByAi;
+
+  /// No description provided for @problemWish.
+  ///
+  /// In en, this message translates to:
+  /// **'These wishes do not match the furniture in this room.'**
+  String get problemWish;
 }
 
 class _AppLocalizationsDelegate

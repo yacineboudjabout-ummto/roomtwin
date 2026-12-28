@@ -1098,5 +1098,164 @@
   "hintNewStart": "The phone lost its place. Point back at the first corners, or start again.",
   "hintRoomIsSafe": "The walls are measured and safe. The phone lost its place, so type the ceiling height, or point back at the corners.",
   "tipEdges": "Keep edges, furniture or corners in the picture. Plain walls and ceilings make the phone lose its place.",
-  "tryAutomatic": "Try automatic scan"
+  "tryAutomatic": "Try automatic scan",
+  "assistant": "AI assistant",
+  "assistantIsOff": "Off. Everything in the app works without it.",
+  "assistantIsOn": "On. It turns your wishes into layouts.",
+  "assistantIntro": "Say in your own words what you would like, such as “cozy, with more floor space”. The AI turns that into settings. This phone still decides where everything stands.",
+  "sentTitle": "What leaves this phone",
+  "sentWish": "The words you type",
+  "sentRoom": "The length and width of the room, and how many doors and windows it has",
+  "sentItems": "The kind and size of each piece of furniture, whether it is locked, and whether it is at a window, at a wall, in a corner or in the middle",
+  "sentReasons": "When you ask for simple words: the reasons shown for that layout",
+  "notSentTitle": "What never leaves it",
+  "notSentPictures": "Camera pictures and scans",
+  "notSentNames": "The names you gave to rooms and furniture",
+  "notSentPlace": "Your place, and the direction of the room",
+  "whoGetsItTitle": "Who gets it",
+  "whoGetsIt": "The server you enter below passes it on to Claude, an AI made by Anthropic. Anthropic keeps it for 30 days, and longer if a safety check flags it. Do not type anything private.",
+  "serverAddress": "Server address",
+  "accessCode": "Access code",
+  "serverHint": "Both come from whoever runs the RoomTwin server.",
+  "addressWrong": "Enter an address that starts with https://",
+  "accessCodeMissing": "Enter the access code",
+  "agreeAndTurnOn": "Agree and turn on",
+  "turnOff": "Turn off",
+  "assistantOffline": "The server cannot be reached. Check the internet connection and the address.",
+  "assistantWrongCode": "The server does not accept this access code.",
+  "assistantNotSetUp": "The server works, but the AI does not let it in. Whoever runs it needs to check its key.",
+  "assistantBusy": "The AI is busy. Try again in a minute.",
+  "assistantTooMany": "That is as many questions as the server allows. Try again later.",
+  "assistantRefused": "The AI did not answer this. Try other words.",
+  "assistantUnusable": "The AI gave an answer that cannot be used. Try again or use other words.",
+  "wishLabel": "What would you like?",
+  "wishExample": "Cozy, with more floor space",
+  "wishAsk": "Ask the AI",
+  "wishAsking": "The AI is reading your wish",
+  "wishForget": "Forget this wish",
+  "seeWhatIsSent": "See what is sent",
+  "understood": "What the AI understood",
+  "understoodNothing": "Nothing here changes the layouts.",
+  "countsMore": "Counts more: {names}",
+  "@countsMore": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "countsLess": "Counts less: {names}",
+  "@countsLess": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "wishStay": "{item} stays where it is",
+  "@wishStay": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "wishAtWindow": "{item} at a window",
+  "@wishAtWindow": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "wishAtCorner": "{item} in a corner",
+  "@wishAtCorner": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "wishAtWall": "{item} against a wall",
+  "@wishAtWall": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "wishAtMiddle": "{item} away from the walls",
+  "@wishAtMiddle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "wishNotWindow": "{item} not at a window",
+  "@wishNotWindow": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "wishNotCorner": "{item} not in a corner",
+  "@wishNotCorner": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "wishNotWall": "{item} not against a wall",
+  "@wishNotWall": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "wishNotMiddle": "{item} not in the middle",
+  "@wishNotMiddle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "wishNear": "{item} close to: {other}",
+  "@wishNear": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "wishApart": "{item} well away from: {other}",
+  "@wishApart": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "wishMissed": "{wish}. This layout does not manage it.",
+  "@wishMissed": {
+    "placeholders": {
+      "wish": {
+        "type": "String"
+      }
+    }
+  },
+  "sayItSimply": "Say it in simple words",
+  "sayingItSimply": "The AI is writing",
+  "writtenByAi": "Written by AI. The exact reasons are below.",
+  "problemWish": "These wishes do not match the furniture in this room."
 }

@@ -1586,4 +1586,208 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tryAutomatic => 'Try automatic scan';
+
+  @override
+  String get assistant => 'AI assistant';
+
+  @override
+  String get assistantIsOff => 'Off. Everything in the app works without it.';
+
+  @override
+  String get assistantIsOn => 'On. It turns your wishes into layouts.';
+
+  @override
+  String get assistantIntro =>
+      'Say in your own words what you would like, such as “cozy, with more floor space”. The AI turns that into settings. This phone still decides where everything stands.';
+
+  @override
+  String get sentTitle => 'What leaves this phone';
+
+  @override
+  String get sentWish => 'The words you type';
+
+  @override
+  String get sentRoom =>
+      'The length and width of the room, and how many doors and windows it has';
+
+  @override
+  String get sentItems =>
+      'The kind and size of each piece of furniture, whether it is locked, and whether it is at a window, at a wall, in a corner or in the middle';
+
+  @override
+  String get sentReasons =>
+      'When you ask for simple words: the reasons shown for that layout';
+
+  @override
+  String get notSentTitle => 'What never leaves it';
+
+  @override
+  String get notSentPictures => 'Camera pictures and scans';
+
+  @override
+  String get notSentNames => 'The names you gave to rooms and furniture';
+
+  @override
+  String get notSentPlace => 'Your place, and the direction of the room';
+
+  @override
+  String get whoGetsItTitle => 'Who gets it';
+
+  @override
+  String get whoGetsIt =>
+      'The server you enter below passes it on to Claude, an AI made by Anthropic. Anthropic keeps it for 30 days, and longer if a safety check flags it. Do not type anything private.';
+
+  @override
+  String get serverAddress => 'Server address';
+
+  @override
+  String get accessCode => 'Access code';
+
+  @override
+  String get serverHint => 'Both come from whoever runs the RoomTwin server.';
+
+  @override
+  String get addressWrong => 'Enter an address that starts with https://';
+
+  @override
+  String get accessCodeMissing => 'Enter the access code';
+
+  @override
+  String get agreeAndTurnOn => 'Agree and turn on';
+
+  @override
+  String get turnOff => 'Turn off';
+
+  @override
+  String get assistantOffline =>
+      'The server cannot be reached. Check the internet connection and the address.';
+
+  @override
+  String get assistantWrongCode =>
+      'The server does not accept this access code.';
+
+  @override
+  String get assistantNotSetUp =>
+      'The server works, but the AI does not let it in. Whoever runs it needs to check its key.';
+
+  @override
+  String get assistantBusy => 'The AI is busy. Try again in a minute.';
+
+  @override
+  String get assistantTooMany =>
+      'That is as many questions as the server allows. Try again later.';
+
+  @override
+  String get assistantRefused => 'The AI did not answer this. Try other words.';
+
+  @override
+  String get assistantUnusable =>
+      'The AI gave an answer that cannot be used. Try again or use other words.';
+
+  @override
+  String get wishLabel => 'What would you like?';
+
+  @override
+  String get wishExample => 'Cozy, with more floor space';
+
+  @override
+  String get wishAsk => 'Ask the AI';
+
+  @override
+  String get wishAsking => 'The AI is reading your wish';
+
+  @override
+  String get wishForget => 'Forget this wish';
+
+  @override
+  String get seeWhatIsSent => 'See what is sent';
+
+  @override
+  String get understood => 'What the AI understood';
+
+  @override
+  String get understoodNothing => 'Nothing here changes the layouts.';
+
+  @override
+  String countsMore(String names) {
+    return 'Counts more: $names';
+  }
+
+  @override
+  String countsLess(String names) {
+    return 'Counts less: $names';
+  }
+
+  @override
+  String wishStay(String item) {
+    return '$item stays where it is';
+  }
+
+  @override
+  String wishAtWindow(String item) {
+    return '$item at a window';
+  }
+
+  @override
+  String wishAtCorner(String item) {
+    return '$item in a corner';
+  }
+
+  @override
+  String wishAtWall(String item) {
+    return '$item against a wall';
+  }
+
+  @override
+  String wishAtMiddle(String item) {
+    return '$item away from the walls';
+  }
+
+  @override
+  String wishNotWindow(String item) {
+    return '$item not at a window';
+  }
+
+  @override
+  String wishNotCorner(String item) {
+    return '$item not in a corner';
+  }
+
+  @override
+  String wishNotWall(String item) {
+    return '$item not against a wall';
+  }
+
+  @override
+  String wishNotMiddle(String item) {
+    return '$item not in the middle';
+  }
+
+  @override
+  String wishNear(String item, String other) {
+    return '$item close to: $other';
+  }
+
+  @override
+  String wishApart(String item, String other) {
+    return '$item well away from: $other';
+  }
+
+  @override
+  String wishMissed(String wish) {
+    return '$wish. This layout does not manage it.';
+  }
+
+  @override
+  String get sayItSimply => 'Say it in simple words';
+
+  @override
+  String get sayingItSimply => 'The AI is writing';
+
+  @override
+  String get writtenByAi => 'Written by AI. The exact reasons are below.';
+
+  @override
+  String get problemWish =>
+      'These wishes do not match the furniture in this room.';
 }

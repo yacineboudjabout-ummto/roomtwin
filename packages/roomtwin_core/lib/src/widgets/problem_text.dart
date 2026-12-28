@@ -23,4 +23,5 @@ String problemText(AppLocalizations l10n, EngineProblem problem) =>
       EngineProblem.lookHigher => l10n.autoLookHigher,
       EngineProblem.noSuchPlace => l10n.problemNoSuchPlace,
       EngineProblem.wallsNotClosed => l10n.problemWallsNotClosed,
+      EngineProblem.wrongWish => l10n.problemWish,
     };

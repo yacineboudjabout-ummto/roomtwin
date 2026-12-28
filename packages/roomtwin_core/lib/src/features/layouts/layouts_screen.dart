@@ -16,6 +16,7 @@ import '../../engine/room_engine.dart';
 import '../../furniture/catalog.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../model/design.dart';
+import '../../model/item.dart';
 import '../../plan/plan_view.dart';
 import '../../routing/router.dart';
 import '../../theme/tokens.dart';
@@ -24,6 +25,8 @@ import '../../widgets/measure_text.dart';
 import '../../widgets/message_view.dart';
 import '../../widgets/problem_text.dart';
 import '../../widgets/run_and_report.dart';
+import '../assistant/friendly_words.dart';
+import '../assistant/wish_part.dart';
 import '../room/sheets.dart';
 import 'layout_providers.dart';
 import 'layout_texts.dart';
@@ -239,6 +242,15 @@ class _LayoutsScreenState extends ConsumerState<LayoutsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  WishPart(
+                    projectId: widget.projectId,
+                    design: design,
+                    spots: now.report.spots,
+                    granted: suggested.contains(chosen.judged)
+                        ? chosen.judged.report.granted
+                        : null,
+                    onWishes: _follow,
+                  ),
                   _searchPart(design, search),
                   const SizedBox(height: Gap.m),
                   _actions(design, chosen),
@@ -253,6 +265,11 @@ class _LayoutsScreenState extends ConsumerState<LayoutsScreen> {
         ),
       ),
     );
+  }
+
+  void _follow(EngineWishes? wishes) {
+    setState(() => _chosen = null);
+    _searcher.searchFor(wishes);
   }
 
   static List<EngineFit> _fitsOf(Design design) => [
@@ -604,23 +621,38 @@ class _Reasons extends ConsumerWidget {
     final l10n = format.l10n;
     final report = layout.report;
     final tokens = RoomTwinTokens.of(context);
-    final told = reasons(
-      format,
-      now,
-      items: layout.items,
-      changes: report.changes,
-      spots: report.spots,
-    );
     final solved = before.report.broken.length - report.broken.length;
-    final better = [
-      if (solved > 0) l10n.solvedProblems(solved),
-      for (final reason in told)
-        if (reason.isBetter) reason.text,
+    (List<String>, List<String>) tell(Design now, List<Item> items) {
+      final told = reasons(
+        format,
+        now,
+        items: items,
+        changes: report.changes,
+        spots: report.spots,
+      );
+      final better = [
+        if (solved > 0) l10n.solvedProblems(solved),
+        for (final reason in told)
+          if (reason.isBetter) reason.text,
+      ];
+      final worse = [
+        for (final reason in told)
+          if (!reason.isBetter) reason.text,
+      ];
+      return (
+        better.take(_mostLines).toList(),
+        worse.take(_mostLines).toList(),
+      );
+    }
+
+    final (better, worse) = tell(now, layout.items);
+    List<Item> nameless(List<Item> items) => [
+      for (final item in items) item.withoutName(),
     ];
-    final worse = [
-      for (final reason in told)
-        if (!reason.isBetter) reason.text,
-    ];
+    final (betterSent, worseSent) = tell(
+      now.copyWith(items: nameless(now.items)),
+      nameless(layout.items),
+    );
     final problems = [
       for (final broken in report.broken)
         brokenText(l10n, layout.items, broken),
@@ -641,20 +673,9 @@ class _Reasons extends ConsumerWidget {
           Icons.error_outline,
           tokens.redline,
         ),
-        _group(
-          context,
-          l10n.better,
-          better.take(_mostLines).toList(),
-          Icons.add,
-          tokens.action,
-        ),
-        _group(
-          context,
-          l10n.worse,
-          worse.take(_mostLines).toList(),
-          Icons.remove,
-          tokens.pencil,
-        ),
+        FriendlyWords(better: betterSent, worse: worseSent),
+        _group(context, l10n.better, better, Icons.add, tokens.action),
+        _group(context, l10n.worse, worse, Icons.remove, tokens.pencil),
       ],
     );
   }

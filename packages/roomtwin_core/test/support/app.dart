@@ -11,6 +11,7 @@ import 'package:roomtwin_core/src/features/scan/scan_controller.dart';
 import 'package:roomtwin_core/src/model/room.dart';
 import 'package:roomtwin_core/src/plan/plan_view.dart';
 
+import 'fake_assistant.dart';
 import 'fake_outlet.dart';
 import 'fake_renderer.dart';
 import 'fake_scanner.dart';
@@ -26,6 +27,7 @@ Future<AppDatabase> pumpApp(
   FindRoom? findRoom,
   Compass? compass,
   FileOutlet? outlet,
+  FakeAssistant? assistant,
   Future<void> Function(AppDatabase db)? fill,
 }) async {
   final db = AppDatabase(
@@ -61,6 +63,12 @@ Future<AppDatabase> pumpApp(
         ),
         fileOutletProvider.overrideWithValue(outlet ?? FakeOutlet()),
         roomScannerProvider.overrideWithValue(scanner ?? FakeScanner()),
+        // Whoever has not agreed must never get here.
+        connectAssistantProvider.overrideWithValue(
+          (access) => assistant == null
+              ? throw StateError('the assistant is off')
+              : (assistant..access = access),
+        ),
         todayProvider.overrideWithValue(DateTime(2026, 12, 28)),
         if (compass != null) compassProvider.overrideWithValue(compass),
         if (findRoom != null) findRoomProvider.overrideWithValue(findRoom),
