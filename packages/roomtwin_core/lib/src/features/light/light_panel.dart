@@ -8,6 +8,7 @@ import '../../light/compass.dart';
 import '../../light/room_day.dart';
 import '../../model/design.dart';
 import '../../theme/tokens.dart';
+import '../../units/digits.dart';
 import 'light_texts.dart';
 
 /// Moves through the day in 3D, or asks where the room is.
@@ -99,7 +100,9 @@ class LightPanel extends StatelessWidget {
               style: _link,
               onPressed: () => _pickDay(context),
               child: Text(
-                MaterialLocalizations.of(context).formatMediumDate(day.day),
+                withSameDigits(
+                  MaterialLocalizations.of(context).formatMediumDate(day.day),
+                ),
               ),
             ),
             TextButton(

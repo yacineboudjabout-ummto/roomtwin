@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../light/room_day.dart';
+import '../../units/digits.dart';
 
 double degrees(double radians) => radians * 180 / math.pi;
 
@@ -25,8 +26,10 @@ String directionName(AppLocalizations l10n, double degrees) {
 /// The time on the clock of the room, the way the user writes times.
 String clockText(BuildContext context, RoomDay day, int minutes) {
   final (:hour, :minute) = day.clock.shown(day.day, minutes);
-  return MaterialLocalizations.of(context).formatTimeOfDay(
-    TimeOfDay(hour: hour, minute: minute),
-    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+  return withSameDigits(
+    MaterialLocalizations.of(context).formatTimeOfDay(
+      TimeOfDay(hour: hour, minute: minute),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    ),
   );
 }

@@ -10,11 +10,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_file_dialog: 3.3.8
   material_ui: 1.14.0
   room_scanner:
     path: ../packages/room_scanner
   roomtwin_core:
     path: ../packages/roomtwin_core
+  share_plus: 13.3.1
   thermion_dart: 0.8.0
   thermion_flutter: 0.8.0
   vector_math: 2.4.4

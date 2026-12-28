@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart' hide View;
 import 'package:roomtwin_core/roomtwin_core.dart';
@@ -213,6 +215,29 @@ class ThermionSceneRenderer implements SceneRenderer {
     _quality = quality;
     await _viewer.setBloom(quality == SceneQuality.full, 0.06);
     await _setShadows();
+  }
+
+  @override
+  Future<ui.Image> capture() async {
+    final view = _viewer.view;
+    final app = FilamentApp.instance!;
+    final surface = app.renderManager.getAttachedSwapChains(view).firstOrNull;
+    if (surface == null) throw Exception('the 3D view is not on screen');
+    final size = await view.getViewport();
+    final [(_, pixels)] = await app.capture(
+      surface,
+      view: view,
+      pixelDataType: PixelDataType.UBYTE,
+    );
+    final done = Completer<ui.Image>();
+    ui.decodeImageFromPixels(
+      pixels,
+      size.width,
+      size.height,
+      ui.PixelFormat.rgba8888,
+      done.complete,
+    );
+    return done.future;
   }
 
   @override

@@ -424,5 +424,18 @@
   "pageOf": "صفحة {page} من {count}",
   "widthByHeight": "{width} × {height}",
   "aboveFloor": "على ارتفاع {height} من الأرض",
-  "saveView": "حفظ هذا المنظر"
+  "saveView": "حفظ هذا المنظر",
+  "move": "تحريك",
+  "moveDone": "تم",
+  "moveStep": "كل ضغطة تحركه {length}، ويلتصق بالجدران والأثاث القريب.",
+  "moveLeft": "حرك يسارًا",
+  "moveRight": "حرك يمينًا",
+  "moveUp": "حرك إلى أعلى المخطط",
+  "moveDown": "حرك إلى أسفل المخطط",
+  "moveAway": "أبعده عنك",
+  "moveCloser": "قربه منك",
+  "viewLeft": "أدر المنظر يسارًا",
+  "viewRight": "أدر المنظر يمينًا",
+  "viewCloser": "اقترب",
+  "viewFurther": "ابتعد"
 }

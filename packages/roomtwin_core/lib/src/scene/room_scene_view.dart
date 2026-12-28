@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,10 +66,11 @@ class RoomSceneView extends ConsumerStatefulWidget {
   final bool active;
 
   @override
-  ConsumerState<RoomSceneView> createState() => _RoomSceneViewState();
+  ConsumerState<RoomSceneView> createState() => RoomSceneViewState();
 }
 
-class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
+/// Public for [capture].
+class RoomSceneViewState extends ConsumerState<RoomSceneView> {
   SceneRenderer? _renderer;
   bool _failed = false;
 
@@ -129,6 +131,27 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
       _report(error, stack);
       if (mounted) setState(() => _failed = true);
     }
+  }
+
+  /// A picture of the view, after everything asked for so far is drawn. Null
+  /// when there is no view. The caller disposes of it.
+  Future<ui.Image?> capture() async {
+    final renderer = _renderer;
+    if (renderer == null || _failed) return null;
+    await _work;
+    return mounted ? renderer.capture() : null;
+  }
+
+  /// See [OrbitCamera.quarterTurns].
+  int get quarterTurns => _camera?.quarterTurns ?? 0;
+
+  /// Walks around or closer in one step, for those who cannot drag.
+  void _step(OrbitCamera Function(OrbitCamera camera) change) {
+    final camera = _camera;
+    if (camera == null) return;
+    _cameraMoved = true;
+    _camera = change(camera);
+    _moveCamera();
   }
 
   void _report(Object error, StackTrace stack) => FlutterError.reportError(
@@ -473,26 +496,28 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
   }
 
   @override
-  void didUpdateWidget(RoomSceneView old) {
-    super.didUpdateWidget(old);
-    if (old.room != widget.room) {
+  void didUpdateWidget(RoomSceneView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.room != widget.room) {
       _showRoom();
       if (!_cameraMoved && !_size.isEmpty) {
         _camera = OrbitCamera.fit(widget.room, _size);
         _moveCamera();
       }
     }
-    if (old.design != widget.design ||
-        old.selectedItem != widget.selectedItem ||
-        old.hasConflict != widget.hasConflict) {
+    if (oldWidget.design != widget.design ||
+        oldWidget.selectedItem != widget.selectedItem ||
+        oldWidget.hasConflict != widget.hasConflict) {
       _showItems();
     }
-    if (old.moment != widget.moment) {
-      old.moment.removeListener(_showLight);
+    if (oldWidget.moment != widget.moment) {
+      oldWidget.moment.removeListener(_showLight);
       widget.moment.addListener(_showLight);
     }
-    if (old.day != widget.day || old.room != widget.room) _showLight();
-    if (old.active != widget.active) _setActive();
+    if (oldWidget.day != widget.day || oldWidget.room != widget.room) {
+      _showLight();
+    }
+    if (oldWidget.active != widget.active) _setActive();
   }
 
   @override
@@ -539,7 +564,7 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
           _camera ??= OrbitCamera.fit(widget.room, _size);
         }
         final renderer = _renderer;
-        return Semantics(
+        final view = Semantics(
           label: l10n.sceneDescription,
           child: Listener(
             onPointerDown: (event) => _down = event.localPosition,
@@ -557,7 +582,74 @@ class _RoomSceneViewState extends ConsumerState<RoomSceneView> {
             ),
           ),
         );
+        if (renderer == null) return view;
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            view,
+            Padding(
+              padding: const EdgeInsets.all(Gap.s),
+              child: Align(
+                alignment: AlignmentDirectional.topEnd,
+                child: _ViewButtons(onStep: _step),
+              ),
+            ),
+          ],
+        );
       },
+    );
+  }
+}
+
+/// Looks around with taps.
+class _ViewButtons extends StatelessWidget {
+  const _ViewButtons({required this.onStep});
+
+  final void Function(OrbitCamera Function(OrbitCamera camera) change) onStep;
+
+  static const _turn = math.pi / 6;
+  static const _zoom = 1.25;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tokens = RoomTwinTokens.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tokens.sheet,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      // Takes a second column where there is little height.
+      child: Wrap(
+        direction: Axis.vertical,
+        children: [
+          for (final (icon, label, change) in [
+            // The room seems to turn the other way than the viewer walks.
+            (
+              Icons.rotate_left,
+              l10n.viewLeft,
+              (OrbitCamera c) => c.orbited(-_turn, 0),
+            ),
+            (
+              Icons.rotate_right,
+              l10n.viewRight,
+              (OrbitCamera c) => c.orbited(_turn, 0),
+            ),
+            (Icons.add, l10n.viewCloser, (OrbitCamera c) => c.zoomed(_zoom)),
+            (
+              Icons.remove,
+              l10n.viewFurther,
+              (OrbitCamera c) => c.zoomed(1 / _zoom),
+            ),
+          ])
+            IconButton(
+              tooltip: label,
+              icon: Icon(icon),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              onPressed: () => onStep(change),
+            ),
+        ],
+      ),
     );
   }
 }

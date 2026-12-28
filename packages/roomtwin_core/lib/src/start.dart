@@ -7,6 +7,7 @@ import 'app.dart';
 import 'data/app_database.dart';
 import 'data/providers.dart';
 import 'engine/room_engine.dart';
+import 'export/room_file.dart';
 import 'features/startup/startup_failure_app.dart';
 import 'light/compass.dart';
 import 'rendering/scene_renderer.dart';
@@ -17,6 +18,7 @@ Future<void> startRoomTwin({
   required CreateSceneRenderer createRenderer,
   required RoomScanner scanner,
   required Compass compass,
+  required FileOutlet outlet,
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(_fontLicense);
@@ -37,6 +39,7 @@ Future<void> startRoomTwin({
         createSceneRendererProvider.overrideWithValue(createRenderer),
         roomScannerProvider.overrideWithValue(scanner),
         compassProvider.overrideWithValue(compass),
+        fileOutletProvider.overrideWithValue(outlet),
         databaseProvider.overrideWith((ref) {
           final db = AppDatabase.onDevice();
           ref.onDispose(db.close);

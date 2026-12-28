@@ -68,6 +68,10 @@ class OrbitCamera {
   /// What is to the right on screen, along the floor.
   Vector3 get right => Vector3(math.cos(yaw), 0, -math.sin(yaw));
 
+  /// How often the viewer has walked a quarter around the room, from 0 to 3.
+  /// At 0 the plan and the view have the same left and right.
+  int get quarterTurns => (yaw / (math.pi / 2)).round() % 4;
+
   Vector3 get _forward => (target - eye).normalized();
 
   /// Direction from the eye through a point of the view.

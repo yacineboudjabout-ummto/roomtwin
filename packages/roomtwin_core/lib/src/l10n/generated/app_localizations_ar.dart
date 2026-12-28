@@ -1523,4 +1523,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saveView => 'حفظ هذا المنظر';
+
+  @override
+  String get move => 'تحريك';
+
+  @override
+  String get moveDone => 'تم';
+
+  @override
+  String moveStep(String length) {
+    return 'كل ضغطة تحركه $length، ويلتصق بالجدران والأثاث القريب.';
+  }
+
+  @override
+  String get moveLeft => 'حرك يسارًا';
+
+  @override
+  String get moveRight => 'حرك يمينًا';
+
+  @override
+  String get moveUp => 'حرك إلى أعلى المخطط';
+
+  @override
+  String get moveDown => 'حرك إلى أسفل المخطط';
+
+  @override
+  String get moveAway => 'أبعده عنك';
+
+  @override
+  String get moveCloser => 'قربه منك';
+
+  @override
+  String get viewLeft => 'أدر المنظر يسارًا';
+
+  @override
+  String get viewRight => 'أدر المنظر يمينًا';
+
+  @override
+  String get viewCloser => 'اقترب';
+
+  @override
+  String get viewFurther => 'ابتعد';
 }

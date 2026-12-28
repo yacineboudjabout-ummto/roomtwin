@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/preferences_repository.dart';
 import '../../data/providers.dart';
 import '../../editor/room_editor.dart';
 import '../../engine/furniture_engine.dart';
@@ -32,6 +33,7 @@ import '../../widgets/measure_text.dart';
 import '../../widgets/message_view.dart';
 import '../../widgets/problem_text.dart';
 import '../../widgets/run_and_report.dart';
+import '../export/view_picture_sheet.dart';
 import '../light/direction_sheet.dart';
 import '../light/lamp_sheet.dart';
 import '../light/light_panel.dart';
@@ -44,7 +46,7 @@ import 'sheets.dart';
 
 enum _RoomMode { plan, scene, list }
 
-enum _MenuAction { layouts, rename, delete }
+enum _MenuAction { layouts, export, rename, delete }
 
 /// One room as a plan, in 3D, and as a list. All three edit the same room.
 class RoomScreen extends ConsumerStatefulWidget {
@@ -62,6 +64,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
 
   /// The 3D engine starts the first time it is needed, then stays ready.
   bool _sceneOpened = false;
+  final _scene = GlobalKey<RoomSceneViewState>();
   bool _dragging = false;
   PlanTarget? _selected;
 
@@ -231,6 +234,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
     ),
     // Clockwise, the way people turn things on a table.
     rotate: () => _applyDesignAndTell((d) => turnItem(d, index, -1)),
+    move: (right, down) => _nudge(index, right, down),
     toggleLock: () =>
         _changeItem(index, (item) => item.copyWith(locked: !item.locked)),
     duplicate: () async {
@@ -245,6 +249,33 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
         ? null
         : () => _changeLight(design, index),
   );
+
+  /// Moves an item one step without dragging. Half a step is close enough to
+  /// click onto something, so the next step always gets away from it.
+  Future<void> _nudge(int index, int right, int down) {
+    final unit =
+        (ref.read(preferencesProvider).value ?? const Preferences()).unit;
+    final step = moveStep(unit);
+    final turns = _mode == _RoomMode.scene
+        ? _scene.currentState?.quarterTurns ?? 0
+        : 0;
+    final (x, z) = switch (turns) {
+      1 => (down, -right),
+      2 => (-right, -down),
+      3 => (-down, right),
+      _ => (right, down),
+    };
+    return _applyDesignAndTell((design) {
+      final item = design.items[index];
+      return placeItem(
+        design,
+        index,
+        item.x + x * step,
+        item.z + z * step,
+        tolerance: step * 0.49,
+      ).design;
+    });
+  }
 
   /// The same panel as in the dock, for the list.
   Future<void> _openItem(int index) => showFormSheet(
@@ -273,6 +304,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
           actions: ItemActions(
             editSize: actions.editSize,
             rotate: actions.rotate,
+            move: actions.move,
             toggleLock: actions.toggleLock,
             duplicate: () => closeAnd(actions.duplicate),
             remove: () => closeAnd(actions.remove),
@@ -567,6 +599,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
               tooltip: l10n.more,
               onSelected: (action) => unawaited(switch (action) {
                 _MenuAction.layouts => Future.sync(_openLayouts),
+                _MenuAction.export => Future.sync(_openExport),
                 _MenuAction.rename => _rename(name),
                 _MenuAction.delete => _confirmDelete(name),
               }),
@@ -574,6 +607,10 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
                 PopupMenuItem(
                   value: _MenuAction.layouts,
                   child: Text(l10n.layouts),
+                ),
+                PopupMenuItem(
+                  value: _MenuAction.export,
+                  child: Text(l10n.export),
                 ),
                 // The sample is named by the app, in every language.
                 if (project?.isSample == false)
@@ -591,7 +628,10 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
         ],
       ),
       body: switch (editor) {
-        AsyncData(value: final state?) => _body(_held?.now ?? state.design),
+        AsyncData(value: final state?) => _body(
+          _held?.now ?? state.design,
+          name,
+        ),
         AsyncData() => MessageView(
           title: l10n.roomMissing,
           actionLabel: l10n.backToRooms,
@@ -607,7 +647,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
     );
   }
 
-  Widget _body(Design design) {
+  Widget _body(Design design, String name) {
     final l10n = AppLocalizations.of(context);
     final room = design.room;
     final OutlineReport report;
@@ -630,7 +670,15 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
     };
     final format = MeasureFormat.watch(context, ref);
     final day = _dayOf(room);
-    return Column(
+    final screen = MediaQuery.sizeOf(context);
+    // Below the plan, the buttons would leave nothing of it on a phone held
+    // sideways.
+    final isBeside = screen.width > screen.height;
+    return Flex(
+      direction: isBeside ? Axis.horizontal : Axis.vertical,
+      crossAxisAlignment: isBeside
+          ? CrossAxisAlignment.stretch
+          : CrossAxisAlignment.center,
       children: [
         Expanded(
           child: IndexedStack(
@@ -650,6 +698,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
               ),
               if (_sceneOpened)
                 RoomSceneView(
+                  key: _scene,
                   design: design,
                   day: day,
                   moment: _moment!,
@@ -690,23 +739,34 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
             duration: MediaQuery.disableAnimationsOf(context)
                 ? Duration.zero
                 : const Duration(milliseconds: 150),
-            child: _dock(design, report, fits),
+            child: _dock(design, report, fits, name, isBeside: isBeside),
           ),
         ),
       ],
     );
   }
 
-  Widget _dock(Design design, OutlineReport report, List<EngineFit> fits) {
+  Widget _dock(
+    Design design,
+    OutlineReport report,
+    List<EngineFit> fits,
+    String name, {
+    required bool isBeside,
+  }) {
     final l10n = AppLocalizations.of(context);
+    final screen = MediaQuery.sizeOf(context);
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.45,
-      ),
+      constraints: isBeside
+          ? BoxConstraints.tightFor(width: math.min(screen.width * 0.45, 380))
+          : BoxConstraints(maxHeight: screen.height * 0.45),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: RoomTwinTokens.of(context).sheet,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+          borderRadius: isBeside
+              ? const BorderRadiusDirectional.only(
+                  topStart: Radius.circular(18),
+                )
+              : const BorderRadius.vertical(top: Radius.circular(18)),
         ),
         child: SafeArea(
           top: false,
@@ -715,7 +775,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _dockContent(design, report, fits),
+                _dockContent(design, report, fits, name),
                 const SizedBox(height: Gap.l),
                 ChoiceRow(
                   selected: _mode,
@@ -745,6 +805,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
     Design design,
     OutlineReport report,
     List<EngineFit> fits,
+    String name,
   ) {
     final l10n = AppLocalizations.of(context);
     final room = design.room;
@@ -758,7 +819,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
     };
     switch (selected) {
       case null when _mode == _RoomMode.scene:
-        return _sceneDock(design);
+        return _sceneDock(design, name);
       case null:
         return _DockPart(
           label: l10n.floorArea,
@@ -791,6 +852,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
           glare: _glareWords(design, index),
           actions: _itemActions(design, index),
           isDragging: _held != null,
+          isIn3d: _mode == _RoomMode.scene,
         );
       case WallTarget(index: final wall):
         final length = report.walls[wall];
@@ -837,7 +899,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
     }
   }
 
-  Widget _sceneDock(Design design) {
+  Widget _sceneDock(Design design, String name) {
     final l10n = AppLocalizations.of(context);
     final day = _dayOf(design.room);
     return Column(
@@ -858,9 +920,19 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
         const SizedBox(height: Gap.s),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: OutlinedButton(
-            onPressed: () => unawaited(_chooseItem()),
-            child: Text(l10n.addItem),
+          child: Wrap(
+            spacing: Gap.s,
+            runSpacing: Gap.s,
+            children: [
+              OutlinedButton(
+                onPressed: () => unawaited(_chooseItem()),
+                child: Text(l10n.addItem),
+              ),
+              OutlinedButton(
+                onPressed: () => unawaited(_saveView(name)),
+                child: Text(l10n.saveView),
+              ),
+            ],
           ),
         ),
       ],
@@ -871,6 +943,32 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
   void _openLayouts() {
     setState(() => _selected = null);
     context.go(Routes.layouts(widget.projectId));
+  }
+
+  void _openExport() {
+    setState(() => _selected = null);
+    context.go(Routes.export(widget.projectId));
+  }
+
+  /// Takes a picture of the 3D view as it is now.
+  Future<void> _saveView(String name) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      final image = await _scene.currentState?.capture();
+      if (image == null) return _tell(l10n.exportFailed);
+      if (!mounted) return image.dispose();
+      await showViewPictureSheet(context, image: image, room: name);
+    } on Exception catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'roomtwin_core',
+          context: ErrorDescription('while taking a picture of the 3D view'),
+        ),
+      );
+      _tell(l10n.exportFailed);
+    }
   }
 
   Future<void> _rename(String name) => showNameSheet(

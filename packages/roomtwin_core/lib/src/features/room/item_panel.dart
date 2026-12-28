@@ -9,7 +9,14 @@ import '../../furniture/fit_text.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../model/design.dart';
 import '../../theme/tokens.dart';
+import '../../units/display_measure.dart';
 import '../../widgets/measure_text.dart';
+
+/// How far one press moves furniture, in metres.
+double moveStep(LengthUnit unit) => switch (unit) {
+  LengthUnit.centimetres => 0.05,
+  LengthUnit.inches => 2 * 0.0254,
+};
 
 /// What can be done with an item.
 class ItemActions {
@@ -19,6 +26,7 @@ class ItemActions {
     required this.toggleLock,
     required this.duplicate,
     required this.remove,
+    required this.move,
     this.changeLight,
   });
 
@@ -27,6 +35,9 @@ class ItemActions {
   final Future<void> Function() toggleLock;
   final Future<void> Function() duplicate;
   final Future<void> Function() remove;
+
+  /// Moves it one step, as seen by the user: right and down count up.
+  final Future<void> Function(int right, int down) move;
 
   /// Null for things that are no lamps.
   final Future<void> Function()? changeLight;
@@ -107,7 +118,7 @@ List<String> itemWarnings(
 ];
 
 /// Everything about one item: does it fit, does it get in, and what to do.
-class ItemPanel extends ConsumerWidget {
+class ItemPanel extends ConsumerStatefulWidget {
   const ItemPanel({
     required this.design,
     required this.index,
@@ -117,6 +128,7 @@ class ItemPanel extends ConsumerWidget {
     this.glare = const [],
     super.key,
     this.isDragging = false,
+    this.isIn3d = false,
   });
 
   final Design design;
@@ -131,8 +143,26 @@ class ItemPanel extends ConsumerWidget {
   /// Shows only the answer. The buttons keep their space, so nothing jumps.
   final bool isDragging;
 
+  /// Then there is no up and down, but further away and closer.
+  final bool isIn3d;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ItemPanel> createState() => _ItemPanelState();
+}
+
+class _ItemPanelState extends ConsumerState<ItemPanel> {
+  bool _isMoving = false;
+
+  @override
+  void didUpdateWidget(ItemPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.index != widget.index) _isMoving = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ItemPanel(:design, :index, :fit, :glare, :actions, :isDragging) =
+        widget;
     final l10n = AppLocalizations.of(context);
     final format = MeasureFormat.watch(context, ref);
     final text = Theme.of(context).textTheme;
@@ -181,12 +211,14 @@ class ItemPanel extends ConsumerWidget {
             maintainSize: true,
             maintainAnimation: true,
             maintainState: true,
-            child: _buttons(
-              l10n,
-              isLocked: item.locked,
-              wall: wall,
-              changeLight: changeLight,
-            ),
+            child: _isMoving && !item.locked
+                ? _movePad(l10n, format)
+                : _buttons(
+                    l10n,
+                    isLocked: item.locked,
+                    wall: wall,
+                    changeLight: changeLight,
+                  ),
           ),
         ),
       ],
@@ -194,7 +226,7 @@ class ItemPanel extends ConsumerWidget {
   }
 
   String _delivery(AppLocalizations l10n, MeasureFormat format) {
-    final report = checkDelivery(design, index);
+    final report = checkDelivery(widget.design, widget.index);
     if (report == null) return l10n.deliveryNoDoor;
     final space = format.length(report.margin.abs(), report.uncertainty).value;
     final answer = switch (report.verdict) {
@@ -204,6 +236,63 @@ class ItemPanel extends ConsumerWidget {
       EngineVerdict.tooBig => l10n.deliveryNo(space),
     };
     return '$answer ${l10n.deliveryEstimate}';
+  }
+
+  /// For everyone who cannot drag, or wants to be exact.
+  Widget _movePad(AppLocalizations l10n, MeasureFormat format) {
+    Widget arrow(IconData icon, String label, int right, int down) =>
+        IconButton.outlined(
+          tooltip: label,
+          icon: Icon(icon),
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          onPressed: () => unawaited(widget.actions.move(right, down)),
+        );
+    final in3d = widget.isIn3d;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.moveStep(format.length(moveStep(format.unit), 0).value),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: Gap.s),
+        Wrap(
+          spacing: Gap.l,
+          runSpacing: Gap.s,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            // Left is left in every language.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: Gap.s,
+                children: [
+                  arrow(Icons.arrow_back, l10n.moveLeft, -1, 0),
+                  arrow(
+                    Icons.arrow_upward,
+                    in3d ? l10n.moveAway : l10n.moveUp,
+                    0,
+                    -1,
+                  ),
+                  arrow(
+                    Icons.arrow_downward,
+                    in3d ? l10n.moveCloser : l10n.moveDown,
+                    0,
+                    1,
+                  ),
+                  arrow(Icons.arrow_forward, l10n.moveRight, 1, 0),
+                ],
+              ),
+            ),
+            FilledButton(
+              onPressed: () => setState(() => _isMoving = false),
+              child: Text(l10n.moveDone),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 
   Widget _buttons(
@@ -217,21 +306,24 @@ class ItemPanel extends ConsumerWidget {
     children: [
       if (wall != null)
         FilledButton(
-          onPressed: () => unawaited(onMeasureWall(wall)),
+          onPressed: () => unawaited(widget.onMeasureWall(wall)),
           child: Text(l10n.measureWall(wall + 1)),
         )
       else
         FilledButton(
-          onPressed: () => unawaited(actions.editSize()),
+          onPressed: () => unawaited(widget.actions.editSize()),
           child: Text(l10n.editSize),
         ),
       for (final (label, action) in [
         if (changeLight != null) (l10n.changeLight, changeLight),
-        if (wall != null) (l10n.editSize, actions.editSize),
-        if (!isLocked) (l10n.rotate, actions.rotate),
-        (isLocked ? l10n.unlock : l10n.lock, actions.toggleLock),
-        (l10n.duplicate, actions.duplicate),
-        (l10n.remove, actions.remove),
+        if (wall != null) (l10n.editSize, widget.actions.editSize),
+        if (!isLocked) ...[
+          (l10n.move, () async => setState(() => _isMoving = true)),
+          (l10n.rotate, widget.actions.rotate),
+        ],
+        (isLocked ? l10n.unlock : l10n.lock, widget.actions.toggleLock),
+        (l10n.duplicate, widget.actions.duplicate),
+        (l10n.remove, widget.actions.remove),
       ])
         OutlinedButton(
           onPressed: () => unawaited(action()),

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../export/room_file.dart';
 import '../light/compass.dart';
 import '../rendering/scene_renderer.dart';
 import '../scanning/room_scanner.dart';
@@ -22,6 +23,14 @@ final createSceneRendererProvider = Provider<CreateSceneRenderer>(
 final roomScannerProvider = Provider<RoomScanner>(
   (ref) => throw StateError('roomScannerProvider was not set at startup'),
 );
+
+/// Set at startup. This package does not know how phones store or share files.
+final fileOutletProvider = Provider<FileOutlet>(
+  (ref) => throw StateError('fileOutletProvider was not set at startup'),
+);
+
+/// What day it is. Tests set their own.
+final todayProvider = Provider.autoDispose((ref) => DateTime.now());
 
 /// Set at startup.
 final compassProvider = Provider<Compass>((ref) => const NoCompass());

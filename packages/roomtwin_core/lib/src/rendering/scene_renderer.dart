@@ -1,4 +1,6 @@
-import 'package:flutter/widgets.dart';
+import 'dart:ui' show Image;
+
+import 'package:flutter/widgets.dart' hide Image;
 import 'package:vector_math/vector_math_64.dart' show Matrix4, Vector3;
 
 import 'linear_color.dart';
@@ -77,6 +79,9 @@ abstract interface class SceneRenderer {
   /// wall in normal light. Black turns it off. It lights nothing else.
   Future<void> setGlow(SceneObjectId id, LinearRgb color, double strength);
   Future<void> setQuality(SceneQuality quality);
+
+  /// What the view shows now. The caller disposes of it.
+  Future<Image> capture();
 
   /// Average time the last frames took, or null when it is not known.
   Future<Duration?> frameTime();

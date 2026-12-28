@@ -1072,5 +1072,25 @@
       }
     }
   },
-  "saveView": "Save this view"
+  "saveView": "Save this view",
+  "move": "Move",
+  "moveDone": "Done",
+  "moveStep": "Each press moves it {length}, and it clicks onto walls and furniture nearby.",
+  "@moveStep": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "moveLeft": "Move left",
+  "moveRight": "Move right",
+  "moveUp": "Move up on the plan",
+  "moveDown": "Move down on the plan",
+  "moveAway": "Move away from you",
+  "moveCloser": "Move towards you",
+  "viewLeft": "Turn the view left",
+  "viewRight": "Turn the view right",
+  "viewCloser": "Come closer",
+  "viewFurther": "Go further away"
 }

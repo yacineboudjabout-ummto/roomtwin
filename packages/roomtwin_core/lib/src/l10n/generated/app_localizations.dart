@@ -2646,6 +2646,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save this view'**
   String get saveView;
+
+  /// No description provided for @move.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get move;
+
+  /// No description provided for @moveDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get moveDone;
+
+  /// No description provided for @moveStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Each press moves it {length}, and it clicks onto walls and furniture nearby.'**
+  String moveStep(String length);
+
+  /// No description provided for @moveLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get moveLeft;
+
+  /// No description provided for @moveRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get moveRight;
+
+  /// No description provided for @moveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up on the plan'**
+  String get moveUp;
+
+  /// No description provided for @moveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down on the plan'**
+  String get moveDown;
+
+  /// No description provided for @moveAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Move away from you'**
+  String get moveAway;
+
+  /// No description provided for @moveCloser.
+  ///
+  /// In en, this message translates to:
+  /// **'Move towards you'**
+  String get moveCloser;
+
+  /// No description provided for @viewLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the view left'**
+  String get viewLeft;
+
+  /// No description provided for @viewRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the view right'**
+  String get viewRight;
+
+  /// No description provided for @viewCloser.
+  ///
+  /// In en, this message translates to:
+  /// **'Come closer'**
+  String get viewCloser;
+
+  /// No description provided for @viewFurther.
+  ///
+  /// In en, this message translates to:
+  /// **'Go further away'**
+  String get viewFurther;
 }
 
 class _AppLocalizationsDelegate

@@ -424,5 +424,18 @@
   "pageOf": "Page {page} sur {count}",
   "widthByHeight": "{width} × {height}",
   "aboveFloor": "à {height} du sol",
-  "saveView": "Enregistrer cette vue"
+  "saveView": "Enregistrer cette vue",
+  "move": "Déplacer",
+  "moveDone": "Terminé",
+  "moveStep": "Chaque appui le déplace de {length}, et il se cale contre les murs et meubles proches.",
+  "moveLeft": "Vers la gauche",
+  "moveRight": "Vers la droite",
+  "moveUp": "Vers le haut du plan",
+  "moveDown": "Vers le bas du plan",
+  "moveAway": "Éloigner de vous",
+  "moveCloser": "Rapprocher de vous",
+  "viewLeft": "Tourner la vue à gauche",
+  "viewRight": "Tourner la vue à droite",
+  "viewCloser": "Se rapprocher",
+  "viewFurther": "S’éloigner"
 }

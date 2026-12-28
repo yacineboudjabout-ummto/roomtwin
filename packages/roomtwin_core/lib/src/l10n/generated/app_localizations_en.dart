@@ -1523,4 +1523,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveView => 'Save this view';
+
+  @override
+  String get move => 'Move';
+
+  @override
+  String get moveDone => 'Done';
+
+  @override
+  String moveStep(String length) {
+    return 'Each press moves it $length, and it clicks onto walls and furniture nearby.';
+  }
+
+  @override
+  String get moveLeft => 'Move left';
+
+  @override
+  String get moveRight => 'Move right';
+
+  @override
+  String get moveUp => 'Move up on the plan';
+
+  @override
+  String get moveDown => 'Move down on the plan';
+
+  @override
+  String get moveAway => 'Move away from you';
+
+  @override
+  String get moveCloser => 'Move towards you';
+
+  @override
+  String get viewLeft => 'Turn the view left';
+
+  @override
+  String get viewRight => 'Turn the view right';
+
+  @override
+  String get viewCloser => 'Come closer';
+
+  @override
+  String get viewFurther => 'Go further away';
 }

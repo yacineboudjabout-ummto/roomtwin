@@ -11,6 +11,7 @@ import 'package:roomtwin_core/src/features/scan/scan_controller.dart';
 import 'package:roomtwin_core/src/model/room.dart';
 import 'package:roomtwin_core/src/plan/plan_view.dart';
 
+import 'fake_outlet.dart';
 import 'fake_renderer.dart';
 import 'fake_scanner.dart';
 
@@ -24,6 +25,7 @@ Future<AppDatabase> pumpApp(
   RoomScanner? scanner,
   FindRoom? findRoom,
   Compass? compass,
+  FileOutlet? outlet,
   Future<void> Function(AppDatabase db)? fill,
 }) async {
   final db = AppDatabase(
@@ -57,7 +59,9 @@ Future<AppDatabase> pumpApp(
         createSceneRendererProvider.overrideWithValue(
           createRenderer ?? () async => FakeRenderer(),
         ),
+        fileOutletProvider.overrideWithValue(outlet ?? FakeOutlet()),
         roomScannerProvider.overrideWithValue(scanner ?? FakeScanner()),
+        todayProvider.overrideWithValue(DateTime(2026, 12, 28)),
         if (compass != null) compassProvider.overrideWithValue(compass),
         if (findRoom != null) findRoomProvider.overrideWithValue(findRoom),
       ],

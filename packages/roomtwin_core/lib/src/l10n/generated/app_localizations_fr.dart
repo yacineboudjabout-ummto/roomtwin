@@ -1535,4 +1535,45 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get saveView => 'Enregistrer cette vue';
+
+  @override
+  String get move => 'Déplacer';
+
+  @override
+  String get moveDone => 'Terminé';
+
+  @override
+  String moveStep(String length) {
+    return 'Chaque appui le déplace de $length, et il se cale contre les murs et meubles proches.';
+  }
+
+  @override
+  String get moveLeft => 'Vers la gauche';
+
+  @override
+  String get moveRight => 'Vers la droite';
+
+  @override
+  String get moveUp => 'Vers le haut du plan';
+
+  @override
+  String get moveDown => 'Vers le bas du plan';
+
+  @override
+  String get moveAway => 'Éloigner de vous';
+
+  @override
+  String get moveCloser => 'Rapprocher de vous';
+
+  @override
+  String get viewLeft => 'Tourner la vue à gauche';
+
+  @override
+  String get viewRight => 'Tourner la vue à droite';
+
+  @override
+  String get viewCloser => 'Se rapprocher';
+
+  @override
+  String get viewFurther => 'S’éloigner';
 }

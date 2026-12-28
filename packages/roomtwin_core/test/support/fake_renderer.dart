@@ -1,4 +1,6 @@
-import 'package:flutter/widgets.dart';
+import 'dart:ui' show Image, PictureRecorder;
+
+import 'package:flutter/widgets.dart' hide Image;
 import 'package:roomtwin_core/roomtwin_core.dart';
 import 'package:vector_math/vector_math_64.dart' show Matrix4, Vector3;
 
@@ -62,6 +64,17 @@ class FakeRenderer implements SceneRenderer {
 
   @override
   Future<void> setQuality(SceneQuality quality) async => this.quality = quality;
+
+  /// Makes [capture] fail.
+  bool isBroken = false;
+
+  @override
+  Future<Image> capture() async {
+    if (isBroken) throw Exception('no picture');
+    final recorder = PictureRecorder();
+    Canvas(recorder).drawPaint(Paint()..color = const Color(0xFF336699));
+    return recorder.endRecording().toImageSync(40, 30);
+  }
 
   @override
   Future<Duration?> frameTime() async => speed;
