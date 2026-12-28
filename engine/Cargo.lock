@@ -925,6 +925,7 @@ name = "roomtwin_engine"
 version = "0.1.0"
 dependencies = [
  "capture",
+ "export",
  "flutter_rust_bridge",
  "furniture",
  "geometry",

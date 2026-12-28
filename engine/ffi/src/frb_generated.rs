@@ -41,7 +41,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 143307306;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -492161197;
 
 // Section: executor
 
@@ -1547,6 +1547,42 @@ fn wire__crate__api__furniture__resize_item_impl(
         },
     )
 }
+fn wire__crate__api__export__room_glb_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "room_glb",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_room = <crate::api::room::EngineRoom>::sse_decode(&mut deserializer);
+            let api_items =
+                <Vec<crate::api::export::EngineNamedItem>>::sse_decode(&mut deserializer);
+            let api_palette = <crate::api::export::EnginePalette>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::failure::EngineFailure>((move || {
+                    let output_ok = crate::api::export::room_glb(api_room, api_items, api_palette)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__room__set_wall_length_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2124,6 +2160,22 @@ impl SseDecode for crate::api::layout::EngineLayout {
     }
 }
 
+impl SseDecode for crate::api::export::EngineMaterial {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_red = <f32>::sse_decode(deserializer);
+        let mut var_green = <f32>::sse_decode(deserializer);
+        let mut var_blue = <f32>::sse_decode(deserializer);
+        let mut var_roughness = <f32>::sse_decode(deserializer);
+        return crate::api::export::EngineMaterial {
+            red: var_red,
+            green: var_green,
+            blue: var_blue,
+            roughness: var_roughness,
+        };
+    }
+}
+
 impl SseDecode for crate::api::outline::EngineMeasured {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2146,6 +2198,18 @@ impl SseDecode for crate::api::room::EngineMesh {
             positions: var_positions,
             normals: var_normals,
             indices: var_indices,
+        };
+    }
+}
+
+impl SseDecode for crate::api::export::EngineNamedItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_item = <crate::api::furniture::EngineItem>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        return crate::api::export::EngineNamedItem {
+            item: var_item,
+            name: var_name,
         };
     }
 }
@@ -2178,6 +2242,32 @@ impl SseDecode for crate::api::furniture::EngineOverlap {
             by: var_by,
             wall: var_wall,
             item: var_item,
+        };
+    }
+}
+
+impl SseDecode for crate::api::export::EnginePalette {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_floor = <crate::api::export::EngineMaterial>::sse_decode(deserializer);
+        let mut var_walls = <crate::api::export::EngineMaterial>::sse_decode(deserializer);
+        let mut var_base = <crate::api::export::EngineMaterial>::sse_decode(deserializer);
+        let mut var_frame = <crate::api::export::EngineMaterial>::sse_decode(deserializer);
+        let mut var_surface = <crate::api::export::EngineMaterial>::sse_decode(deserializer);
+        let mut var_soft = <crate::api::export::EngineMaterial>::sse_decode(deserializer);
+        let mut var_screen = <crate::api::export::EngineMaterial>::sse_decode(deserializer);
+        let mut var_leaf = <crate::api::export::EngineMaterial>::sse_decode(deserializer);
+        let mut var_glow = <crate::api::export::EngineMaterial>::sse_decode(deserializer);
+        return crate::api::export::EnginePalette {
+            floor: var_floor,
+            walls: var_walls,
+            base: var_base,
+            frame: var_frame,
+            surface: var_surface,
+            soft: var_soft,
+            screen: var_screen,
+            leaf: var_leaf,
+            glow: var_glow,
         };
     }
 }
@@ -2596,6 +2686,20 @@ impl SseDecode for Vec<crate::api::outline::EngineMeasured> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::outline::EngineMeasured>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::export::EngineNamedItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::export::EngineNamedItem>::sse_decode(
                 deserializer,
             ));
         }
@@ -3246,6 +3350,7 @@ fn pde_ffi_dispatcher_primary_impl(
         3 => wire__crate__api__layout__LayoutSearch_run_impl(port, ptr, rust_vec_len, data_len),
         24 => wire__crate__api__scan__find_room_impl(port, ptr, rust_vec_len, data_len),
         27 => wire__crate__api__layout__judge_layouts_impl(port, ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__export__room_glb_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3297,10 +3402,10 @@ fn pde_ffi_dispatcher_sync_impl(
         36 => wire__crate__api__room__remove_corner_impl(ptr, rust_vec_len, data_len),
         37 => wire__crate__api__furniture__remove_item_impl(ptr, rust_vec_len, data_len),
         38 => wire__crate__api__furniture__resize_item_impl(ptr, rust_vec_len, data_len),
-        39 => wire__crate__api__room__set_wall_length_impl(ptr, rust_vec_len, data_len),
-        40 => wire__crate__api__light__sky_at_impl(ptr, rust_vec_len, data_len),
-        41 => wire__crate__api__room__snap_corner_impl(ptr, rust_vec_len, data_len),
-        42 => wire__crate__api__furniture__turn_item_impl(ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__room__set_wall_length_impl(ptr, rust_vec_len, data_len),
+        41 => wire__crate__api__light__sky_at_impl(ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__room__snap_corner_impl(ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__furniture__turn_item_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3848,6 +3953,29 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineLayout>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::export::EngineMaterial {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.red.into_into_dart().into_dart(),
+            self.green.into_into_dart().into_dart(),
+            self.blue.into_into_dart().into_dart(),
+            self.roughness.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::export::EngineMaterial
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::export::EngineMaterial>
+    for crate::api::export::EngineMaterial
+{
+    fn into_into_dart(self) -> crate::api::export::EngineMaterial {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::outline::EngineMeasured {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -3884,6 +4012,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::room::EngineMesh>
     for crate::api::room::EngineMesh
 {
     fn into_into_dart(self) -> crate::api::room::EngineMesh {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::export::EngineNamedItem {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.item.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::export::EngineNamedItem
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::export::EngineNamedItem>
+    for crate::api::export::EngineNamedItem
+{
+    fn into_into_dart(self) -> crate::api::export::EngineNamedItem {
         self
     }
 }
@@ -3930,6 +4079,34 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::furniture::EngineOverlap>
     for crate::api::furniture::EngineOverlap
 {
     fn into_into_dart(self) -> crate::api::furniture::EngineOverlap {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::export::EnginePalette {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.floor.into_into_dart().into_dart(),
+            self.walls.into_into_dart().into_dart(),
+            self.base.into_into_dart().into_dart(),
+            self.frame.into_into_dart().into_dart(),
+            self.surface.into_into_dart().into_dart(),
+            self.soft.into_into_dart().into_dart(),
+            self.screen.into_into_dart().into_dart(),
+            self.leaf.into_into_dart().into_dart(),
+            self.glow.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::export::EnginePalette
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::export::EnginePalette>
+    for crate::api::export::EnginePalette
+{
+    fn into_into_dart(self) -> crate::api::export::EnginePalette {
         self
     }
 }
@@ -5025,6 +5202,16 @@ impl SseEncode for crate::api::layout::EngineLayout {
     }
 }
 
+impl SseEncode for crate::api::export::EngineMaterial {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <f32>::sse_encode(self.red, serializer);
+        <f32>::sse_encode(self.green, serializer);
+        <f32>::sse_encode(self.blue, serializer);
+        <f32>::sse_encode(self.roughness, serializer);
+    }
+}
+
 impl SseEncode for crate::api::outline::EngineMeasured {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5039,6 +5226,14 @@ impl SseEncode for crate::api::room::EngineMesh {
         <Vec<f32>>::sse_encode(self.positions, serializer);
         <Vec<f32>>::sse_encode(self.normals, serializer);
         <Vec<u32>>::sse_encode(self.indices, serializer);
+    }
+}
+
+impl SseEncode for crate::api::export::EngineNamedItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::furniture::EngineItem>::sse_encode(self.item, serializer);
+        <String>::sse_encode(self.name, serializer);
     }
 }
 
@@ -5059,6 +5254,21 @@ impl SseEncode for crate::api::furniture::EngineOverlap {
         <f64>::sse_encode(self.by, serializer);
         <Option<u32>>::sse_encode(self.wall, serializer);
         <Option<u32>>::sse_encode(self.item, serializer);
+    }
+}
+
+impl SseEncode for crate::api::export::EnginePalette {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::export::EngineMaterial>::sse_encode(self.floor, serializer);
+        <crate::api::export::EngineMaterial>::sse_encode(self.walls, serializer);
+        <crate::api::export::EngineMaterial>::sse_encode(self.base, serializer);
+        <crate::api::export::EngineMaterial>::sse_encode(self.frame, serializer);
+        <crate::api::export::EngineMaterial>::sse_encode(self.surface, serializer);
+        <crate::api::export::EngineMaterial>::sse_encode(self.soft, serializer);
+        <crate::api::export::EngineMaterial>::sse_encode(self.screen, serializer);
+        <crate::api::export::EngineMaterial>::sse_encode(self.leaf, serializer);
+        <crate::api::export::EngineMaterial>::sse_encode(self.glow, serializer);
     }
 }
 
@@ -5406,6 +5616,16 @@ impl SseEncode for Vec<crate::api::outline::EngineMeasured> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::outline::EngineMeasured>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::export::EngineNamedItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::export::EngineNamedItem>::sse_encode(item, serializer);
         }
     }
 }

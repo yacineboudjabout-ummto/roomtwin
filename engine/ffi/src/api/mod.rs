@@ -1,5 +1,6 @@
 //! Functions Dart can call.
 
+pub mod export;
 pub mod failure;
 pub mod furniture;
 pub mod layout;

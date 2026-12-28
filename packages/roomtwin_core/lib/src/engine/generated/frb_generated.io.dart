@@ -3,6 +3,7 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/export.dart';
 import 'api/failure.dart';
 import 'api/furniture.dart';
 import 'api/layout.dart';
@@ -137,6 +138,9 @@ abstract class EngineLibraryApiImplPlatform
   EngineOverlap dco_decode_box_autoadd_engine_overlap(dynamic raw);
 
   @protected
+  EnginePalette dco_decode_box_autoadd_engine_palette(dynamic raw);
+
+  @protected
   EnginePlace dco_decode_box_autoadd_engine_place(dynamic raw);
 
   @protected
@@ -242,16 +246,25 @@ abstract class EngineLibraryApiImplPlatform
   EngineLayout dco_decode_engine_layout(dynamic raw);
 
   @protected
+  EngineMaterial dco_decode_engine_material(dynamic raw);
+
+  @protected
   EngineMeasured dco_decode_engine_measured(dynamic raw);
 
   @protected
   EngineMesh dco_decode_engine_mesh(dynamic raw);
 
   @protected
+  EngineNamedItem dco_decode_engine_named_item(dynamic raw);
+
+  @protected
   EngineOpening dco_decode_engine_opening(dynamic raw);
 
   @protected
   EngineOverlap dco_decode_engine_overlap(dynamic raw);
+
+  @protected
+  EnginePalette dco_decode_engine_palette(dynamic raw);
 
   @protected
   EnginePlace dco_decode_engine_place(dynamic raw);
@@ -345,6 +358,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   List<EngineMeasured> dco_decode_list_engine_measured(dynamic raw);
+
+  @protected
+  List<EngineNamedItem> dco_decode_list_engine_named_item(dynamic raw);
 
   @protected
   List<EngineOpening> dco_decode_list_engine_opening(dynamic raw);
@@ -604,6 +620,11 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  EnginePalette sse_decode_box_autoadd_engine_palette(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   EnginePlace sse_decode_box_autoadd_engine_place(SseDeserializer deserializer);
 
   @protected
@@ -715,16 +736,25 @@ abstract class EngineLibraryApiImplPlatform
   EngineLayout sse_decode_engine_layout(SseDeserializer deserializer);
 
   @protected
+  EngineMaterial sse_decode_engine_material(SseDeserializer deserializer);
+
+  @protected
   EngineMeasured sse_decode_engine_measured(SseDeserializer deserializer);
 
   @protected
   EngineMesh sse_decode_engine_mesh(SseDeserializer deserializer);
 
   @protected
+  EngineNamedItem sse_decode_engine_named_item(SseDeserializer deserializer);
+
+  @protected
   EngineOpening sse_decode_engine_opening(SseDeserializer deserializer);
 
   @protected
   EngineOverlap sse_decode_engine_overlap(SseDeserializer deserializer);
+
+  @protected
+  EnginePalette sse_decode_engine_palette(SseDeserializer deserializer);
 
   @protected
   EnginePlace sse_decode_engine_place(SseDeserializer deserializer);
@@ -826,6 +856,11 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   List<EngineMeasured> sse_decode_list_engine_measured(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<EngineNamedItem> sse_decode_list_engine_named_item(
     SseDeserializer deserializer,
   );
 
@@ -1140,6 +1175,12 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_box_autoadd_engine_palette(
+    EnginePalette self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_engine_place(
     EnginePlace self,
     SseSerializer serializer,
@@ -1296,6 +1337,12 @@ abstract class EngineLibraryApiImplPlatform
   void sse_encode_engine_layout(EngineLayout self, SseSerializer serializer);
 
   @protected
+  void sse_encode_engine_material(
+    EngineMaterial self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_engine_measured(
     EngineMeasured self,
     SseSerializer serializer,
@@ -1305,10 +1352,19 @@ abstract class EngineLibraryApiImplPlatform
   void sse_encode_engine_mesh(EngineMesh self, SseSerializer serializer);
 
   @protected
+  void sse_encode_engine_named_item(
+    EngineNamedItem self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_engine_opening(EngineOpening self, SseSerializer serializer);
 
   @protected
   void sse_encode_engine_overlap(EngineOverlap self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_palette(EnginePalette self, SseSerializer serializer);
 
   @protected
   void sse_encode_engine_place(EnginePlace self, SseSerializer serializer);
@@ -1436,6 +1492,12 @@ abstract class EngineLibraryApiImplPlatform
   @protected
   void sse_encode_list_engine_measured(
     List<EngineMeasured> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_engine_named_item(
+    List<EngineNamedItem> self,
     SseSerializer serializer,
   );
 

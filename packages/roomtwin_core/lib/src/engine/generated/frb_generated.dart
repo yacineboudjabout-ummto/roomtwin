@@ -3,6 +3,7 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/export.dart';
 import 'api/failure.dart';
 import 'api/furniture.dart';
 import 'api/layout.dart';
@@ -79,7 +80,7 @@ class EngineLibrary
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 143307306;
+  int get rustContentHash => -492161197;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -282,6 +283,12 @@ abstract class EngineLibraryApi extends BaseApi {
     required double width,
     required double depth,
     required double height,
+  });
+
+  Future<Uint8List> crateApiExportRoomGlb({
+    required EngineRoom room,
+    required List<EngineNamedItem> items,
+    required EnginePalette palette,
   });
 
   EngineRoom crateApiRoomSetWallLength({
@@ -1560,6 +1567,42 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
       );
 
   @override
+  Future<Uint8List> crateApiExportRoomGlb({
+    required EngineRoom room,
+    required List<EngineNamedItem> items,
+    required EnginePalette palette,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_engine_room(room, serializer);
+          sse_encode_list_engine_named_item(items, serializer);
+          sse_encode_box_autoadd_engine_palette(palette, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 39,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_engine_failure,
+        ),
+        constMeta: kCrateApiExportRoomGlbConstMeta,
+        argValues: [room, items, palette],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiExportRoomGlbConstMeta => const TaskConstMeta(
+    debugName: "room_glb",
+    argNames: ["room", "items", "palette"],
+  );
+
+  @override
   EngineRoom crateApiRoomSetWallLength({
     required EngineRoom room,
     required int wall,
@@ -1572,7 +1615,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_box_autoadd_engine_room(room, serializer);
           sse_encode_u_32(wall, serializer);
           sse_encode_f_64(length, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_room,
@@ -1603,7 +1646,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_f_64(unixSeconds, serializer);
           sse_encode_box_autoadd_engine_place(place, serializer);
           sse_encode_f_64(heading, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 40)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_engine_sky,
@@ -1636,7 +1679,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_u_32(corner, serializer);
           sse_encode_box_autoadd_floor_point(to, serializer);
           sse_encode_f_64(tolerance, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 42)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_snapped_corner,
@@ -1669,7 +1712,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           sse_encode_list_engine_item(items, serializer);
           sse_encode_u_32(index, serializer);
           sse_encode_i_32(turns, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 42)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_engine_item,
@@ -1870,6 +1913,12 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   EngineOverlap dco_decode_box_autoadd_engine_overlap(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_engine_overlap(raw);
+  }
+
+  @protected
+  EnginePalette dco_decode_box_autoadd_engine_palette(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_engine_palette(raw);
   }
 
   @protected
@@ -2210,6 +2259,20 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  EngineMaterial dco_decode_engine_material(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return EngineMaterial(
+      red: dco_decode_f_32(arr[0]),
+      green: dco_decode_f_32(arr[1]),
+      blue: dco_decode_f_32(arr[2]),
+      roughness: dco_decode_f_32(arr[3]),
+    );
+  }
+
+  @protected
   EngineMeasured dco_decode_engine_measured(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -2231,6 +2294,18 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
       positions: dco_decode_list_prim_f_32_strict(arr[0]),
       normals: dco_decode_list_prim_f_32_strict(arr[1]),
       indices: dco_decode_list_prim_u_32_strict(arr[2]),
+    );
+  }
+
+  @protected
+  EngineNamedItem dco_decode_engine_named_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return EngineNamedItem(
+      item: dco_decode_engine_item(arr[0]),
+      name: dco_decode_String(arr[1]),
     );
   }
 
@@ -2259,6 +2334,25 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
       by: dco_decode_f_64(arr[0]),
       wall: dco_decode_opt_box_autoadd_u_32(arr[1]),
       item: dco_decode_opt_box_autoadd_u_32(arr[2]),
+    );
+  }
+
+  @protected
+  EnginePalette dco_decode_engine_palette(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return EnginePalette(
+      floor: dco_decode_engine_material(arr[0]),
+      walls: dco_decode_engine_material(arr[1]),
+      base: dco_decode_engine_material(arr[2]),
+      frame: dco_decode_engine_material(arr[3]),
+      surface: dco_decode_engine_material(arr[4]),
+      soft: dco_decode_engine_material(arr[5]),
+      screen: dco_decode_engine_material(arr[6]),
+      leaf: dco_decode_engine_material(arr[7]),
+      glow: dco_decode_engine_material(arr[8]),
     );
   }
 
@@ -2539,6 +2633,12 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   List<EngineMeasured> dco_decode_list_engine_measured(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_engine_measured).toList();
+  }
+
+  @protected
+  List<EngineNamedItem> dco_decode_list_engine_named_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_engine_named_item).toList();
   }
 
   @protected
@@ -3160,6 +3260,14 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  EnginePalette sse_decode_box_autoadd_engine_palette(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_engine_palette(deserializer));
+  }
+
+  @protected
   EnginePlace sse_decode_box_autoadd_engine_place(
     SseDeserializer deserializer,
   ) {
@@ -3523,6 +3631,21 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  EngineMaterial sse_decode_engine_material(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_red = sse_decode_f_32(deserializer);
+    var var_green = sse_decode_f_32(deserializer);
+    var var_blue = sse_decode_f_32(deserializer);
+    var var_roughness = sse_decode_f_32(deserializer);
+    return EngineMaterial(
+      red: var_red,
+      green: var_green,
+      blue: var_blue,
+      roughness: var_roughness,
+    );
+  }
+
+  @protected
   EngineMeasured sse_decode_engine_measured(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_value = sse_decode_f_64(deserializer);
@@ -3541,6 +3664,14 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
       normals: var_normals,
       indices: var_indices,
     );
+  }
+
+  @protected
+  EngineNamedItem sse_decode_engine_named_item(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_item = sse_decode_engine_item(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    return EngineNamedItem(item: var_item, name: var_name);
   }
 
   @protected
@@ -3567,6 +3698,31 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     var var_wall = sse_decode_opt_box_autoadd_u_32(deserializer);
     var var_item = sse_decode_opt_box_autoadd_u_32(deserializer);
     return EngineOverlap(by: var_by, wall: var_wall, item: var_item);
+  }
+
+  @protected
+  EnginePalette sse_decode_engine_palette(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_floor = sse_decode_engine_material(deserializer);
+    var var_walls = sse_decode_engine_material(deserializer);
+    var var_base = sse_decode_engine_material(deserializer);
+    var var_frame = sse_decode_engine_material(deserializer);
+    var var_surface = sse_decode_engine_material(deserializer);
+    var var_soft = sse_decode_engine_material(deserializer);
+    var var_screen = sse_decode_engine_material(deserializer);
+    var var_leaf = sse_decode_engine_material(deserializer);
+    var var_glow = sse_decode_engine_material(deserializer);
+    return EnginePalette(
+      floor: var_floor,
+      walls: var_walls,
+      base: var_base,
+      frame: var_frame,
+      surface: var_surface,
+      soft: var_soft,
+      screen: var_screen,
+      leaf: var_leaf,
+      glow: var_glow,
+    );
   }
 
   @protected
@@ -3903,6 +4059,20 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     var ans_ = <EngineMeasured>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_engine_measured(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<EngineNamedItem> sse_decode_list_engine_named_item(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <EngineNamedItem>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_engine_named_item(deserializer));
     }
     return ans_;
   }
@@ -4704,6 +4874,15 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  void sse_encode_box_autoadd_engine_palette(
+    EnginePalette self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_engine_palette(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_engine_place(
     EnginePlace self,
     SseSerializer serializer,
@@ -5017,6 +5196,18 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  void sse_encode_engine_material(
+    EngineMaterial self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_f_32(self.red, serializer);
+    sse_encode_f_32(self.green, serializer);
+    sse_encode_f_32(self.blue, serializer);
+    sse_encode_f_32(self.roughness, serializer);
+  }
+
+  @protected
   void sse_encode_engine_measured(
     EngineMeasured self,
     SseSerializer serializer,
@@ -5035,6 +5226,16 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  void sse_encode_engine_named_item(
+    EngineNamedItem self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_engine_item(self.item, serializer);
+    sse_encode_String(self.name, serializer);
+  }
+
+  @protected
   void sse_encode_engine_opening(EngineOpening self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self.wall, serializer);
@@ -5050,6 +5251,20 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     sse_encode_f_64(self.by, serializer);
     sse_encode_opt_box_autoadd_u_32(self.wall, serializer);
     sse_encode_opt_box_autoadd_u_32(self.item, serializer);
+  }
+
+  @protected
+  void sse_encode_engine_palette(EnginePalette self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_engine_material(self.floor, serializer);
+    sse_encode_engine_material(self.walls, serializer);
+    sse_encode_engine_material(self.base, serializer);
+    sse_encode_engine_material(self.frame, serializer);
+    sse_encode_engine_material(self.surface, serializer);
+    sse_encode_engine_material(self.soft, serializer);
+    sse_encode_engine_material(self.screen, serializer);
+    sse_encode_engine_material(self.leaf, serializer);
+    sse_encode_engine_material(self.glow, serializer);
   }
 
   @protected
@@ -5329,6 +5544,18 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_engine_measured(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_engine_named_item(
+    List<EngineNamedItem> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_engine_named_item(item, serializer);
     }
   }
 
