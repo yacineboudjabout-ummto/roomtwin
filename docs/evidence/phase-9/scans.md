@@ -16,7 +16,7 @@ The automatic and the marked result of the long room agree within 2%. That shows
 
 The ceiling of the long room is 270 cm from depth and 285 cm from the surface ARCore found. Earlier scans gave 283 and 288 cm.
 
-## The same evening, with the new version
+## Two hours later, with the new version
 
 Three automatic scans, all given up.
 
