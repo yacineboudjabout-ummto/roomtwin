@@ -276,22 +276,6 @@ fn undo_steps_back_through_ceiling_closing_and_corners() {
 }
 
 #[test]
-fn the_ceiling_must_be_aimed_at_right_above_a_corner() {
-    let mut phone = Phone::new();
-    for c in RECTANGLE {
-        phone.mark_corner(c, (1.0, -0.5));
-    }
-    phone.mark_corner(RECTANGLE[0], (1.0, -0.5));
-    let eye = DVec3::new(1.0, 0.0, -0.5);
-    let view = phone.aim(eye, DVec3::new(1.0, 1.1, -2.0));
-    assert_eq!(view.hint, Hint::AimAboveCorner);
-    assert_eq!(phone.scan.mark(), Err(Refusal::NotAboveCorner));
-    let view = phone.aim(eye, DVec3::new(3.2, 1.1, -2.0));
-    assert_eq!(view.hint, Hint::MarkCeiling);
-    assert!((view.ceiling.unwrap().height - 2.5).abs() < 1e-6);
-}
-
-#[test]
 fn a_typed_ceiling_replaces_a_measured_one() {
     let mut phone = Phone::new();
     phone.walk(&RECTANGLE, 2.5);
@@ -579,4 +563,46 @@ fn losing_the_way_at_the_ceiling_keeps_the_room() {
     let room = phone.scan.result(None).unwrap();
     assert!((room.ceiling_height - 2.7).abs() < 1e-9);
     assert_eq!(room.corners, before);
+}
+
+#[test]
+fn a_phone_that_finds_its_way_back_can_aim_at_the_ceiling_again() {
+    // Seen on a real phone: lost for 8 s at the ceiling, then all marks were
+    // back, and every ceiling mark was still refused.
+    let mut phone = closed_room();
+    let anchors = std::mem::take(&mut phone.anchors);
+    let planes = std::mem::take(&mut phone.planes);
+    assert!(phone.aim(EYE, AHEAD).is_elsewhere);
+    phone.anchors = anchors;
+    phone.planes = planes;
+    let view = phone.aim(EYE, DVec3::new(3.2, FLOOR + 2.5, -2.0));
+    assert!(!view.is_elsewhere);
+    assert_eq!(view.hint, Hint::MarkCeiling);
+    phone.scan.mark().unwrap();
+    assert!((phone.scan.result(None).unwrap().ceiling_height - 2.5).abs() < 1e-6);
+}
+
+#[test]
+fn the_ceiling_can_be_aimed_at_above_any_wall() {
+    // RECTANGLE has a wall along z = -2, with no corner near x = 1.
+    let mut phone = closed_room();
+    let view = phone.aim(EYE, DVec3::new(1.0, FLOOR + 2.5, -2.0));
+    assert_eq!(view.hint, Hint::MarkCeiling);
+    let aim = view.ceiling.unwrap();
+    assert!((aim.height - 2.5).abs() < 1e-6);
+    assert!(aim.foot.distance(DVec3::new(1.0, FLOOR, -2.0)) < 1e-6);
+    // A wall is only as well known as its corners, so this says less.
+    let above_corner = phone.aim(EYE, DVec3::new(3.2, FLOOR + 2.5, -2.0));
+    assert!(aim.uncertainty > 0.0 && above_corner.ceiling.is_some());
+    phone.aim(EYE, DVec3::new(1.0, FLOOR + 2.5, -2.0));
+    phone.scan.mark().unwrap();
+    assert!((phone.scan.result(None).unwrap().ceiling_height - 2.5).abs() < 1e-6);
+}
+
+#[test]
+fn straight_up_is_not_where_a_wall_meets_the_ceiling() {
+    let mut phone = closed_room();
+    let view = phone.aim(EYE, EYE + DVec3::new(0.05, 1.0, 0.0));
+    assert_eq!(view.hint, Hint::AimAboveCorner);
+    assert_eq!(phone.scan.mark(), Err(Refusal::NotAboveCorner));
 }

@@ -1264,7 +1264,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanStep3.
   ///
   /// In en, this message translates to:
-  /// **'Aim at the ceiling above a corner to measure its height.'**
+  /// **'Aim where a wall meets the ceiling to measure the height. You can also type it.'**
   String get scanStep3;
 
   /// No description provided for @scanAccuracy.
@@ -1450,19 +1450,19 @@ abstract class AppLocalizations {
   /// No description provided for @hintPointAtCeiling.
   ///
   /// In en, this message translates to:
-  /// **'Now point at the ceiling, above a corner.'**
+  /// **'Now aim where a wall meets the ceiling.'**
   String get hintPointAtCeiling;
 
   /// No description provided for @hintAimAboveCorner.
   ///
   /// In en, this message translates to:
-  /// **'Aim straight above a corner you marked.'**
+  /// **'Aim at the edge between a wall and the ceiling.'**
   String get hintAimAboveCorner;
 
   /// No description provided for @hintMarkCeiling.
   ///
   /// In en, this message translates to:
-  /// **'Put the cross where the walls meet the ceiling, then mark it.'**
+  /// **'Put the cross where the wall meets the ceiling, then mark it.'**
   String get hintMarkCeiling;
 
   /// No description provided for @hintFinished.
@@ -2746,7 +2746,7 @@ abstract class AppLocalizations {
   /// No description provided for @hintRoomIsSafe.
   ///
   /// In en, this message translates to:
-  /// **'The walls are measured. Now show the phone the ceiling, slowly, from the middle of the room.'**
+  /// **'The walls are measured and safe. The phone lost its place, so type the ceiling height, or point back at the corners.'**
   String get hintRoomIsSafe;
 
   /// No description provided for @tipEdges.

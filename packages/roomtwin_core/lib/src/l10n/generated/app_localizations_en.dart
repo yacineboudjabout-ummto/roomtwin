@@ -673,7 +673,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanStep3 =>
-      'Aim at the ceiling above a corner to measure its height.';
+      'Aim where a wall meets the ceiling to measure the height. You can also type it.';
 
   @override
   String get scanAccuracy =>
@@ -776,14 +776,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hintCloseRoom => 'This is the first corner. Close the room.';
 
   @override
-  String get hintPointAtCeiling => 'Now point at the ceiling, above a corner.';
+  String get hintPointAtCeiling => 'Now aim where a wall meets the ceiling.';
 
   @override
-  String get hintAimAboveCorner => 'Aim straight above a corner you marked.';
+  String get hintAimAboveCorner =>
+      'Aim at the edge between a wall and the ceiling.';
 
   @override
   String get hintMarkCeiling =>
-      'Put the cross where the walls meet the ceiling, then mark it.';
+      'Put the cross where the wall meets the ceiling, then mark it.';
 
   @override
   String get hintFinished => 'Everything is measured.';
@@ -1577,7 +1578,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hintRoomIsSafe =>
-      'The walls are measured. Now show the phone the ceiling, slowly, from the middle of the room.';
+      'The walls are measured and safe. The phone lost its place, so type the ceiling height, or point back at the corners.';
 
   @override
   String get tipEdges =>

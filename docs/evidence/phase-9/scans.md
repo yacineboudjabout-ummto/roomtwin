@@ -28,7 +28,23 @@ Three automatic scans, all given up.
 
 So marking corners became the way a scan begins (decision 0017).
 
+## Marking corners first: it worked
+
+All marked scans from this phone, replayed with the final engine:
+
+| Recording | Walls | Ceiling | Refused marks |
+|---|---|---|---|
+| 26 December, 10:27 | 148, 141, 146, 143 cm | 304 cm | 4 |
+| 26 December, 10:31 | 378, 154, 376, 152 cm | 288 cm | 2 |
+| 26 December, 10:47 | 159, 378, 155, 378 cm | 283 cm | none |
+| 26 December, 11:36 | 7 walls | 302 cm | 1 |
+| 28 December, 11:07 | 624, 342, 613, 332 cm | 285 cm | 2 |
+| 28 December, 13:05 | 294, 403, 266, 419 cm | 272 cm | 3. On the phone 11 more at the ceiling, now fixed |
+| 28 December, 13:08 | 348, 548, 365, 566 cm | 282 cm | 1. 40 seconds in all, corners up to 3.5 m away |
+
+Opposite walls differ by up to 28 cm in the 13:05 scan. That one is the least exact, or the room is not square. A tape would tell.
+
 ## Not shown
 
-- Marking corners from the middle of a room, on the phone.
+- The last ceiling fix, on the phone.
 - Whether the wider camera picture helps.

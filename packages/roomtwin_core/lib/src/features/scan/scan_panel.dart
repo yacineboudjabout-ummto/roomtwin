@@ -50,6 +50,8 @@ class ScanPanel extends StatelessWidget {
     final isFinished = view?.hint == ScanHint.finished;
     final isClosed = view?.closed ?? false;
     final corners = view?.corners.length ?? 0;
+    // No mark can count now, so the button must not offer one.
+    final mustType = !isFinished && (view?.isElsewhere ?? false);
     return _PanelFrame(
       words: _words(context, l10n, tokens),
       buttons: [
@@ -61,11 +63,15 @@ class ScanPanel extends StatelessWidget {
                     ? Icons.restart_alt
                     : isFinished
                     ? Icons.check
+                    : mustType
+                    ? Icons.edit_outlined
                     : Icons.add_location_alt_outlined,
                 label: isLostForLong
                     ? l10n.startOver
                     : isFinished
                     ? l10n.createRoom
+                    : mustType
+                    ? l10n.typeHeight
                     : isClosed
                     ? l10n.markCeiling
                     : (view?.aim?.closes ?? false)
@@ -76,6 +82,8 @@ class ScanPanel extends StatelessWidget {
                     ? onStartOver
                     : isFinished
                     ? onFinish
+                    : mustType
+                    ? onTypeCeiling
                     : onMark,
               ),
             ),
@@ -87,7 +95,7 @@ class ScanPanel extends StatelessWidget {
             ),
           ],
         ),
-        if (isClosed && !isFinished)
+        if (isClosed && !isFinished && !mustType)
           TextButton(onPressed: onTypeCeiling, child: Text(l10n.typeHeight)),
         if (onSearch != null)
           TextButton(onPressed: onSearch, child: Text(l10n.tryAutomatic)),
@@ -115,7 +123,8 @@ class ScanPanel extends StatelessWidget {
               isLostForLong
                   ? l10n.hintNewStart
                   : (view?.isElsewhere ?? false) &&
-                        view?.hint == ScanHint.pointAtCeiling
+                        (view?.hint == ScanHint.pointAtCeiling ||
+                            view?.hint == ScanHint.aimAboveCorner)
                   ? l10n.hintRoomIsSafe
                   : hintText(l10n, view?.hint ?? ScanHint.moveSlowly),
               style: text.titleMedium,

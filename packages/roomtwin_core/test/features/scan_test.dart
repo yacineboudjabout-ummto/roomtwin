@@ -374,6 +374,12 @@ void main() {
     scanner.phone.anchors.clear();
     await scanner.session!.play(tester, scanner.phone.wander());
     expect(find.textContaining('The walls are measured'), findsOneWidget);
+    // A mark could not count, so only typing is offered.
+    expect(find.text('Mark ceiling'), findsNothing);
+    expect(
+      find.widgetWithText(FilledButton, 'Type the height'),
+      findsOneWidget,
+    );
     expect(find.text('Start again'), findsNothing);
     // The phone finds the ceiling by itself.
     scanner.phone.ceiling = 2.6;

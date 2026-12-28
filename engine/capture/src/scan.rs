@@ -54,6 +54,9 @@ const ABOVE_CORNER_M: f64 = 0.15;
 /// A ceiling lower than this is a wrong aim.
 const MIN_CEILING_M: f64 = 1.5;
 
+/// A ceiling higher than this too. Homes have none, and halls are typed.
+const MAX_CEILING_M: f64 = 6.0;
+
 /// A surface overhead must be this large to be the ceiling, and not the top of a
 /// door, in square metres. Design assumption.
 const CEILING_M2: f64 = 1.5;
@@ -114,8 +117,8 @@ pub struct Aim {
 /// Where the ceiling would be if it were marked now.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CeilingAim {
-    /// The corner it is above.
-    pub corner: usize,
+    /// The place on the floor right below it.
+    pub foot: DVec3,
     /// Above the floor, in metres.
     pub height: f64,
     /// How far it may be off, in metres.
@@ -363,12 +366,13 @@ impl TapScan {
     /// Takes in one camera image and says what to show.
     pub fn on_frame(&mut self, frame: &Frame) -> View {
         self.note(|| Event::Frame(frame.clone()));
-        if frame.tracking == Tracking::Good
-            && self.closed
-            && self.kept.is_none()
-            && self.lost_the_corners(frame)
-        {
-            self.start_elsewhere();
+        if frame.tracking == Tracking::Good && self.closed {
+            match (self.kept.is_some(), self.lost_the_corners(frame)) {
+                (false, true) => self.start_elsewhere(),
+                // The phone found its way back to the marks.
+                (true, false) => self.return_to_marks(),
+                _ => {}
+            }
         }
         self.tracking = match frame.tracking {
             Tracking::Good if self.kept.is_none() && self.lost_the_corners(frame) => Tracking::Lost,
@@ -481,6 +485,14 @@ impl TapScan {
     /// that can be measured from any floor.
     fn start_elsewhere(&mut self) {
         self.kept = Some((0..self.corners.len()).map(|i| self.place(i)).collect());
+        self.floor = None;
+        self.overhead = None;
+        self.recent.clear();
+    }
+
+    /// What was seen elsewhere counts from another height.
+    fn return_to_marks(&mut self) {
+        self.kept = None;
         self.floor = None;
         self.overhead = None;
         self.recent.clear();
@@ -694,7 +706,38 @@ impl TapScan {
             return Err(Refusal::NotAboveCorner);
         }
         let level = ray.along.with_y(0.0);
-        let nearest = (0..self.corners.len())
+        let steepness = level.length();
+        if steepness < 0.2 {
+            // Almost straight up meets a wall only far above the room.
+            return Err(Refusal::NotAboveCorner);
+        }
+        let (t, unsure) = self
+            .above_a_corner(&ray, level)
+            .or_else(|| self.above_a_wall(&ray, level))
+            .ok_or(Refusal::NotAboveCorner)?;
+        let at = ray.from + ray.along * t;
+        let height = at.y - floor;
+        if !(MIN_CEILING_M..=MAX_CEILING_M).contains(&height) {
+            return Err(Refusal::NotAboveCorner);
+        }
+        let across = steepness * t;
+        let aiming = AIM_ERROR * t * t / across.max(0.1);
+        // A wall that stands a little further away is met a little higher up.
+        let placing = unsure * ray.along.y / steepness;
+        Ok(CeilingAim {
+            foot: at.with_y(floor),
+            height,
+            uncertainty: aiming
+                .hypot(placing)
+                .hypot(FLOOR_ERROR_M)
+                .hypot(SCALE_ERROR * height),
+        })
+    }
+
+    /// How far along the line of sight a corner is passed, and how sure the
+    /// corner is.
+    fn above_a_corner(&self, ray: &Ray, level: DVec3) -> Option<(f64, f64)> {
+        (0..self.corners.len())
             .filter_map(|corner| {
                 let to = (self.place(corner) - ray.from).with_y(0.0);
                 // Where the line of sight passes the line above the corner.
@@ -702,20 +745,32 @@ impl TapScan {
                 let miss = (level * t - to).length();
                 (t > 0.0 && miss < ABOVE_CORNER_M).then_some((corner, t, miss))
             })
-            .min_by(|a, b| a.2.total_cmp(&b.2));
-        let (corner, t, _) = nearest.ok_or(Refusal::NotAboveCorner)?;
-        let height = ray.from.y + ray.along.y * t - floor;
-        if height < MIN_CEILING_M {
-            return Err(Refusal::NotAboveCorner);
-        }
-        let sight = t;
-        let across = level.length() * t;
-        let aiming = AIM_ERROR * sight * sight / across.max(0.1);
-        Ok(CeilingAim {
-            corner,
-            height,
-            uncertainty: aiming.hypot(FLOOR_ERROR_M).hypot(SCALE_ERROR * height),
-        })
+            .min_by(|a, b| a.2.total_cmp(&b.2))
+            .map(|(corner, t, _)| (t, self.corners[corner].uncertainty))
+    }
+
+    /// The same for the wall behind which nothing else of the room is.
+    fn above_a_wall(&self, ray: &Ray, level: DVec3) -> Option<(f64, f64)> {
+        let flat = |p: DVec3| DVec2::new(p.x, p.z);
+        let (from, along) = (flat(ray.from), flat(level));
+        let n = self.corners.len();
+        (0..n)
+            .filter_map(|i| {
+                let next = (i + 1) % n;
+                let (a, b) = (flat(self.place(i)), flat(self.place(next)));
+                let wall = b - a;
+                let cross = along.perp_dot(wall);
+                if cross.abs() < 1e-9 {
+                    return None;
+                }
+                let t = (a - from).perp_dot(wall) / cross;
+                let share = (a - from).perp_dot(along) / cross;
+                let unsure = self.corners[i]
+                    .uncertainty
+                    .max(self.corners[next].uncertainty);
+                (t > 0.0 && (0.0..=1.0).contains(&share)).then_some((t, unsure))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))
     }
 
     /// Marks what the phone points at: a corner, the first corner again to

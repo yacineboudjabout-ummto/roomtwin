@@ -35,6 +35,7 @@ Corners may be marked from about 5 m away, not 3 m: up to 12 cm of error, which 
 
 - Once the outline is closed, losing the way no longer matters: the room is kept, and the ceiling is measured in the new world.
 - A ceiling of at least 1.5 m² that the phone finds by itself is taken. Undo removes it.
+- The ceiling can be marked above any wall, not only above a corner. When the phone finds its marks again, aiming works again. Until then only typing the height is offered.
 - When every mark is lost for more than 6 seconds, the screen offers a new start.
 
 ## The picture

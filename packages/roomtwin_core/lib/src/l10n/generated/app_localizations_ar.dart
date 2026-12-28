@@ -665,7 +665,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'قف حيث ترى زوايا الأرضية. ضع العلامة على كل زاوية وحدّدها، ثم عد إلى الأولى. إذا أخفى الأثاث زاوية، فصوّب نحو مكانها المتوقع.';
 
   @override
-  String get scanStep3 => 'صوّب نحو السقف فوق إحدى الزوايا لقياس ارتفاعه.';
+  String get scanStep3 =>
+      'صوّب نحو التقاء جدار بالسقف لقياس الارتفاع. يمكنك أيضًا كتابته.';
 
   @override
   String get scanAccuracy =>
@@ -768,14 +769,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hintCloseRoom => 'هذه هي الزاوية الأولى. أغلق الغرفة.';
 
   @override
-  String get hintPointAtCeiling => 'صوّب الآن نحو السقف فوق إحدى الزوايا.';
+  String get hintPointAtCeiling => 'صوّب الآن نحو التقاء جدار بالسقف.';
 
   @override
-  String get hintAimAboveCorner => 'صوّب مباشرة فوق زاوية حدّدتها.';
+  String get hintAimAboveCorner => 'صوّب نحو الحافة بين الجدار والسقف.';
 
   @override
   String get hintMarkCeiling =>
-      'ضع علامة التصويب حيث تلتقي الجدران بالسقف ثم حدّد.';
+      'ضع علامة التصويب حيث يلتقي الجدار بالسقف ثم حدّد.';
 
   @override
   String get hintFinished => 'اكتمل القياس.';
@@ -1577,7 +1578,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hintRoomIsSafe =>
-      'تم قياس الجدران. الآن وجه الهاتف نحو السقف ببطء من وسط الغرفة.';
+      'تم قياس الجدران وحفظها. فقد الهاتف مكانه، فاكتب ارتفاع السقف أو وجهه نحو الزوايا من جديد.';
 
   @override
   String get tipEdges =>

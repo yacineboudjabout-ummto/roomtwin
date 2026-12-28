@@ -2909,7 +2909,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     if (arr.length != 3)
       throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
     return ScanCeiling(
-      corner: dco_decode_u_32(arr[0]),
+      foot: dco_decode_scan_point(arr[0]),
       height: dco_decode_f_64(arr[1]),
       uncertainty: dco_decode_f_64(arr[2]),
     );
@@ -4502,11 +4502,11 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   @protected
   ScanCeiling sse_decode_scan_ceiling(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_corner = sse_decode_u_32(deserializer);
+    var var_foot = sse_decode_scan_point(deserializer);
     var var_height = sse_decode_f_64(deserializer);
     var var_uncertainty = sse_decode_f_64(deserializer);
     return ScanCeiling(
-      corner: var_corner,
+      foot: var_foot,
       height: var_height,
       uncertainty: var_uncertainty,
     );
@@ -5972,7 +5972,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   @protected
   void sse_encode_scan_ceiling(ScanCeiling self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_u_32(self.corner, serializer);
+    sse_encode_scan_point(self.foot, serializer);
     sse_encode_f_64(self.height, serializer);
     sse_encode_f_64(self.uncertainty, serializer);
   }

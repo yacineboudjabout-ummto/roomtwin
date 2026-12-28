@@ -3132,11 +3132,11 @@ impl SseDecode for crate::api::scan::ScanCamera {
 impl SseDecode for crate::api::scan::ScanCeiling {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_corner = <u32>::sse_decode(deserializer);
+        let mut var_foot = <crate::api::scan::ScanPoint>::sse_decode(deserializer);
         let mut var_height = <f64>::sse_decode(deserializer);
         let mut var_uncertainty = <f64>::sse_decode(deserializer);
         return crate::api::scan::ScanCeiling {
-            corner: var_corner,
+            foot: var_foot,
             height: var_height,
             uncertainty: var_uncertainty,
         };
@@ -4629,7 +4629,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::scan::ScanCamera>
 impl flutter_rust_bridge::IntoDart for crate::api::scan::ScanCeiling {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
-            self.corner.into_into_dart().into_dart(),
+            self.foot.into_into_dart().into_dart(),
             self.height.into_into_dart().into_dart(),
             self.uncertainty.into_into_dart().into_dart(),
         ]
@@ -5974,7 +5974,7 @@ impl SseEncode for crate::api::scan::ScanCamera {
 impl SseEncode for crate::api::scan::ScanCeiling {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <u32>::sse_encode(self.corner, serializer);
+        <crate::api::scan::ScanPoint>::sse_encode(self.foot, serializer);
         <f64>::sse_encode(self.height, serializer);
         <f64>::sse_encode(self.uncertainty, serializer);
     }

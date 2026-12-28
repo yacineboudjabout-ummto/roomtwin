@@ -285,25 +285,26 @@ class ScanCamera {
 
 /// Where the ceiling would be if it were marked now.
 class ScanCeiling {
-  final int corner;
+  /// The place on the floor right below it.
+  final ScanPoint foot;
   final double height;
   final double uncertainty;
 
   const ScanCeiling({
-    required this.corner,
+    required this.foot,
     required this.height,
     required this.uncertainty,
   });
 
   @override
-  int get hashCode => corner.hashCode ^ height.hashCode ^ uncertainty.hashCode;
+  int get hashCode => foot.hashCode ^ height.hashCode ^ uncertainty.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ScanCeiling &&
           runtimeType == other.runtimeType &&
-          corner == other.corner &&
+          foot == other.foot &&
           height == other.height &&
           uncertainty == other.uncertainty;
 }

@@ -57,8 +57,8 @@ class ScanOverlayPainter extends CustomPainter {
     } else if (aim != null && corners.isNotEmpty) {
       line(corners.last, aim.point.toVector());
     }
-    if (ceiling != null && corners.isNotEmpty) {
-      final foot = corners[ceiling.corner];
+    if (ceiling != null) {
+      final foot = ceiling.foot.toVector();
       line(foot, foot + Vector3(0, ceiling.height, 0));
     }
     for (final corner in corners) {

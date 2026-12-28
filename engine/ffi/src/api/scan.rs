@@ -122,7 +122,8 @@ pub struct ScanAim {
 /// Where the ceiling would be if it were marked now.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ScanCeiling {
-    pub corner: u32,
+    /// The place on the floor right below it.
+    pub foot: ScanPoint,
     pub height: f64,
     pub uncertainty: f64,
 }
@@ -319,7 +320,7 @@ impl RoomScan {
                 wall_uncertainty: a.wall_uncertainty,
             }),
             ceiling: view.ceiling.map(|c| ScanCeiling {
-                corner: c.corner as u32,
+                foot: c.foot.into(),
                 height: c.height,
                 uncertainty: c.uncertainty,
             }),

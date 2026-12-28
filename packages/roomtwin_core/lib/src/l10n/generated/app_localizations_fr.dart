@@ -676,7 +676,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get scanStep3 =>
-      'Visez le plafond au-dessus d’un coin pour mesurer sa hauteur.';
+      'Visez l’endroit où un mur touche le plafond pour mesurer la hauteur. Vous pouvez aussi la saisir.';
 
   @override
   String get scanAccuracy =>
@@ -783,14 +783,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get hintPointAtCeiling =>
-      'Visez maintenant le plafond, au-dessus d’un coin.';
+      'Visez maintenant l’endroit où un mur touche le plafond.';
 
   @override
-  String get hintAimAboveCorner => 'Visez juste au-dessus d’un coin marqué.';
+  String get hintAimAboveCorner => 'Visez l’arête entre un mur et le plafond.';
 
   @override
   String get hintMarkCeiling =>
-      'Placez la croix là où les murs touchent le plafond, puis marquez.';
+      'Placez la croix là où le mur touche le plafond, puis marquez.';
 
   @override
   String get hintFinished => 'Tout est mesuré.';
@@ -1589,7 +1589,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get hintRoomIsSafe =>
-      'Les murs sont mesurés. Montrez maintenant le plafond, lentement, depuis le milieu de la pièce.';
+      'Les murs sont mesurés et gardés. Le téléphone a perdu sa position : saisissez la hauteur du plafond, ou visez à nouveau les coins.';
 
   @override
   String get tipEdges =>
