@@ -1258,7 +1258,7 @@ abstract class AppLocalizations {
   /// No description provided for @scanStep2.
   ///
   /// In en, this message translates to:
-  /// **'Aim at each floor corner and mark it. Go around the room, back to the first one.'**
+  /// **'Stand where you see the floor corners. Put the cross on each one and mark it, then go back to the first. If furniture hides a corner, aim where it must be.'**
   String get scanStep2;
 
   /// No description provided for @scanStep3.
@@ -2754,6 +2754,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep edges, furniture or corners in the picture. Plain walls and ceilings make the phone lose its place.'**
   String get tipEdges;
+
+  /// No description provided for @tryAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Try automatic scan'**
+  String get tryAutomatic;
 }
 
 class _AppLocalizationsDelegate

@@ -94,6 +94,9 @@ void main() {
         await tester.tap(find.text(l10n.startScan));
         await tester.pumpAndSettle();
         await check(tester);
+        await tester.tap(find.text(l10n.tryAutomatic));
+        await tester.pumpAndSettle();
+        await check(tester);
         await scanner.session!.play(
           tester,
           scanner.phone.atCorner(SimulatedPhone.bedroom.first),

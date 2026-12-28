@@ -25,8 +25,9 @@ const SCALE_ERROR: f64 = 0.03;
 /// assumption.
 const DEPTH_CEILING_M: f64 = 0.03;
 
-/// A mark less certain than this is refused, in metres.
-const WORST_CORNER_M: f64 = 0.05;
+/// A mark less certain than this is refused, in metres. About 5 m away. Its
+/// margin is shown, so the user decides whether to step closer.
+const WORST_CORNER_M: f64 = 0.12;
 
 /// Smaller level surfaces are noise.
 const MIN_FLOOR_M2: f64 = 0.3;

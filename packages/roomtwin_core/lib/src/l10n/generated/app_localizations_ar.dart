@@ -662,7 +662,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get scanStep2 =>
-      'صوّب نحو كل زاوية في الأرضية وحدّدها. دُر حول الغرفة حتى تعود إلى الأولى.';
+      'قف حيث ترى زوايا الأرضية. ضع العلامة على كل زاوية وحدّدها، ثم عد إلى الأولى. إذا أخفى الأثاث زاوية، فصوّب نحو مكانها المتوقع.';
 
   @override
   String get scanStep3 => 'صوّب نحو السقف فوق إحدى الزوايا لقياس ارتفاعه.';
@@ -1582,4 +1582,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get tipEdges =>
       'أبقِ الحواف أو الأثاث أو الزوايا في الصورة. الجدران والأسقف الخالية تجعل الهاتف يفقد مكانه.';
+
+  @override
+  String get tryAutomatic => 'جرّب المسح التلقائي';
 }

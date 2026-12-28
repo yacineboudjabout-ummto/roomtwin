@@ -16,8 +16,19 @@ The automatic and the marked result of the long room agree within 2%. That shows
 
 The ceiling of the long room is 270 cm from depth and 285 cm from the surface ARCore found. Earlier scans gave 283 and 288 cm.
 
+## The same evening, with the new version
+
+Three automatic scans, all given up.
+
+| Recording | Jumps over 6 cm | Result |
+|---|---|---|
+| 12:48, 93 s | 3, up to 41 cm | too little seen |
+| 12:49, 66 s | 5, up to 70 cm | walls do not close |
+| 12:50, 49 s | 1, 16 cm | 382 by 313 cm, half of it guessed |
+
+So marking corners became the way a scan begins (decision 0017).
+
 ## Not shown
 
-- Any of this on the phone.
-- The wider picture with a real camera. Its drawing was tested on the emulator with made-up pictures.
-- Whether the lens choice can be improved. The next recording will say.
+- Marking corners from the middle of a room, on the phone.
+- Whether the wider camera picture helps.

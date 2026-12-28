@@ -669,7 +669,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanStep2 =>
-      'Aim at each floor corner and mark it. Go around the room, back to the first one.';
+      'Stand where you see the floor corners. Put the cross on each one and mark it, then go back to the first. If furniture hides a corner, aim where it must be.';
 
   @override
   String get scanStep3 =>
@@ -1582,4 +1582,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tipEdges =>
       'Keep edges, furniture or corners in the picture. Plain walls and ceilings make the phone lose its place.';
+
+  @override
+  String get tryAutomatic => 'Try automatic scan';
 }

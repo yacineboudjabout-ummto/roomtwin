@@ -22,6 +22,7 @@ class ScanPanel extends StatelessWidget {
     required this.onFinish,
     this.isLostForLong = false,
     this.onStartOver,
+    this.onSearch,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class ScanPanel extends StatelessWidget {
   /// Waiting longer will hardly help.
   final bool isLostForLong;
   final VoidCallback? onStartOver;
+
+  /// Lets the phone try by itself. Null when it cannot.
+  final VoidCallback? onSearch;
   final VoidCallback onFinish;
 
   @override
@@ -85,6 +89,8 @@ class ScanPanel extends StatelessWidget {
         ),
         if (isClosed && !isFinished)
           TextButton(onPressed: onTypeCeiling, child: Text(l10n.typeHeight)),
+        if (onSearch != null)
+          TextButton(onPressed: onSearch, child: Text(l10n.tryAutomatic)),
       ],
     );
   }

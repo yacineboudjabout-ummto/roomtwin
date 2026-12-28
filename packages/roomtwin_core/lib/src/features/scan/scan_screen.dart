@@ -322,6 +322,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
             onTypeCeiling: () => unawaited(_typeCeiling()),
             onFinish: () => unawaited(_save(_scan.finish())),
             onStartOver: () => unawaited(_scan.startOver()),
+            onSearch: _scan.canSearch ? _scan.searchWalls : null,
           ),
   );
 }

@@ -35,6 +35,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start scanning'));
     await tester.pumpAndSettle();
+    // Marking corners comes first, because it works better.
+    expect(find.text('Mark corner'), findsOneWidget);
+    expect(scanner.session!.depthGoesTo, isNull);
+    await tester.tap(find.text('Try automatic scan'));
+    await tester.pumpAndSettle();
     return (db, scanner);
   }
 
@@ -152,6 +157,20 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect((await stored(tester, db)).scanTier, ScanTier.cornerTapping);
+  });
+
+  testWidgets('after the first mark there is no way to automatic', (
+    tester,
+  ) async {
+    final (_, scanner) = await open(tester, (_) async => throw nothing);
+    await tester.tap(find.text('Mark corners instead'));
+    await tester.pumpAndSettle();
+    expect(find.text('Try automatic scan'), findsOneWidget);
+    final corner = scanner.phone.atCorner(SimulatedPhone.bedroom.first);
+    await scanner.session!.play(tester, corner);
+    await tester.tap(find.text('Mark corner'));
+    await scanner.session!.play(tester, corner);
+    expect(find.text('Try automatic scan'), findsNothing);
   });
 
   testWidgets('guessed walls are shown, and can be confirmed', (tester) async {

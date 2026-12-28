@@ -398,7 +398,7 @@
   "scanRoom": "Scan a room",
   "scanIntroTitle": "Measure with your camera",
   "scanStep1": "Stand in the room and move the phone slowly, so it finds the floor.",
-  "scanStep2": "Aim at each floor corner and mark it. Go around the room, back to the first one.",
+  "scanStep2": "Stand where you see the floor corners. Put the cross on each one and mark it, then go back to the first. If furniture hides a corner, aim where it must be.",
   "scanStep3": "Aim at the ceiling above a corner to measure its height.",
   "scanAccuracy": "A scan is less exact than a tape measure. Measuring one wall afterwards corrects the whole room.",
   "scanPrivacy": "The camera picture stays on this phone and is never saved.",
@@ -1097,5 +1097,6 @@
   "startOver": "Start again",
   "hintNewStart": "The phone lost its place. Point back at the first corners, or start again.",
   "hintRoomIsSafe": "The walls are measured. Now show the phone the ceiling, slowly, from the middle of the room.",
-  "tipEdges": "Keep edges, furniture or corners in the picture. Plain walls and ceilings make the phone lose its place."
+  "tipEdges": "Keep edges, furniture or corners in the picture. Plain walls and ceilings make the phone lose its place.",
+  "tryAutomatic": "Try automatic scan"
 }

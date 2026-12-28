@@ -672,7 +672,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get scanStep2 =>
-      'Visez chaque coin du sol et marquez-le. Faites le tour de la pièce jusqu’au premier.';
+      'Placez-vous là où vous voyez les coins du sol. Mettez la croix sur chacun et marquez-le, puis revenez au premier. Si un meuble cache un coin, visez là où il doit être.';
 
   @override
   String get scanStep3 =>
@@ -1594,4 +1594,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get tipEdges =>
       'Gardez des bords, des meubles ou des coins dans l’image. Les murs et plafonds unis font perdre sa position au téléphone.';
+
+  @override
+  String get tryAutomatic => 'Essayer le scan automatique';
 }

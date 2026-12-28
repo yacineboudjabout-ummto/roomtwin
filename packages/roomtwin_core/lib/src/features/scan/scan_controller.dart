@@ -152,21 +152,13 @@ class ScanController extends ChangeNotifier {
       final session = await _scanner.start();
       if (_disposed) return await session.stop();
       _session = session;
-      final scan = _scan = RoomScan(
+      _scan = RoomScan(
         record: recorder != null,
         depthRecording: session.hasDepth ? recorder?.depthPath : null,
       );
       _recorder = recorder?..describe(session.notes);
       latest.value = null;
       _frames = session.frames.listen(_onFrame, onError: _onCameraError);
-      _isAutomatic = session.hasDepth;
-      if (_isAutomatic) {
-        unawaited(session.sendDepthTo(scan.depthId));
-        _searchTimer = Timer.periodic(
-          const Duration(milliseconds: 1200),
-          (_) => unawaited(_search(scan)),
-        );
-      }
       _show(ScanStage.scanning);
     } on Exception catch (error, stack) {
       _fail(error, stack);
@@ -219,6 +211,27 @@ class ScanController extends ChangeNotifier {
     if (_disposed || _scan != scan || !_isAutomatic) return;
     _found = found;
     _searchProblem = problem;
+    notifyListeners();
+  }
+
+  /// The phone could try to find the walls by itself. Only before the first
+  /// mark, because the two ways cannot be mixed.
+  bool get canSearch =>
+      !_isAutomatic &&
+      (_session?.hasDepth ?? false) &&
+      (latest.value?.$2.corners.isEmpty ?? true);
+
+  /// Lets the phone look for the walls. Not where a scan begins: on a real
+  /// phone it finished 3 rooms of 8, and marking corners 5 of 5.
+  void searchWalls() {
+    final (session, scan) = (_session, _scan);
+    if (!canSearch || session == null || scan == null) return;
+    _isAutomatic = true;
+    unawaited(session.sendDepthTo(scan.depthId));
+    _searchTimer = Timer.periodic(
+      const Duration(milliseconds: 1200),
+      (_) => unawaited(_search(scan)),
+    );
     notifyListeners();
   }
 

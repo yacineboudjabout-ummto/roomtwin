@@ -193,7 +193,7 @@
   "scanRoom": "Scanner une pièce",
   "scanIntroTitle": "Mesurez avec votre appareil photo",
   "scanStep1": "Placez-vous dans la pièce et bougez lentement le téléphone pour qu’il trouve le sol.",
-  "scanStep2": "Visez chaque coin du sol et marquez-le. Faites le tour de la pièce jusqu’au premier.",
+  "scanStep2": "Placez-vous là où vous voyez les coins du sol. Mettez la croix sur chacun et marquez-le, puis revenez au premier. Si un meuble cache un coin, visez là où il doit être.",
   "scanStep3": "Visez le plafond au-dessus d’un coin pour mesurer sa hauteur.",
   "scanAccuracy": "Un scan est moins précis qu’un mètre ruban. Mesurer un mur ensuite corrige toute la pièce.",
   "scanPrivacy": "L’image de la caméra reste sur ce téléphone et n’est jamais enregistrée.",
@@ -442,5 +442,6 @@
   "startOver": "Recommencer",
   "hintNewStart": "Le téléphone a perdu sa position. Visez à nouveau les premiers coins, ou recommencez.",
   "hintRoomIsSafe": "Les murs sont mesurés. Montrez maintenant le plafond, lentement, depuis le milieu de la pièce.",
-  "tipEdges": "Gardez des bords, des meubles ou des coins dans l’image. Les murs et plafonds unis font perdre sa position au téléphone."
+  "tipEdges": "Gardez des bords, des meubles ou des coins dans l’image. Les murs et plafonds unis font perdre sa position au téléphone.",
+  "tryAutomatic": "Essayer le scan automatique"
 }

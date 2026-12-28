@@ -95,6 +95,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.startScan));
     await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.tryAutomatic));
+    await tester.pumpAndSettle();
     final session = scanner.session!;
     final frames = scanner.phone.hold(
       Vector3(-0.6, 0, 0.7),

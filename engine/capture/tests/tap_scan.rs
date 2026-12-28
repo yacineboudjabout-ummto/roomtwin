@@ -85,12 +85,16 @@ fn an_l_shaped_room_works_too() {
 }
 
 #[test]
-fn a_corner_far_away_is_less_certain_and_asks_to_step_closer() {
+fn a_corner_far_away_is_less_certain_and_at_last_too_far() {
     let mut phone = Phone::new();
     let corner = DVec3::new(0.0, FLOOR, 0.0);
     let near = phone.aim(DVec3::new(1.0, 0.0, 0.0), corner);
     let far = phone.aim(DVec3::new(2.8, 0.0, 0.0), corner);
-    let too_far = phone.aim(DVec3::new(5.0, 0.0, 0.0), corner);
+    // From the middle of a large room. The margin says how sure it is.
+    let across = phone.aim(DVec3::new(4.5, 0.0, 0.0), corner);
+    assert_eq!(across.hint, Hint::MarkCorner);
+    assert!(across.aim.unwrap().uncertainty > 0.07);
+    let too_far = phone.aim(DVec3::new(6.5, 0.0, 0.0), corner);
     assert!(near.aim.unwrap().uncertainty < 0.02);
     assert!(far.aim.unwrap().uncertainty > 2.0 * near.aim.unwrap().uncertainty);
     assert_eq!(near.hint, Hint::MarkCorner);
