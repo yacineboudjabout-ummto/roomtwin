@@ -29,6 +29,11 @@
 - 16 tests with the real SDK against a stand-in for Claude: extra fields such as a name, place or picture are refused, and so are wrong codes, too many requests and answers that make no sense. The key is only in the header, and the log holds no words.
 - App client, server, stand-in and layout engine ran together once: check, wish, three layouts that follow it, friendly words, and refused words with an invented number.
 
+## Checks
+
+- `tool/check.sh engine`, `server`, `core`, `scanner`, `app` and `generated` passed: 296 engine tests, 420 app tests, 16 server tests.
+- The whole-app test passed on the emulator with the assistant off.
+
 ## Would the tests notice?
 
 17 faults put in on purpose. 15 were noticed at once. For the other two, tests were added, and then they were noticed too.
