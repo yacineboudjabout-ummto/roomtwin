@@ -1,0 +1,20 @@
+{
+  "name": "roomtwin-server",
+  "description": "Turns wishes into settings for RoomTwin's layout engine. Keeps the API key away from phones.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc",
+    "start": "node build/src/main.js",
+    "test": "node --test build/test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "7.1.2"
+  }
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every check that must pass before work is called finished. CI runs the same.
-# Usage: tool/check.sh [engine|core|scanner|app|generated]   (no argument runs all)
+# Usage: tool/check.sh [engine|server|core|scanner|app|generated]   (no argument runs all)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -10,6 +10,14 @@ engine() (
   cargo fmt --all --check
   cargo clippy --workspace --all-targets --locked -- -D warnings
   cargo test --workspace --locked
+)
+
+# Needs no API key: a stand-in answers in place of Claude.
+server() (
+  cd server
+  npm ci --ignore-scripts --no-fund --no-audit
+  npm run build
+  npm test
 )
 
 core() (
@@ -50,7 +58,7 @@ generated() (
 )
 
 if [ $# -eq 0 ]; then
-  engine && core && scanner && app && generated
+  engine && server && core && scanner && app && generated
 else
   "$1"
 fi
