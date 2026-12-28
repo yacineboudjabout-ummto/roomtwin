@@ -1092,5 +1092,6 @@
   "viewLeft": "Turn the view left",
   "viewRight": "Turn the view right",
   "viewCloser": "Come closer",
-  "viewFurther": "Go further away"
+  "viewFurther": "Go further away",
+  "licences": "Licences"
 }

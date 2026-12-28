@@ -1564,4 +1564,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get viewFurther => 'Go further away';
+
+  @override
+  String get licences => 'Licences';
 }

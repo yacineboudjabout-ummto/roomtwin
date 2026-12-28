@@ -1576,4 +1576,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get viewFurther => 'S’éloigner';
+
+  @override
+  String get licences => 'Licences logicielles';
 }

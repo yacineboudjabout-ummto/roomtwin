@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roomtwin_core/src/data/preferences_repository.dart';
@@ -6,6 +7,7 @@ import 'package:roomtwin_core/src/units/display_measure.dart';
 
 import '../support/app.dart';
 import '../support/engine.dart';
+import '../support/layouts.dart';
 import '../support/rooms.dart';
 
 void main() {
@@ -148,5 +150,23 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the licence of the font can be read', (tester) async {
+    LicenseRegistry.addLicense(
+      () => Stream.value(const LicenseEntryWithLineBreaks(['Cairo'], 'OFL')),
+    );
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Licences'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.ensureVisible(find.text('Licences'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Licences'));
+    await pumpUntil(tester, find.text('Cairo'));
   });
 }

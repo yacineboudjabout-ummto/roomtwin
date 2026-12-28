@@ -2724,6 +2724,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go further away'**
   String get viewFurther;
+
+  /// No description provided for @licences.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences'**
+  String get licences;
 }
 
 class _AppLocalizationsDelegate

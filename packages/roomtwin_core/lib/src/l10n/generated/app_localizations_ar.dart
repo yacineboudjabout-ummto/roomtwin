@@ -1564,4 +1564,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get viewFurther => 'ابتعد';
+
+  @override
+  String get licences => 'التراخيص';
 }

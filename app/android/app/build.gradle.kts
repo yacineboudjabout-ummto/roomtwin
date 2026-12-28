@@ -20,6 +20,13 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["label"] = "RoomTwin"
+        // Installs beside the app, with its own rooms. See
+        // integration_test/speed_test.dart.
+        if (project.hasProperty("speedTest")) {
+            applicationIdSuffix = ".speed"
+            manifestPlaceholders["label"] = "RoomTwin speed test"
+        }
     }
 
     buildTypes {

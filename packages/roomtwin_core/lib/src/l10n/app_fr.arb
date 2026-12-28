@@ -437,5 +437,6 @@
   "viewLeft": "Tourner la vue à gauche",
   "viewRight": "Tourner la vue à droite",
   "viewCloser": "Se rapprocher",
-  "viewFurther": "S’éloigner"
+  "viewFurther": "S’éloigner",
+  "licences": "Licences logicielles"
 }

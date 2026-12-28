@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:roomtwin_core/src/data/preferences_repository.dart';
+import 'package:roomtwin_core/src/l10n/generated/app_localizations.dart';
 import 'package:roomtwin_core/src/model/room.dart';
 import 'package:roomtwin_core/src/plan/plan_view.dart';
 
@@ -127,6 +128,12 @@ void main() {
         await tapText(tester, add[language]!);
         await tapText(tester, desk[language]!);
         await check(tester);
+        final l10n = lookupAppLocalizations(Locale(language));
+        await tapText(tester, l10n.move);
+        await tester.ensureVisible(find.byTooltip(l10n.moveLeft));
+        await tester.pumpAndSettle();
+        await check(tester);
+        await tapText(tester, l10n.moveDone);
         await tapText(tester, editSize[language]!);
         await check(tester);
         await closeSheet(tester);

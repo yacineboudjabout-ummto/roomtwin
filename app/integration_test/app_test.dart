@@ -107,6 +107,16 @@ void main() {
     await _waitFor(tester, find.text('Try others'));
     debugPrint('SUGGESTED in ${search.elapsedMilliseconds} ms');
     expect(find.text('Balanced'), findsOneWidget);
+    // Kept for later, then used.
+    await tester.ensureVisible(find.text('Keep for later'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keep for later'));
+    await _waitFor(tester, find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await _waitFor(tester, find.text('Kept: Balanced'));
+    await _pumpFor(tester, const Duration(seconds: 6));
+    await tester.ensureVisible(find.text('Use this layout'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Use this layout'));
     await _waitFor(tester, find.text('3D'));
 

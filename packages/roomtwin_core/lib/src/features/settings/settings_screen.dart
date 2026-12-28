@@ -73,6 +73,15 @@ class SettingsScreen extends ConsumerWidget {
                 ThemeChoice.dark: l10n.dark,
               },
             ),
+            const SizedBox(height: Gap.l),
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: Gap.xl),
+              title: Text(l10n.licences),
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: l10n.appTitle,
+              ),
+            ),
           ],
         ),
       ),
