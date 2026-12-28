@@ -108,6 +108,17 @@ impl Block {
         (self.local(p).abs() - self.half).max(DVec2::ZERO).length()
     }
 
+    /// The floor between two blocks.
+    pub(crate) fn gap(&self, other: &Self) -> f64 {
+        if self.meets(other) {
+            return 0.0;
+        }
+        // Between two straight-edged shapes a corner is always the nearest.
+        let there = self.corners().into_iter().map(|c| other.distance(c));
+        let back = other.corners().into_iter().map(|c| self.distance(c));
+        there.chain(back).fold(f64::INFINITY, f64::min)
+    }
+
     pub(crate) fn meets(&self, other: &Self) -> bool {
         if self.high <= other.low + EPS || other.high <= self.low + EPS {
             return false;

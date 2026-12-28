@@ -13,8 +13,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'room.dart';
 
-// These functions are ignored because they are not marked as `pub`: `describe`, `to_brief`, `to_broken`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `describe`, `to_brief`, `to_broken`, `to_wishes`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`
 
 /// Judges the room as it is now, followed by other arrangements of furniture in
 /// the same room. All are compared with the first.
@@ -29,11 +29,15 @@ Future<List<EngineLayout>> judgeLayouts({
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LayoutSearch>>
 abstract class LayoutSearch implements RustOpaqueInterface {
   /// The same `seed` always gives the same layouts.
-  factory LayoutSearch({required EngineBrief brief, required int seed}) =>
-      EngineLibrary.instance.api.crateApiLayoutLayoutSearchNew(
-        brief: brief,
-        seed: seed,
-      );
+  factory LayoutSearch({
+    required EngineBrief brief,
+    required int seed,
+    EngineWishes? wishes,
+  }) => EngineLibrary.instance.api.crateApiLayoutLayoutSearchNew(
+    brief: brief,
+    seed: seed,
+    wishes: wishes,
+  );
 
   /// From 0 to 1.
   double get progress;
@@ -180,6 +184,9 @@ class EngineLayout {
   /// One per item.
   final List<EngineSpot> spots;
 
+  /// For each wish of the search, whether it came true.
+  final List<bool> granted;
+
   const EngineLayout({
     required this.items,
     this.focus,
@@ -187,6 +194,7 @@ class EngineLayout {
     required this.changes,
     required this.broken,
     required this.spots,
+    required this.granted,
   });
 
   @override
@@ -196,7 +204,8 @@ class EngineLayout {
       scores.hashCode ^
       changes.hashCode ^
       broken.hashCode ^
-      spots.hashCode;
+      spots.hashCode ^
+      granted.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -208,7 +217,8 @@ class EngineLayout {
           scores == other.scores &&
           changes == other.changes &&
           broken == other.broken &&
-          spots == other.spots;
+          spots == other.spots &&
+          granted == other.granted;
 }
 
 /// Something a layout must never do.
@@ -316,4 +326,114 @@ class EngineSun {
           place == other.place &&
           heading == other.heading &&
           year == other.year;
+}
+
+/// How much each score matters, compared with usual: 1 changes nothing. From
+/// 0.25 to 4.
+class EngineWeights {
+  final double ergonomics;
+  final double movement;
+  final double light;
+  final double airflow;
+  final double appearance;
+
+  const EngineWeights({
+    required this.ergonomics,
+    required this.movement,
+    required this.light,
+    required this.airflow,
+    required this.appearance,
+  });
+
+  @override
+  int get hashCode =>
+      ergonomics.hashCode ^
+      movement.hashCode ^
+      light.hashCode ^
+      airflow.hashCode ^
+      appearance.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is EngineWeights &&
+          runtimeType == other.runtimeType &&
+          ergonomics == other.ergonomics &&
+          movement == other.movement &&
+          light == other.light &&
+          airflow == other.airflow &&
+          appearance == other.appearance;
+}
+
+/// One thing the user asked for. It never holds a position.
+class EngineWish {
+  final EngineWishKind kind;
+  final int item;
+
+  /// For `At` and `NotAt`.
+  final EngineSpot? spot;
+
+  /// The other item, for `Near` and `Apart`. Not named `other`: in Dart that
+  /// would break `==`.
+  final int? partner;
+
+  const EngineWish({
+    required this.kind,
+    required this.item,
+    this.spot,
+    this.partner,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^ item.hashCode ^ spot.hashCode ^ partner.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is EngineWish &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          item == other.item &&
+          spot == other.spot &&
+          partner == other.partner;
+}
+
+/// What an item should do.
+enum EngineWishKind {
+  /// Stays where it is.
+  stay,
+
+  /// Stands at `spot`.
+  at,
+
+  /// Does not stand at `spot`.
+  notAt,
+
+  /// Close to `other`.
+  near,
+
+  /// Well away from `other`.
+  apart,
+}
+
+/// Everything the user asked for.
+class EngineWishes {
+  final EngineWeights weights;
+
+  /// At most 12.
+  final List<EngineWish> list;
+
+  const EngineWishes({required this.weights, required this.list});
+
+  @override
+  int get hashCode => weights.hashCode ^ list.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is EngineWishes &&
+          runtimeType == other.runtimeType &&
+          weights == other.weights &&
+          list == other.list;
 }

@@ -2,6 +2,7 @@
 
 use capture::ScanError;
 use geometry::{OutlineError, RoomError};
+use layout::WrongWish;
 use reconstruct::NoRoom;
 
 /// What is wrong, for the UI to translate.
@@ -26,6 +27,7 @@ pub enum EngineProblem {
     LookHigher,
     WallsNotClosed,
     NoSuchPlace,
+    WrongWish,
 }
 
 /// The problem, and an English detail for logs.
@@ -94,6 +96,15 @@ impl From<NoRoom> for EngineFailure {
                 NoRoom::LookHigher => EngineProblem::LookHigher,
                 NoRoom::NotClosed => EngineProblem::WallsNotClosed,
             },
+            detail: error.to_string(),
+        }
+    }
+}
+
+impl From<WrongWish> for EngineFailure {
+    fn from(error: WrongWish) -> Self {
+        Self {
+            problem: EngineProblem::WrongWish,
             detail: error.to_string(),
         }
     }

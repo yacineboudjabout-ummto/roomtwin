@@ -4,7 +4,7 @@
 use furniture::{Accuracy, DoorSwing, Item, ItemKind, Size, Verdict, check_fit};
 use geometry::{RoomShape, WallOpening};
 use glam::{DVec2, DVec3};
-use layout::{Brief, Layout};
+use layout::{Brief, Layout, Wishes};
 
 pub const EXACT: Accuracy<'static> = Accuracy {
     corner_m: 0.0,
@@ -65,6 +65,7 @@ pub fn bedroom() -> Brief {
             item(ItemKind::FloorPlant, (0.4, 0.4, 1.2), (2.5, 2.0)),
         ],
         sun: None,
+        wishes: Wishes::default(),
         seed: 7,
     }
 }

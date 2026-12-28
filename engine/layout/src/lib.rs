@@ -12,10 +12,12 @@ mod score;
 mod search;
 mod shapes;
 mod units;
+mod wishes;
 
 pub use explain::{Aspect, Change, Spot, explain, spot};
 pub use score::{Judged, Measures, Scores, SunPath, judge};
 pub use search::{ALL_STEPS, difference, suggest, suggest_with_progress};
+pub use wishes::{Weights, Wish, Wishes, WrongWish, is_granted};
 
 use furniture::{DoorSwing, Item};
 use geometry::RoomShape;
@@ -33,6 +35,8 @@ pub struct Brief {
     pub items: Vec<Item>,
     /// Where the sun goes, if the place and direction of the room are known.
     pub sun: Option<SunPath>,
+    /// What the user asked for.
+    pub wishes: Wishes,
     /// The same seed always gives the same layouts.
     pub seed: u64,
 }
@@ -61,6 +65,8 @@ pub struct Layout {
     pub measures: Measures,
     /// What it pays most attention to.
     pub focus: Focus,
+    /// For each wish, in the same order, whether it came true.
+    pub granted: Vec<bool>,
 }
 
 /// Something a layout must never do.

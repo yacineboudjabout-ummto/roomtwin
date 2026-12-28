@@ -72,9 +72,12 @@ fn wire__crate__api__layout__LayoutSearch_new_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_brief = <crate::api::layout::EngineBrief>::sse_decode(&mut deserializer);
             let api_seed = <u32>::sse_decode(&mut deserializer);
+            let api_wishes =
+                <Option<crate::api::layout::EngineWishes>>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, crate::api::failure::EngineFailure>((move || {
-                let output_ok = crate::api::layout::LayoutSearch::new(api_brief, api_seed)?;
+                let output_ok =
+                    crate::api::layout::LayoutSearch::new(api_brief, api_seed, api_wishes)?;
                 std::result::Result::Ok(output_ok)
             })())
         },
@@ -2149,6 +2152,7 @@ impl SseDecode for crate::api::layout::EngineLayout {
         let mut var_changes = <Vec<crate::api::layout::EngineChange>>::sse_decode(deserializer);
         let mut var_broken = <Vec<crate::api::layout::EngineBroken>>::sse_decode(deserializer);
         let mut var_spots = <Vec<crate::api::layout::EngineSpot>>::sse_decode(deserializer);
+        let mut var_granted = <Vec<bool>>::sse_decode(deserializer);
         return crate::api::layout::EngineLayout {
             items: var_items,
             focus: var_focus,
@@ -2156,6 +2160,7 @@ impl SseDecode for crate::api::layout::EngineLayout {
             changes: var_changes,
             broken: var_broken,
             spots: var_spots,
+            granted: var_granted,
         };
     }
 }
@@ -2338,6 +2343,7 @@ impl SseDecode for crate::api::failure::EngineProblem {
             16 => crate::api::failure::EngineProblem::LookHigher,
             17 => crate::api::failure::EngineProblem::WallsNotClosed,
             18 => crate::api::failure::EngineProblem::NoSuchPlace,
+            19 => crate::api::failure::EngineProblem::WrongWish,
             _ => unreachable!("Invalid variant for EngineProblem: {}", inner),
         };
     }
@@ -2512,6 +2518,67 @@ impl SseDecode for crate::api::furniture::EngineVerdict {
     }
 }
 
+impl SseDecode for crate::api::layout::EngineWeights {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_ergonomics = <f64>::sse_decode(deserializer);
+        let mut var_movement = <f64>::sse_decode(deserializer);
+        let mut var_light = <f64>::sse_decode(deserializer);
+        let mut var_airflow = <f64>::sse_decode(deserializer);
+        let mut var_appearance = <f64>::sse_decode(deserializer);
+        return crate::api::layout::EngineWeights {
+            ergonomics: var_ergonomics,
+            movement: var_movement,
+            light: var_light,
+            airflow: var_airflow,
+            appearance: var_appearance,
+        };
+    }
+}
+
+impl SseDecode for crate::api::layout::EngineWish {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_kind = <crate::api::layout::EngineWishKind>::sse_decode(deserializer);
+        let mut var_item = <u32>::sse_decode(deserializer);
+        let mut var_spot = <Option<crate::api::layout::EngineSpot>>::sse_decode(deserializer);
+        let mut var_partner = <Option<u32>>::sse_decode(deserializer);
+        return crate::api::layout::EngineWish {
+            kind: var_kind,
+            item: var_item,
+            spot: var_spot,
+            partner: var_partner,
+        };
+    }
+}
+
+impl SseDecode for crate::api::layout::EngineWishKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::layout::EngineWishKind::Stay,
+            1 => crate::api::layout::EngineWishKind::At,
+            2 => crate::api::layout::EngineWishKind::NotAt,
+            3 => crate::api::layout::EngineWishKind::Near,
+            4 => crate::api::layout::EngineWishKind::Apart,
+            _ => unreachable!("Invalid variant for EngineWishKind: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::layout::EngineWishes {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_weights = <crate::api::layout::EngineWeights>::sse_decode(deserializer);
+        let mut var_list = <Vec<crate::api::layout::EngineWish>>::sse_decode(deserializer);
+        return crate::api::layout::EngineWishes {
+            weights: var_weights,
+            list: var_list,
+        };
+    }
+}
+
 impl SseDecode for f32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2574,6 +2641,18 @@ impl SseDecode for i64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         deserializer.cursor.read_i64::<NativeEndian>().unwrap()
+    }
+}
+
+impl SseDecode for Vec<bool> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<bool>::sse_decode(deserializer));
+        }
+        return ans_;
     }
 }
 
@@ -2740,6 +2819,18 @@ impl SseDecode for Vec<crate::api::layout::EngineSpot> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::layout::EngineSpot>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::layout::EngineWish> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::layout::EngineWish>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -2979,11 +3070,33 @@ impl SseDecode for Option<crate::api::failure::EngineProblem> {
     }
 }
 
+impl SseDecode for Option<crate::api::layout::EngineSpot> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::layout::EngineSpot>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::layout::EngineSun> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::layout::EngineSun>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::layout::EngineWishes> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::layout::EngineWishes>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -3939,6 +4052,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineLayout {
             self.changes.into_into_dart().into_dart(),
             self.broken.into_into_dart().into_dart(),
             self.spots.into_into_dart().into_dart(),
+            self.granted.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4201,6 +4315,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::failure::EngineProblem {
             Self::LookHigher => 16.into_dart(),
             Self::WallsNotClosed => 17.into_dart(),
             Self::NoSuchPlace => 18.into_dart(),
+            Self::WrongWish => 19.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -4459,6 +4574,98 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::furniture::EngineVerdict>
     for crate::api::furniture::EngineVerdict
 {
     fn into_into_dart(self) -> crate::api::furniture::EngineVerdict {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineWeights {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.ergonomics.into_into_dart().into_dart(),
+            self.movement.into_into_dart().into_dart(),
+            self.light.into_into_dart().into_dart(),
+            self.airflow.into_into_dart().into_dart(),
+            self.appearance.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::layout::EngineWeights
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineWeights>
+    for crate::api::layout::EngineWeights
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineWeights {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineWish {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.kind.into_into_dart().into_dart(),
+            self.item.into_into_dart().into_dart(),
+            self.spot.into_into_dart().into_dart(),
+            self.partner.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::layout::EngineWish
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineWish>
+    for crate::api::layout::EngineWish
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineWish {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineWishKind {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Stay => 0.into_dart(),
+            Self::At => 1.into_dart(),
+            Self::NotAt => 2.into_dart(),
+            Self::Near => 3.into_dart(),
+            Self::Apart => 4.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::layout::EngineWishKind
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineWishKind>
+    for crate::api::layout::EngineWishKind
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineWishKind {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::layout::EngineWishes {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.weights.into_into_dart().into_dart(),
+            self.list.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::layout::EngineWishes
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::layout::EngineWishes>
+    for crate::api::layout::EngineWishes
+{
+    fn into_into_dart(self) -> crate::api::layout::EngineWishes {
         self
     }
 }
@@ -5202,6 +5409,7 @@ impl SseEncode for crate::api::layout::EngineLayout {
         <Vec<crate::api::layout::EngineChange>>::sse_encode(self.changes, serializer);
         <Vec<crate::api::layout::EngineBroken>>::sse_encode(self.broken, serializer);
         <Vec<crate::api::layout::EngineSpot>>::sse_encode(self.spots, serializer);
+        <Vec<bool>>::sse_encode(self.granted, serializer);
     }
 }
 
@@ -5326,6 +5534,7 @@ impl SseEncode for crate::api::failure::EngineProblem {
                 crate::api::failure::EngineProblem::LookHigher => 16,
                 crate::api::failure::EngineProblem::WallsNotClosed => 17,
                 crate::api::failure::EngineProblem::NoSuchPlace => 18,
+                crate::api::failure::EngineProblem::WrongWish => 19,
                 _ => {
                     unimplemented!("");
                 }
@@ -5479,6 +5688,54 @@ impl SseEncode for crate::api::furniture::EngineVerdict {
     }
 }
 
+impl SseEncode for crate::api::layout::EngineWeights {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <f64>::sse_encode(self.ergonomics, serializer);
+        <f64>::sse_encode(self.movement, serializer);
+        <f64>::sse_encode(self.light, serializer);
+        <f64>::sse_encode(self.airflow, serializer);
+        <f64>::sse_encode(self.appearance, serializer);
+    }
+}
+
+impl SseEncode for crate::api::layout::EngineWish {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::layout::EngineWishKind>::sse_encode(self.kind, serializer);
+        <u32>::sse_encode(self.item, serializer);
+        <Option<crate::api::layout::EngineSpot>>::sse_encode(self.spot, serializer);
+        <Option<u32>>::sse_encode(self.partner, serializer);
+    }
+}
+
+impl SseEncode for crate::api::layout::EngineWishKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::layout::EngineWishKind::Stay => 0,
+                crate::api::layout::EngineWishKind::At => 1,
+                crate::api::layout::EngineWishKind::NotAt => 2,
+                crate::api::layout::EngineWishKind::Near => 3,
+                crate::api::layout::EngineWishKind::Apart => 4,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::layout::EngineWishes {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::layout::EngineWeights>::sse_encode(self.weights, serializer);
+        <Vec<crate::api::layout::EngineWish>>::sse_encode(self.list, serializer);
+    }
+}
+
 impl SseEncode for f32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5530,6 +5787,16 @@ impl SseEncode for i64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         serializer.cursor.write_i64::<NativeEndian>(self).unwrap();
+    }
+}
+
+impl SseEncode for Vec<bool> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <bool>::sse_encode(item, serializer);
+        }
     }
 }
 
@@ -5659,6 +5926,16 @@ impl SseEncode for Vec<crate::api::layout::EngineSpot> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::layout::EngineSpot>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::layout::EngineWish> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::layout::EngineWish>::sse_encode(item, serializer);
         }
     }
 }
@@ -5853,12 +6130,32 @@ impl SseEncode for Option<crate::api::failure::EngineProblem> {
     }
 }
 
+impl SseEncode for Option<crate::api::layout::EngineSpot> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::layout::EngineSpot>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::layout::EngineSun> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::layout::EngineSun>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::layout::EngineWishes> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::layout::EngineWishes>::sse_encode(value, serializer);
         }
     }
 }

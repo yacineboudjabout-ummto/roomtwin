@@ -85,6 +85,18 @@ pub const REACH_M: f64 = 0.55;
 /// assumption.
 pub const WORTH_TELLING: f64 = 3.0;
 
+/// Two things with less floor than this between them are close together. Design
+/// assumption.
+pub const NEAR_M: f64 = 0.6;
+
+/// Two things with at least this much floor between them are well apart. Design
+/// assumption.
+pub const APART_M: f64 = 1.5;
+
+/// Points lost for a wish that did not come true. More than any score can win
+/// back, less than a way that is shut. Design assumption.
+pub const WISH: f64 = 60.0;
+
 /// Size of the squares in which ways are searched, in metres.
 pub(crate) const CELL_M: f64 = 0.1;
 

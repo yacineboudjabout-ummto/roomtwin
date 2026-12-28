@@ -6,7 +6,7 @@ use glam::DVec2;
 use sun::{Day, NoSun, Place, SunCourse, glare_along};
 
 use crate::{
-    Brief, Focus, Rule, config,
+    Brief, Focus, Rule, Weights, config,
     grid::{Field, Grid},
     shapes::{Block, axes, blocks, floor_point, is_desk, is_out_of_the_way, is_table, needs_way},
     units::{good_range, groups, screen_distance, seat},
@@ -103,8 +103,8 @@ impl Scores {
         .flatten()
     }
 
-    /// One number for what matters most here.
-    pub fn total(&self, focus: Focus) -> f64 {
+    /// One number for what matters most here, and to the user.
+    pub fn total(&self, focus: Focus, wished: &Weights) -> f64 {
         let weights = weights(focus);
         let scores = [
             self.ergonomics,
@@ -113,6 +113,7 @@ impl Scores {
             self.airflow,
             Some(self.appearance),
         ];
+        let weights = weights.into_iter().zip(wished.all()).map(|(a, b)| a * b);
         mean(scores.into_iter().zip(weights))
     }
 }

@@ -4,14 +4,14 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use ::layout::{
-    ALL_STEPS, Aspect, Brief, Focus, Judged, NoLayout, Rule, Scores, Spot, SunPath, explain, judge,
-    spot, suggest_with_progress,
+    ALL_STEPS, Aspect, Brief, Focus, Judged, NoLayout, Rule, Scores, Spot, SunPath, Weights, Wish,
+    Wishes, explain, judge, spot, suggest_with_progress,
 };
 use flutter_rust_bridge::frb;
 use furniture::Item;
 
 use super::{
-    failure::EngineFailure,
+    failure::{EngineFailure, EngineProblem},
     furniture::{EngineDoor, EngineItem, from_items, to_items, to_swings},
     light::EnginePlace,
     outline::indices,
@@ -38,6 +38,52 @@ pub struct EngineSun {
     /// Compass direction of the top of the plan, in radians.
     pub heading: f64,
     pub year: i32,
+}
+
+/// How much each score matters, compared with usual: 1 changes nothing. From
+/// 0.25 to 4.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EngineWeights {
+    pub ergonomics: f64,
+    pub movement: f64,
+    pub light: f64,
+    pub airflow: f64,
+    pub appearance: f64,
+}
+
+/// What an item should do.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EngineWishKind {
+    /// Stays where it is.
+    Stay,
+    /// Stands at `spot`.
+    At,
+    /// Does not stand at `spot`.
+    NotAt,
+    /// Close to `other`.
+    Near,
+    /// Well away from `other`.
+    Apart,
+}
+
+/// One thing the user asked for. It never holds a position.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EngineWish {
+    pub kind: EngineWishKind,
+    pub item: u32,
+    /// For `At` and `NotAt`.
+    pub spot: Option<EngineSpot>,
+    /// The other item, for `Near` and `Apart`. Not named `other`: in Dart that
+    /// would break `==`.
+    pub partner: Option<u32>,
+}
+
+/// Everything the user asked for.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EngineWishes {
+    pub weights: EngineWeights,
+    /// At most 12.
+    pub list: Vec<EngineWish>,
 }
 
 /// What a suggestion pays most attention to.
@@ -130,6 +176,8 @@ pub struct EngineLayout {
     pub broken: Vec<EngineBroken>,
     /// One per item.
     pub spots: Vec<EngineSpot>,
+    /// For each wish of the search, whether it came true.
+    pub granted: Vec<bool>,
 }
 
 /// The answer of a search.
@@ -154,9 +202,18 @@ pub struct LayoutSearch {
 impl LayoutSearch {
     /// The same `seed` always gives the same layouts.
     #[frb(sync)]
-    pub fn new(brief: EngineBrief, seed: u32) -> Result<Self, EngineFailure> {
+    pub fn new(
+        brief: EngineBrief,
+        seed: u32,
+        wishes: Option<EngineWishes>,
+    ) -> Result<Self, EngineFailure> {
+        let mut brief = to_brief(brief, seed)?;
+        if let Some(wishes) = wishes {
+            brief.wishes = to_wishes(wishes)?;
+            brief.wishes.check(brief.items.len())?;
+        }
         Ok(Self {
-            brief: to_brief(brief, seed)?,
+            brief,
             stop: AtomicBool::new(false),
             done: AtomicUsize::new(0),
         })
@@ -174,7 +231,10 @@ impl LayoutSearch {
                         broken: Vec::new(),
                     };
                     let focus = Some(layout.focus.into());
-                    describe(&self.brief, layout.items, focus, &judged, &now)
+                    EngineLayout {
+                        granted: layout.granted,
+                        ..describe(&self.brief, layout.items, focus, &judged, &now)
+                    }
                 });
                 EngineSuggestions {
                     layouts: layouts.collect(),
@@ -236,7 +296,43 @@ fn to_brief(brief: EngineBrief, seed: u32) -> Result<Brief, EngineFailure> {
         windows: indices(&brief.windows),
         items: to_items(brief.items)?,
         sun,
+        wishes: Wishes::default(),
         seed: u64::from(seed),
+    })
+}
+
+fn to_wishes(wishes: EngineWishes) -> Result<Wishes, EngineFailure> {
+    let EngineWeights {
+        ergonomics,
+        movement,
+        light,
+        airflow,
+        appearance,
+    } = wishes.weights;
+    let list = wishes.list.into_iter().map(|wish| {
+        let item = wish.item as usize;
+        let (spot, other) = (wish.spot.map(Spot::from), wish.partner.map(|o| o as usize));
+        match (wish.kind, spot, other) {
+            (EngineWishKind::Stay, None, None) => Ok(Wish::Stay { item }),
+            (EngineWishKind::At, Some(spot), None) => Ok(Wish::At { item, spot }),
+            (EngineWishKind::NotAt, Some(spot), None) => Ok(Wish::NotAt { item, spot }),
+            (EngineWishKind::Near, None, Some(other)) => Ok(Wish::Near { item, other }),
+            (EngineWishKind::Apart, None, Some(other)) => Ok(Wish::Apart { item, other }),
+            _ => Err(EngineFailure {
+                problem: EngineProblem::WrongWish,
+                detail: format!("incomplete wish {wish:?}"),
+            }),
+        }
+    });
+    Ok(Wishes {
+        weights: Weights {
+            ergonomics,
+            movement,
+            light,
+            airflow,
+            appearance,
+        },
+        list: list.collect::<Result<_, _>>()?,
     })
 }
 
@@ -266,6 +362,7 @@ fn describe(
             })
             .collect(),
         broken: judged.broken.iter().copied().map(to_broken).collect(),
+        granted: Vec::new(),
     }
 }
 
@@ -313,6 +410,17 @@ impl From<Spot> for EngineSpot {
             Spot::Corner => Self::Corner,
             Spot::Wall => Self::Wall,
             Spot::Middle => Self::Middle,
+        }
+    }
+}
+
+impl From<EngineSpot> for Spot {
+    fn from(spot: EngineSpot) -> Self {
+        match spot {
+            EngineSpot::Window => Self::Window,
+            EngineSpot::Corner => Self::Corner,
+            EngineSpot::Wall => Self::Wall,
+            EngineSpot::Middle => Self::Middle,
         }
     }
 }

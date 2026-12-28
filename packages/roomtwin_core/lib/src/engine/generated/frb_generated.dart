@@ -95,6 +95,7 @@ abstract class EngineLibraryApi extends BaseApi {
   LayoutSearch crateApiLayoutLayoutSearchNew({
     required EngineBrief brief,
     required int seed,
+    EngineWishes? wishes,
   });
 
   double crateApiLayoutLayoutSearchProgress({required LayoutSearch that});
@@ -356,6 +357,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   LayoutSearch crateApiLayoutLayoutSearchNew({
     required EngineBrief brief,
     required int seed,
+    EngineWishes? wishes,
   }) {
     return handler.executeSync(
       SyncTask(
@@ -363,6 +365,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_engine_brief(brief, serializer);
           sse_encode_u_32(seed, serializer);
+          sse_encode_opt_box_autoadd_engine_wishes(wishes, serializer);
           return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
         },
         codec: SseCodec(
@@ -371,7 +374,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
           decodeErrorData: sse_decode_engine_failure,
         ),
         constMeta: kCrateApiLayoutLayoutSearchNewConstMeta,
-        argValues: [brief, seed],
+        argValues: [brief, seed, wishes],
         apiImpl: this,
       ),
     );
@@ -380,7 +383,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   TaskConstMeta get kCrateApiLayoutLayoutSearchNewConstMeta =>
       const TaskConstMeta(
         debugName: "LayoutSearch_new",
-        argNames: ["brief", "seed"],
+        argNames: ["brief", "seed", "wishes"],
       );
 
   @override
@@ -1940,6 +1943,12 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  EngineSpot dco_decode_box_autoadd_engine_spot(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_engine_spot(raw);
+  }
+
+  @protected
   EngineSun dco_decode_box_autoadd_engine_sun(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_engine_sun(raw);
@@ -1949,6 +1958,12 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   EngineVector dco_decode_box_autoadd_engine_vector(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_engine_vector(raw);
+  }
+
+  @protected
+  EngineWishes dco_decode_box_autoadd_engine_wishes(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_engine_wishes(raw);
   }
 
   @protected
@@ -2246,8 +2261,8 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   EngineLayout dco_decode_engine_layout(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return EngineLayout(
       items: dco_decode_list_engine_item(arr[0]),
       focus: dco_decode_opt_box_autoadd_engine_focus(arr[1]),
@@ -2255,6 +2270,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
       changes: dco_decode_list_engine_change(arr[3]),
       broken: dco_decode_list_engine_broken(arr[4]),
       spots: dco_decode_list_engine_spot(arr[5]),
+      granted: dco_decode_list_bool(arr[6]),
     );
   }
 
@@ -2523,6 +2539,53 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  EngineWeights dco_decode_engine_weights(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return EngineWeights(
+      ergonomics: dco_decode_f_64(arr[0]),
+      movement: dco_decode_f_64(arr[1]),
+      light: dco_decode_f_64(arr[2]),
+      airflow: dco_decode_f_64(arr[3]),
+      appearance: dco_decode_f_64(arr[4]),
+    );
+  }
+
+  @protected
+  EngineWish dco_decode_engine_wish(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return EngineWish(
+      kind: dco_decode_engine_wish_kind(arr[0]),
+      item: dco_decode_u_32(arr[1]),
+      spot: dco_decode_opt_box_autoadd_engine_spot(arr[2]),
+      partner: dco_decode_opt_box_autoadd_u_32(arr[3]),
+    );
+  }
+
+  @protected
+  EngineWishKind dco_decode_engine_wish_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return EngineWishKind.values[raw as int];
+  }
+
+  @protected
+  EngineWishes dco_decode_engine_wishes(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return EngineWishes(
+      weights: dco_decode_engine_weights(arr[0]),
+      list: dco_decode_list_engine_wish(arr[1]),
+    );
+  }
+
+  @protected
   double dco_decode_f_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as double;
@@ -2579,6 +2642,12 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   PlatformInt64 dco_decode_i_64(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodeI64(raw);
+  }
+
+  @protected
+  List<bool> dco_decode_list_bool(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_bool).toList();
   }
 
   @protected
@@ -2657,6 +2726,12 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   List<EngineSpot> dco_decode_list_engine_spot(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_engine_spot).toList();
+  }
+
+  @protected
+  List<EngineWish> dco_decode_list_engine_wish(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_engine_wish).toList();
   }
 
   @protected
@@ -2795,9 +2870,21 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  EngineSpot? dco_decode_opt_box_autoadd_engine_spot(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_engine_spot(raw);
+  }
+
+  @protected
   EngineSun? dco_decode_opt_box_autoadd_engine_sun(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_engine_sun(raw);
+  }
+
+  @protected
+  EngineWishes? dco_decode_opt_box_autoadd_engine_wishes(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_engine_wishes(raw);
   }
 
   @protected
@@ -3291,6 +3378,12 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  EngineSpot sse_decode_box_autoadd_engine_spot(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_engine_spot(deserializer));
+  }
+
+  @protected
   EngineSun sse_decode_box_autoadd_engine_sun(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_engine_sun(deserializer));
@@ -3302,6 +3395,14 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_engine_vector(deserializer));
+  }
+
+  @protected
+  EngineWishes sse_decode_box_autoadd_engine_wishes(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_engine_wishes(deserializer));
   }
 
   @protected
@@ -3621,6 +3722,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     var var_changes = sse_decode_list_engine_change(deserializer);
     var var_broken = sse_decode_list_engine_broken(deserializer);
     var var_spots = sse_decode_list_engine_spot(deserializer);
+    var var_granted = sse_decode_list_bool(deserializer);
     return EngineLayout(
       items: var_items,
       focus: var_focus,
@@ -3628,6 +3730,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
       changes: var_changes,
       broken: var_broken,
       spots: var_spots,
+      granted: var_granted,
     );
   }
 
@@ -3892,6 +3995,53 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  EngineWeights sse_decode_engine_weights(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_ergonomics = sse_decode_f_64(deserializer);
+    var var_movement = sse_decode_f_64(deserializer);
+    var var_light = sse_decode_f_64(deserializer);
+    var var_airflow = sse_decode_f_64(deserializer);
+    var var_appearance = sse_decode_f_64(deserializer);
+    return EngineWeights(
+      ergonomics: var_ergonomics,
+      movement: var_movement,
+      light: var_light,
+      airflow: var_airflow,
+      appearance: var_appearance,
+    );
+  }
+
+  @protected
+  EngineWish sse_decode_engine_wish(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_engine_wish_kind(deserializer);
+    var var_item = sse_decode_u_32(deserializer);
+    var var_spot = sse_decode_opt_box_autoadd_engine_spot(deserializer);
+    var var_partner = sse_decode_opt_box_autoadd_u_32(deserializer);
+    return EngineWish(
+      kind: var_kind,
+      item: var_item,
+      spot: var_spot,
+      partner: var_partner,
+    );
+  }
+
+  @protected
+  EngineWishKind sse_decode_engine_wish_kind(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return EngineWishKind.values[inner];
+  }
+
+  @protected
+  EngineWishes sse_decode_engine_wishes(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_weights = sse_decode_engine_weights(deserializer);
+    var var_list = sse_decode_list_engine_wish(deserializer);
+    return EngineWishes(weights: var_weights, list: var_list);
+  }
+
+  @protected
   double sse_decode_f_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getFloat32();
@@ -3944,6 +4094,18 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getPlatformInt64();
+  }
+
+  @protected
+  List<bool> sse_decode_list_bool(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <bool>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_bool(deserializer));
+    }
+    return ans_;
   }
 
   @protected
@@ -4114,6 +4276,18 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     var ans_ = <EngineSpot>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_engine_spot(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<EngineWish> sse_decode_list_engine_wish(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <EngineWish>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_engine_wish(deserializer));
     }
     return ans_;
   }
@@ -4353,6 +4527,19 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  EngineSpot? sse_decode_opt_box_autoadd_engine_spot(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_engine_spot(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   EngineSun? sse_decode_opt_box_autoadd_engine_sun(
     SseDeserializer deserializer,
   ) {
@@ -4360,6 +4547,19 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_engine_sun(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  EngineWishes? sse_decode_opt_box_autoadd_engine_wishes(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_engine_wishes(deserializer));
     } else {
       return null;
     }
@@ -4913,6 +5113,15 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  void sse_encode_box_autoadd_engine_spot(
+    EngineSpot self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_engine_spot(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_engine_sun(
     EngineSun self,
     SseSerializer serializer,
@@ -4928,6 +5137,15 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_engine_vector(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_engine_wishes(
+    EngineWishes self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_engine_wishes(self, serializer);
   }
 
   @protected
@@ -5196,6 +5414,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     sse_encode_list_engine_change(self.changes, serializer);
     sse_encode_list_engine_broken(self.broken, serializer);
     sse_encode_list_engine_spot(self.spots, serializer);
+    sse_encode_list_bool(self.granted, serializer);
   }
 
   @protected
@@ -5396,6 +5615,41 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  void sse_encode_engine_weights(EngineWeights self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_f_64(self.ergonomics, serializer);
+    sse_encode_f_64(self.movement, serializer);
+    sse_encode_f_64(self.light, serializer);
+    sse_encode_f_64(self.airflow, serializer);
+    sse_encode_f_64(self.appearance, serializer);
+  }
+
+  @protected
+  void sse_encode_engine_wish(EngineWish self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_engine_wish_kind(self.kind, serializer);
+    sse_encode_u_32(self.item, serializer);
+    sse_encode_opt_box_autoadd_engine_spot(self.spot, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.partner, serializer);
+  }
+
+  @protected
+  void sse_encode_engine_wish_kind(
+    EngineWishKind self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_engine_wishes(EngineWishes self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_engine_weights(self.weights, serializer);
+    sse_encode_list_engine_wish(self.list, serializer);
+  }
+
+  @protected
   void sse_encode_f_32(double self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putFloat32(self);
@@ -5440,6 +5694,15 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putPlatformInt64(self);
+  }
+
+  @protected
+  void sse_encode_list_bool(List<bool> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_bool(item, serializer);
+    }
   }
 
   @protected
@@ -5595,6 +5858,18 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_engine_spot(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_engine_wish(
+    List<EngineWish> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_engine_wish(item, serializer);
     }
   }
 
@@ -5839,6 +6114,19 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_engine_spot(
+    EngineSpot? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_engine_spot(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_engine_sun(
     EngineSun? self,
     SseSerializer serializer,
@@ -5848,6 +6136,19 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_engine_sun(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_engine_wishes(
+    EngineWishes? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_engine_wishes(self, serializer);
     }
   }
 

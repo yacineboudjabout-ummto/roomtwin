@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use common::*;
 use furniture::{DoorSwing, Item, ItemKind};
 use geometry::{RoomShape, WallOpening};
-use layout::{Brief, NoLayout, Rule, difference, judge, suggest};
+use layout::{Brief, NoLayout, Rule, Wishes, difference, judge, suggest};
 use proptest::prelude::*;
 
 static GO_ON: AtomicBool = AtomicBool::new(false);
@@ -202,6 +202,7 @@ fn an_l_shaped_living_room_works() {
             item(ItemKind::Rug, (2.0, 1.4, 0.01), (2.0, 3.0)),
         ],
         sun: None,
+        wishes: Wishes::default(),
         seed: 3,
     };
     let found = three(&brief);
@@ -258,7 +259,7 @@ proptest! {
         }
         let brief = Brief {
             room, doors: vec![DoorSwing { opening: 0, hinge_at_start: true, inward }],
-            windows, items, sun: None, seed,
+            windows, items, sun: None, wishes: Wishes::default(), seed,
         };
         if let Ok(found) = suggest(&brief, &GO_ON) {
             prop_assert!(!found.is_empty() && found.len() <= 3);

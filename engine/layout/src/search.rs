@@ -11,10 +11,11 @@ use furniture::{Item, ItemKind, Mount};
 use glam::DVec2;
 
 use crate::{
-    Brief, Focus, Layout, NoLayout, Rule, config,
+    Brief, Focus, Layout, NoLayout, Rule, Weights, Wish, config,
     score::{Body, Found, Scene, Standing, judge, wants_wall},
     shapes::{Block, axes, blocks, floor_point, is_desk, is_out_of_the_way},
     units::{Pose, Unit, tidy, units},
+    wishes::{is_granted, missing},
 };
 
 /// How many layouts there are at most.
@@ -49,6 +50,27 @@ pub fn suggest_with_progress(
     stop: &AtomicBool,
     done: &AtomicUsize,
 ) -> Result<Vec<Layout>, NoLayout> {
+    // What should stay is locked, but only while searching.
+    let mut held = brief.clone();
+    for wish in &brief.wishes.list {
+        if let Wish::Stay { item } = *wish {
+            held.items[item].locked = true;
+        }
+    }
+    let mut found = search(&held, stop, done)?;
+    for layout in &mut found {
+        for (item, was) in layout.items.iter_mut().zip(&brief.items) {
+            item.locked = was.locked;
+        }
+        let wishes = brief.wishes.list.iter();
+        layout.granted = wishes
+            .map(|&w| is_granted(brief, &layout.items, w))
+            .collect();
+    }
+    Ok(found)
+}
+
+fn search(brief: &Brief, stop: &AtomicBool, done: &AtomicUsize) -> Result<Vec<Layout>, NoLayout> {
     let search = Search::new(brief)?;
     search.check_each_alone()?;
     let has_desk = brief.items.iter().any(|i| is_desk(i.kind));
@@ -107,17 +129,18 @@ pub fn suggest_with_progress(
             scores: judged.scores,
             measures: judged.measures,
             focus,
+            granted: Vec::new(),
         });
     }
     if found.is_empty() {
         return Err(trouble.unwrap_or(NoLayout::NothingToMove));
     }
-    name_by_strength(&mut found);
+    name_by_strength(&mut found, &brief.wishes.weights);
     Ok(found)
 }
 
 /// Gives each focus to the layout that is best at it, all three together.
-fn name_by_strength(found: &mut [Layout]) {
+fn name_by_strength(found: &mut [Layout], wished: &Weights) {
     let focuses: Vec<_> = found.iter().map(|l| l.focus).collect();
     let mut orders = vec![vec![]];
     for _ in 0..found.len() {
@@ -133,7 +156,7 @@ fn name_by_strength(found: &mut [Layout]) {
     }
     let worth = |order: &[usize]| -> f64 {
         let pairs = order.iter().zip(&focuses);
-        pairs.map(|(&i, &f)| found[i].scores.total(f)).sum()
+        pairs.map(|(&i, &f)| found[i].scores.total(f, wished)).sum()
     };
     let mut best = orders[0].clone();
     for order in orders {
@@ -635,8 +658,14 @@ impl<'a> Search<'a> {
             })
             .sum();
         let shut = found.unreached.len() as f64 * NO_WAY;
+        let wishes = &self.brief.wishes;
+        let unmet: f64 = wishes
+            .list
+            .iter()
+            .map(|&w| missing(self.brief, &state.items, w) * config::WISH)
+            .sum();
         (
-            found.scores.total(focus) - same - shut,
+            found.scores.total(focus, &wishes.weights) - same - shut - unmet,
             found.unreached.first().copied(),
         )
     }

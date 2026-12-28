@@ -115,11 +115,22 @@ pub enum Spot {
 
 /// Names the place of an item.
 pub fn spot(brief: &Brief, item: &Item) -> Spot {
+    if is_at_window(brief, item) {
+        return Spot::Window;
+    }
+    match walls_touched(brief, item) {
+        0 => Spot::Middle,
+        1 => Spot::Wall,
+        _ => Spot::Corner,
+    }
+}
+
+/// Whether it is within reach of a window.
+pub(crate) fn is_at_window(brief: &Brief, item: &Item) -> bool {
     const WINDOW: f64 = 0.8;
-    const WALL: f64 = 0.15;
     let room = &brief.room;
     let own = blocks(item);
-    let is_at_window = brief
+    brief
         .windows
         .iter()
         .filter_map(|&w| room.openings.get(w))
@@ -130,11 +141,15 @@ pub fn spot(brief: &Brief, item: &Item) -> Spot {
                 let p = start + along * (o.offset + o.width * f64::from(i) / 10.0);
                 own.iter().any(|b| b.distance(p) < WINDOW)
             })
-        });
-    if is_at_window {
-        return Spot::Window;
-    }
-    let near = (0..room.corners.len())
+        })
+}
+
+/// How many walls it stands against.
+pub(crate) fn walls_touched(brief: &Brief, item: &Item) -> usize {
+    const WALL: f64 = 0.15;
+    let room = &brief.room;
+    let own = blocks(item);
+    (0..room.corners.len())
         .filter(|&w| {
             let (start, end) = room.wall(w);
             let along = (end - start).normalize_or_zero();
@@ -147,10 +162,5 @@ pub fn spot(brief: &Brief, item: &Item) -> Spot {
                     .map(|c| (c - start).dot(inwards))
                     .any(|d| d.abs() < WALL)
         })
-        .count();
-    match near {
-        0 => Spot::Middle,
-        1 => Spot::Wall,
-        _ => Spot::Corner,
-    }
+        .count()
 }

@@ -150,10 +150,16 @@ abstract class EngineLibraryApiImplPlatform
   EngineRoom dco_decode_box_autoadd_engine_room(dynamic raw);
 
   @protected
+  EngineSpot dco_decode_box_autoadd_engine_spot(dynamic raw);
+
+  @protected
   EngineSun dco_decode_box_autoadd_engine_sun(dynamic raw);
 
   @protected
   EngineVector dco_decode_box_autoadd_engine_vector(dynamic raw);
+
+  @protected
+  EngineWishes dco_decode_box_autoadd_engine_wishes(dynamic raw);
 
   @protected
   double dco_decode_box_autoadd_f_64(dynamic raw);
@@ -312,6 +318,18 @@ abstract class EngineLibraryApiImplPlatform
   EngineVerdict dco_decode_engine_verdict(dynamic raw);
 
   @protected
+  EngineWeights dco_decode_engine_weights(dynamic raw);
+
+  @protected
+  EngineWish dco_decode_engine_wish(dynamic raw);
+
+  @protected
+  EngineWishKind dco_decode_engine_wish_kind(dynamic raw);
+
+  @protected
+  EngineWishes dco_decode_engine_wishes(dynamic raw);
+
+  @protected
   double dco_decode_f_32(dynamic raw);
 
   @protected
@@ -331,6 +349,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   PlatformInt64 dco_decode_i_64(dynamic raw);
+
+  @protected
+  List<bool> dco_decode_list_bool(dynamic raw);
 
   @protected
   List<EngineBroken> dco_decode_list_engine_broken(dynamic raw);
@@ -370,6 +391,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   List<EngineSpot> dco_decode_list_engine_spot(dynamic raw);
+
+  @protected
+  List<EngineWish> dco_decode_list_engine_wish(dynamic raw);
 
   @protected
   List<FloorPoint> dco_decode_list_floor_point(dynamic raw);
@@ -435,7 +459,13 @@ abstract class EngineLibraryApiImplPlatform
   EngineProblem? dco_decode_opt_box_autoadd_engine_problem(dynamic raw);
 
   @protected
+  EngineSpot? dco_decode_opt_box_autoadd_engine_spot(dynamic raw);
+
+  @protected
   EngineSun? dco_decode_opt_box_autoadd_engine_sun(dynamic raw);
+
+  @protected
+  EngineWishes? dco_decode_opt_box_autoadd_engine_wishes(dynamic raw);
 
   @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
@@ -636,10 +666,18 @@ abstract class EngineLibraryApiImplPlatform
   EngineRoom sse_decode_box_autoadd_engine_room(SseDeserializer deserializer);
 
   @protected
+  EngineSpot sse_decode_box_autoadd_engine_spot(SseDeserializer deserializer);
+
+  @protected
   EngineSun sse_decode_box_autoadd_engine_sun(SseDeserializer deserializer);
 
   @protected
   EngineVector sse_decode_box_autoadd_engine_vector(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  EngineWishes sse_decode_box_autoadd_engine_wishes(
     SseDeserializer deserializer,
   );
 
@@ -802,6 +840,18 @@ abstract class EngineLibraryApiImplPlatform
   EngineVerdict sse_decode_engine_verdict(SseDeserializer deserializer);
 
   @protected
+  EngineWeights sse_decode_engine_weights(SseDeserializer deserializer);
+
+  @protected
+  EngineWish sse_decode_engine_wish(SseDeserializer deserializer);
+
+  @protected
+  EngineWishKind sse_decode_engine_wish_kind(SseDeserializer deserializer);
+
+  @protected
+  EngineWishes sse_decode_engine_wishes(SseDeserializer deserializer);
+
+  @protected
   double sse_decode_f_32(SseDeserializer deserializer);
 
   @protected
@@ -821,6 +871,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
+
+  @protected
+  List<bool> sse_decode_list_bool(SseDeserializer deserializer);
 
   @protected
   List<EngineBroken> sse_decode_list_engine_broken(
@@ -876,6 +929,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   List<EngineSpot> sse_decode_list_engine_spot(SseDeserializer deserializer);
+
+  @protected
+  List<EngineWish> sse_decode_list_engine_wish(SseDeserializer deserializer);
 
   @protected
   List<FloorPoint> sse_decode_list_floor_point(SseDeserializer deserializer);
@@ -955,7 +1011,17 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  EngineSpot? sse_decode_opt_box_autoadd_engine_spot(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   EngineSun? sse_decode_opt_box_autoadd_engine_sun(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  EngineWishes? sse_decode_opt_box_autoadd_engine_wishes(
     SseDeserializer deserializer,
   );
 
@@ -1199,6 +1265,12 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_box_autoadd_engine_spot(
+    EngineSpot self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_engine_sun(
     EngineSun self,
     SseSerializer serializer,
@@ -1207,6 +1279,12 @@ abstract class EngineLibraryApiImplPlatform
   @protected
   void sse_encode_box_autoadd_engine_vector(
     EngineVector self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_engine_wishes(
+    EngineWishes self,
     SseSerializer serializer,
   );
 
@@ -1421,6 +1499,21 @@ abstract class EngineLibraryApiImplPlatform
   void sse_encode_engine_verdict(EngineVerdict self, SseSerializer serializer);
 
   @protected
+  void sse_encode_engine_weights(EngineWeights self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_wish(EngineWish self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_engine_wish_kind(
+    EngineWishKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_engine_wishes(EngineWishes self, SseSerializer serializer);
+
+  @protected
   void sse_encode_f_32(double self, SseSerializer serializer);
 
   @protected
@@ -1440,6 +1533,9 @@ abstract class EngineLibraryApiImplPlatform
 
   @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_bool(List<bool> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_engine_broken(
@@ -1516,6 +1612,12 @@ abstract class EngineLibraryApiImplPlatform
   @protected
   void sse_encode_list_engine_spot(
     List<EngineSpot> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_engine_wish(
+    List<EngineWish> self,
     SseSerializer serializer,
   );
 
@@ -1635,8 +1737,20 @@ abstract class EngineLibraryApiImplPlatform
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_engine_spot(
+    EngineSpot? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_engine_sun(
     EngineSun? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_engine_wishes(
+    EngineWishes? self,
     SseSerializer serializer,
   );
 
