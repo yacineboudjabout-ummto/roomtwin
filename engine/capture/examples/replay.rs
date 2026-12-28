@@ -3,6 +3,7 @@
 //! `cargo run -p capture --example replay -- scan.jsonl [ceiling height in cm]`
 //!
 //! When there is a `scan.depth` beside it, the room is also found from depth.
+//! `FROM_ABOVE=points.txt` keeps what was seen, as x and z, for drawings.
 
 use std::{
     fs::File,
@@ -13,7 +14,7 @@ use std::{
 
 use capture::{Replay, replay};
 use geometry::{OutlineUncertainty, measure_outline};
-use reconstruct::{DepthMap, DepthReader, Surroundings, find_room};
+use reconstruct::{DepthReader, Pieces, Surroundings};
 
 fn main() -> ExitCode {
     let mut args = std::env::args().skip(1);
@@ -111,12 +112,17 @@ fn from_depth(path: &str, replay: &Replay) {
         println!("  The floor was never found.");
         return;
     };
-    let mut map = DepthMap::new();
+    let mut map = Pieces::new();
+    let mut breaks = replay.breaks.iter().peekable();
     let mut count = 0;
     let mut start = None;
     for image in images {
         match image {
             Ok(image) => {
+                while let Some((time, why)) = breaks.next_if(|(time, _)| *time <= image.seconds) {
+                    println!("  {why:?} at {:.1} s", time - start.unwrap_or(*time));
+                    map.start_piece(*why);
+                }
                 map.add(&image.image());
                 count += 1;
                 let time = image.seconds - *start.get_or_insert(image.seconds);
@@ -136,7 +142,17 @@ fn from_depth(path: &str, replay: &Replay) {
     println!("  {count} images, {} points", map.len());
     println!("  Upright surfaces: {}", around.walls.len());
     println!("  {}", describe(&map, &around));
-    if let Ok(found) = find_room(&map, &around) {
+    if let Ok(path) = std::env::var("FROM_ABOVE") {
+        let points: Vec<_> = map
+            .from_above(around.floor)
+            .iter()
+            .map(|p| format!("{:.3} {:.3}", p.x, p.y))
+            .collect();
+        if let Err(error) = std::fs::write(&path, points.join("\n")) {
+            eprintln!("{path}: {error}");
+        }
+    }
+    if let Ok(found) = map.find_room(&around) {
         let corners: Vec<_> = found
             .corners
             .iter()
@@ -146,8 +162,8 @@ fn from_depth(path: &str, replay: &Replay) {
     }
 }
 
-fn describe(map: &DepthMap, around: &Surroundings) -> String {
-    match find_room(map, around) {
+fn describe(map: &Pieces, around: &Surroundings) -> String {
+    match map.find_room(around) {
         Ok(found) => {
             let count = found.corners.len();
             let walls: Vec<_> = (0..count)

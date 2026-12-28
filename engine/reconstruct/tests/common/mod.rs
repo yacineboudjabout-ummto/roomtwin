@@ -27,6 +27,17 @@ pub struct World {
     seed: u64,
 }
 
+/// Whatever takes in depth images.
+pub trait Eye {
+    fn see(&mut self, image: &DepthImage<'_>);
+}
+
+impl Eye for DepthMap {
+    fn see(&mut self, image: &DepthImage<'_>) {
+        self.add(image);
+    }
+}
+
 struct Hit {
     distance: f64,
     blank: bool,
@@ -110,7 +121,7 @@ impl World {
     }
 
     /// What a depth camera at `eye` reports when it looks at `target`.
-    pub fn look(&mut self, map: &mut DepthMap, eye: DVec3, target: DVec3) {
+    pub fn look(&mut self, map: &mut impl Eye, eye: DVec3, target: DVec3) {
         let back = (eye - target).normalize();
         let right = DVec3::Y.cross(back).normalize();
         let rotation = DQuat::from_mat3(&glam::DMat3::from_cols(right, back.cross(right), back));
@@ -137,7 +148,7 @@ impl World {
                 confidence[i] = (255.0 - self.random() * 90.0) as u8;
             }
         }
-        map.add(&DepthImage {
+        map.see(&DepthImage {
             width: WIDTH,
             height: HEIGHT,
             depth_mm: &depth,
@@ -157,7 +168,7 @@ impl World {
         map
     }
 
-    pub fn walk_on(&mut self, map: &mut DepthMap, places: &[(f64, f64)]) {
+    pub fn walk_on(&mut self, map: &mut impl Eye, places: &[(f64, f64)]) {
         for &(x, z) in places {
             for step in 0..14 {
                 let angle = f64::from(step) * std::f64::consts::TAU / 14.0;

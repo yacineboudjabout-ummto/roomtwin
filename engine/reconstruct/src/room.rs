@@ -6,7 +6,7 @@ use glam::DVec2;
 use crate::{
     cells::{Side, outline},
     lines::{Line, add_line, add_steps, find_lines, main_direction, spots, square_up},
-    map::DepthMap,
+    map::{DepthMap, FREE_M},
 };
 
 /// Walls are looked for above most furniture, in metres above the floor.
@@ -152,6 +152,7 @@ pub fn find_room(map: &DepthMap, around: &Surroundings) -> Result<Found, NoRoom>
     guess_missing(&mut lines, &free, main);
 
     let sides = tidy(outline(&lines, &free, map.path()), &lines);
+    let sides = simplified(sides, &lines, &free, map.path());
     if sides.len() < 3 {
         return Err(NoRoom::NotClosed);
     }
@@ -216,6 +217,111 @@ fn guess_missing(lines: &mut Vec<Line>, free: &[DVec2], main: f64) {
 fn meeting(a: &Line, b: &Line) -> Option<DVec2> {
     let cross = a.along.perp_dot(b.along);
     (cross.abs() > 0.1).then(|| a.point + a.along * ((b.point - a.point).perp_dot(b.along) / cross))
+}
+
+/// What an extra corner has to be worth. In metres of unseen wall, like every
+/// cost below. Most rooms have four. Design assumptions, tuned on the first
+/// five real scans.
+const CORNER: f64 = 0.45;
+
+/// Slanted walls are rare. Added for each one.
+const SLANTED: f64 = 0.5;
+
+/// Per square metre that was looked through, but is left out.
+const LEFT_OUT: f64 = 1.5;
+
+/// Per square metre that is counted in, but was never looked through.
+const NEVER_SEEN: f64 = 0.35;
+
+/// How badly an outline explains what was seen. None when it cannot be a room.
+fn cost(sides: &[Side], lines: &[Line], free: &[DVec2], share: f64, path: &[DVec2]) -> Option<f64> {
+    let n = sides.len();
+    if n < 3 {
+        return None;
+    }
+    let corners: Vec<_> = sides.iter().map(|s| s.from).collect();
+    let area = (0..n)
+        .map(|i| corners[i].perp_dot(corners[(i + 1) % n]) / 2.0)
+        .sum::<f64>();
+    if area < 1.0 || share_inside(&corners, path) < WALKED_INSIDE {
+        return None;
+    }
+    let mut total = 0.0;
+    let main = lines[sides[0].line].along;
+    for i in 0..n {
+        let line = &lines[sides[i].line];
+        let (a, b) = (corners[i], corners[(i + 1) % n]);
+        let length = a.distance(b);
+        if length < MIN_SIDE_M || (0..n).any(|j| cross(a, b, corners[j], corners[(j + 1) % n])) {
+            return None;
+        }
+        let seen = line.seen_between(line.place(a), line.place(b)).min(length);
+        total += CORNER + (length - seen);
+        let turn = line.along.perp_dot(main).abs();
+        if turn > 0.1 && turn < 0.995 {
+            total += SLANTED;
+        }
+    }
+    let inside = free.iter().filter(|p| is_inside(&corners, **p)).count() as f64 * share;
+    let outside = free.len() as f64 * share - inside;
+    Some(total + LEFT_OUT * outside + NEVER_SEEN * (area - inside).max(0.0))
+}
+
+/// Do two sides cross anywhere but at a shared corner?
+fn cross(a: DVec2, b: DVec2, c: DVec2, d: DVec2) -> bool {
+    let side = |a: DVec2, b: DVec2, p: DVec2| (b - a).perp_dot(p - a);
+    side(a, b, c) * side(a, b, d) < -1e-9 && side(c, d, a) * side(c, d, b) < -1e-9
+}
+
+/// Replaces groups of sides by one wall, or by none, as long as that explains
+/// what was seen better. Noise and furniture otherwise leave notches behind.
+fn simplified(mut sides: Vec<Side>, lines: &[Line], free: &[DVec2], path: &[DVec2]) -> Vec<Side> {
+    // A thousand squares say as much as all of them.
+    let step = (free.len() / 1000).max(1);
+    let few: Vec<_> = free.iter().step_by(step).copied().collect();
+    let share = FREE_M * FREE_M * free.len() as f64 / few.len().max(1) as f64;
+    let Some(mut least) = cost(&sides, lines, &few, share, path) else {
+        return sides;
+    };
+    loop {
+        let n = sides.len();
+        let mut best = None;
+        for start in 0..n {
+            for gone in 1..n.saturating_sub(1) {
+                let kept: Vec<_> = (0..n - gone)
+                    .map(|i| sides[(start + gone + i) % n].line)
+                    .collect();
+                for instead in std::iter::once(None).chain((0..lines.len()).map(Some)) {
+                    let mut walls = kept.clone();
+                    walls.extend(instead);
+                    let Some(next) = joined_at_corners(&walls, lines) else {
+                        continue;
+                    };
+                    if let Some(total) = cost(&next, lines, &few, share, path)
+                        && total < least - 1e-9
+                    {
+                        (least, best) = (total, Some(next));
+                    }
+                }
+            }
+        }
+        match best {
+            Some(better) => sides = better,
+            None => return sides,
+        }
+    }
+}
+
+/// The outline that these walls form, in this order.
+fn joined_at_corners(walls: &[usize], lines: &[Line]) -> Option<Vec<Side>> {
+    let n = walls.len();
+    (0..n)
+        .map(|i| {
+            let (before, line) = (walls[(i + n - 1) % n], walls[i]);
+            let from = meeting(&lines[before], &lines[line])?;
+            Some(Side { line, from })
+        })
+        .collect()
 }
 
 /// Removes tiny steps between walls that noise has cut into the outline.

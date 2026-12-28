@@ -5,6 +5,8 @@ use std::{
 
 use glam::{DQuat, DVec2, DVec3, Vec3};
 
+use crate::pieces::Placement;
+
 /// Points closer together than this are one, in metres.
 const VOXEL_M: f64 = 0.04;
 
@@ -195,6 +197,40 @@ impl DepthMap {
                 }
             }
         }
+    }
+
+    /// Adds everything another map has seen, laid at `place`.
+    pub(crate) fn absorb(&mut self, other: &Self, place: &Placement) {
+        for voxel in other.voxels.values().filter(|v| v.is_real()) {
+            let mean = place.apply(voxel.mean.as_dvec3());
+            let Some(key) = cell(mean.to_array(), VOXEL_M) else {
+                continue;
+            };
+            let mean = mean.as_vec3();
+            if let Some(known) = self.voxels.get_mut(&key) {
+                known.weight += voxel.weight;
+                known.mean += (mean - known.mean) * (voxel.weight / known.weight);
+                known.count = known.count.saturating_add(voxel.count);
+                known.passes = known.passes.saturating_add(voxel.passes);
+            } else {
+                self.voxels.insert(key, Voxel { mean, ..*voxel });
+            }
+        }
+        for (key, (passes, away, from)) in &other.free {
+            let middle = DVec2::new(f64::from(key[0]) + 0.5, f64::from(key[1]) + 0.5) * FREE_M;
+            let Some(key) = cell(place.flat(middle).to_array(), FREE_M) else {
+                continue;
+            };
+            let seen = self
+                .free
+                .entry(key)
+                .or_insert((0, f32::INFINITY, DVec2::ZERO));
+            seen.0 = seen.0.saturating_add(*passes);
+            if *away < seen.1 {
+                (seen.1, seen.2) = (*away, place.flat(*from));
+            }
+        }
+        self.path.extend(other.path.iter().map(|p| place.flat(*p)));
     }
 
     fn add_point(&mut self, point: DVec3, weight: f32) {

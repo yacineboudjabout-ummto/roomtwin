@@ -1,9 +1,10 @@
 use std::fmt;
 
+use reconstruct::{Break, Continuity};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    frame::Frame,
+    frame::{Frame, Tracking},
     scan::{Hint, Marked, Refusal, TapScan},
 };
 
@@ -88,6 +89,8 @@ pub struct Replay {
     pub hints: Vec<(f64, Hint)>,
     /// Every mark, when it happened, and what came of it.
     pub marks: Vec<(f64, Result<Marked, Refusal>)>,
+    /// When the phone lost its place, on the clock of the recording.
+    pub breaks: Vec<(f64, Break)>,
 }
 
 /// Runs a recorded scan again. A half-written last line, from an app that was
@@ -105,7 +108,9 @@ pub fn replay(recording: &str) -> Result<Replay, RecordingError> {
         duration: 0.0,
         hints: Vec::new(),
         marks: Vec::new(),
+        breaks: Vec::new(),
     };
+    let mut continuity = Continuity::default();
     let mut start = None;
     let mut now = 0.0;
     for (index, line) in lines {
@@ -122,6 +127,11 @@ pub fn replay(recording: &str) -> Result<Replay, RecordingError> {
         match event {
             Event::Frame(frame) => {
                 now = frame.time - *start.get_or_insert(frame.time);
+                let camera = (frame.tracking == Tracking::Good)
+                    .then_some((frame.camera.position, frame.camera.rotation));
+                if let Some(why) = continuity.follow(frame.time, camera) {
+                    replay.breaks.push((frame.time, why));
+                }
                 let view = replay.scan.on_frame(&frame);
                 replay.frames += 1;
                 replay.duration = now;

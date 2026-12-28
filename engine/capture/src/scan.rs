@@ -53,6 +53,14 @@ const ABOVE_CORNER_M: f64 = 0.15;
 /// A ceiling lower than this is a wrong aim.
 const MIN_CEILING_M: f64 = 1.5;
 
+/// A surface overhead must be this large to be the ceiling, and not the top of a
+/// door, in square metres. Design assumption.
+const CEILING_M2: f64 = 1.5;
+
+/// How far a ceiling that the phone found may be off, in metres. Design
+/// assumption.
+const FOUND_CEILING_M: f64 = 0.03;
+
 /// A mark is the average over this long, in seconds.
 const STEADY_S: f64 = 0.3;
 
@@ -128,6 +136,9 @@ pub struct View {
     pub closed: bool,
     /// Height of the floor in the phone's world.
     pub floor: Option<f64>,
+    /// The phone lost its way after the outline was complete and counts from
+    /// somewhere else now. The room is safe, but `corners` cannot be drawn.
+    pub is_elsewhere: bool,
 }
 
 /// What a mark did.
@@ -300,6 +311,10 @@ pub struct TapScan {
     uprights: Vec<Upright>,
     /// The largest surface that faces down, high above the floor.
     overhead: Option<Plane>,
+    /// The marked corners, once the phone counts from somewhere else.
+    kept: Option<Vec<DVec3>>,
+    /// The user took back a ceiling, so only a mark counts.
+    wants_mark: bool,
 }
 
 impl TapScan {
@@ -320,6 +335,8 @@ impl TapScan {
             recorder: record.then(Recorder::default),
             uprights: Vec::new(),
             overhead: None,
+            kept: None,
+            wants_mark: false,
         }
     }
 
@@ -345,13 +362,21 @@ impl TapScan {
     /// Takes in one camera image and says what to show.
     pub fn on_frame(&mut self, frame: &Frame) -> View {
         self.note(|| Event::Frame(frame.clone()));
+        if frame.tracking == Tracking::Good
+            && self.closed
+            && self.kept.is_none()
+            && self.lost_the_corners(frame)
+        {
+            self.start_elsewhere();
+        }
         self.tracking = match frame.tracking {
-            Tracking::Good if self.lost_the_corners(frame) => Tracking::Lost,
+            Tracking::Good if self.kept.is_none() && self.lost_the_corners(frame) => Tracking::Lost,
             tracking => tracking,
         };
         if self.tracking == Tracking::Good {
             self.find_floor(frame);
             self.look_around(frame);
+            self.find_ceiling();
             for corner in &mut self.corners {
                 // An anchor the phone gave up on keeps its last place.
                 if let Some(anchor) = frame.anchors.iter().find(|a| a.id == corner.id) {
@@ -381,6 +406,7 @@ impl TapScan {
             corners: (0..self.corners.len()).map(|i| self.place(i)).collect(),
             closed: self.closed,
             floor: self.floor.map(|f| f.height),
+            is_elsewhere: self.kept.is_some(),
         }
     }
 
@@ -450,8 +476,38 @@ impl TapScan {
         followed.peek().is_some() && followed.all(|c| frame.anchors.iter().all(|a| a.id != c.id))
     }
 
+    /// The outline needs nothing more from the phone. Only the ceiling does, and
+    /// that can be measured from any floor.
+    fn start_elsewhere(&mut self) {
+        self.kept = Some((0..self.corners.len()).map(|i| self.place(i)).collect());
+        self.floor = None;
+        self.overhead = None;
+        self.recent.clear();
+    }
+
+    /// Takes the ceiling the phone found by itself.
+    fn find_ceiling(&mut self) {
+        if !self.closed || self.ceiling.is_some() || self.wants_mark {
+            return;
+        }
+        if let (Some(floor), Some(above)) = (self.floor, self.overhead)
+            && above.area >= CEILING_M2
+        {
+            let height = above.height - floor.height;
+            self.ceiling = Some(Ceiling {
+                height,
+                uncertainty: FOUND_CEILING_M
+                    .hypot(FLOOR_ERROR_M)
+                    .hypot(SCALE_ERROR * height),
+            });
+        }
+    }
+
     /// Where a corner is now.
     fn place(&self, index: usize) -> DVec3 {
+        if let Some(kept) = &self.kept {
+            return kept[index];
+        }
         let corner = &self.corners[index];
         let height = self.floor.map_or(corner.anchored.y, |f| f.height);
         let mut at = corner.ray.meets_level(height).unwrap_or(corner.anchored) + corner.moved;
@@ -632,6 +688,10 @@ impl TapScan {
             return Err(Refusal::NotAboveCorner);
         }
         let ray = self.steady().ok_or(Refusal::Moving)?;
+        if self.kept.is_some() {
+            // There is no corner left to compare with.
+            return Err(Refusal::NotAboveCorner);
+        }
         let level = ray.along.with_y(0.0);
         let nearest = (0..self.corners.len())
             .filter_map(|corner| {
@@ -696,10 +756,17 @@ impl TapScan {
     pub fn undo(&mut self) -> Option<u32> {
         self.note(|| Event::Undo);
         if self.ceiling.take().is_some() {
+            self.wants_mark = true;
             return None;
         }
         if self.closed {
+            if self.kept.is_some() {
+                // New marks would not fit the old ones.
+                self.wants_mark = false;
+                return None;
+            }
             self.closed = false;
+            self.wants_mark = false;
             return None;
         }
         self.corners.pop().map(|corner| corner.id)

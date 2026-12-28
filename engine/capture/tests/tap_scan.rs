@@ -501,3 +501,78 @@ fn an_anchor_only_tells_how_far_the_corner_moved() {
         view.corners[0]
     );
 }
+
+fn overhead(height: f64, area: f64) -> Plane {
+    Plane {
+        id: 50,
+        faces_up: false,
+        height,
+        area,
+    }
+}
+
+/// Four corners marked and the room closed, the ceiling still open.
+fn closed_room() -> Phone {
+    let mut phone = Phone::new();
+    for c in RECTANGLE {
+        phone.mark_corner(c, (1.0, -0.5));
+    }
+    assert_eq!(phone.mark_corner(RECTANGLE[0], (1.0, -0.5)), Marked::Closed);
+    phone
+}
+
+const EYE: DVec3 = DVec3::new(1.0, 0.0, -0.5);
+const AHEAD: DVec3 = DVec3::new(3.0, 0.2, 0.0);
+
+#[test]
+fn a_ceiling_the_phone_sees_by_itself_needs_no_mark() {
+    let mut phone = closed_room();
+    phone.planes.push(overhead(FLOOR + 2.6, 0.5));
+    assert_ne!(
+        phone.aim(EYE, AHEAD).hint,
+        Hint::Finished,
+        "still too small"
+    );
+    phone.planes[1] = overhead(FLOOR + 2.6, 2.0);
+    let view = phone.aim(EYE, AHEAD);
+    assert_eq!(view.hint, Hint::Finished);
+    let room = phone.scan.result(None).unwrap();
+    assert!((room.ceiling_height - 2.6).abs() < 1e-9);
+    assert!(room.ceiling_uncertainty > 0.03);
+}
+
+#[test]
+fn a_wrong_ceiling_can_be_taken_back() {
+    let mut phone = closed_room();
+    phone.planes.push(overhead(FLOOR + 2.1, 2.0));
+    assert_eq!(phone.aim(EYE, AHEAD).hint, Hint::Finished);
+    phone.scan.undo();
+    // It does not come back by itself, but the user can still mark the real one.
+    assert_ne!(phone.aim(EYE, AHEAD).hint, Hint::Finished);
+    phone.aim(EYE, DVec3::new(3.2, FLOOR + 2.5, -2.0));
+    phone.scan.mark().unwrap();
+    assert!((phone.scan.result(None).unwrap().ceiling_height - 2.5).abs() < 1e-6);
+}
+
+#[test]
+fn losing_the_way_at_the_ceiling_keeps_the_room() {
+    // Seen on a real phone: a white ceiling, 15 s without tracking, then a new
+    // world without the old marks. The scan could never be finished.
+    let mut phone = closed_room();
+    let before = phone.scan.result(Some(2.5)).unwrap().corners;
+    phone.tracking = Tracking::TooPlain;
+    phone.anchors.clear();
+    phone.planes.clear();
+    assert_eq!(phone.aim(EYE, AHEAD).hint, Hint::TooPlain);
+    phone.tracking = Tracking::Good;
+    let view = phone.aim(EYE, AHEAD);
+    assert_eq!(view.hint, Hint::PointAtCeiling);
+    assert!(view.is_elsewhere, "the marks are no longer where they were");
+
+    // The new world counts heights from another place.
+    phone.planes = vec![surface(38, FLOOR + 0.2, 3.0), overhead(FLOOR + 2.9, 5.0)];
+    assert_eq!(phone.aim(EYE, AHEAD).hint, Hint::Finished);
+    let room = phone.scan.result(None).unwrap();
+    assert!((room.ceiling_height - 2.7).abs() < 1e-9);
+    assert_eq!(room.corners, before);
+}

@@ -10,9 +10,11 @@
 mod cells;
 mod lines;
 mod map;
+mod pieces;
 mod record;
 mod room;
 
 pub use map::{DepthImage, DepthMap};
+pub use pieces::{Break, Continuity, Pieces};
 pub use record::{DepthReader, DepthWriter, RecordedImage};
 pub use room::{Found, NoRoom, Surroundings, WallFound, WallPlane, find_room};
