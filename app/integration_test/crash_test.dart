@@ -13,10 +13,11 @@ import 'package:roomtwin_core/src/engine/room_engine.dart';
 import 'package:roomtwin_core/src/model/design.dart';
 import 'package:roomtwin_core/src/model/item.dart';
 
-/// Does an edit survive when the app is killed as soon as it is on screen?
+/// Does an edit survive when the app is killed soon after it is on screen?
 ///
 /// Start it again and again. Each run first says what the last one left, on a
-/// line that starts with CRASH, then moves a box and kills itself.
+/// line that starts with CRASH, then moves a box and kills itself. The time in
+/// between grows: 0, 10, 25, 50, 100 ms, and again.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -82,7 +83,16 @@ void main() {
         .items
         .single
         .x;
-    debugPrint('CRASH shown ${shown.toStringAsFixed(2)}');
+    final counter = File('${Directory.systemTemp.path}/crashes');
+    final runs = counter.existsSync()
+        ? int.parse(counter.readAsStringSync())
+        : 0;
+    counter.writeAsStringSync('${runs + 1}');
+    final wait = const [0, 10, 25, 50, 100][runs % 5];
+    debugPrint(
+      'CRASH shown ${shown.toStringAsFixed(2)}, killed after $wait ms',
+    );
+    await Future<void>.delayed(Duration(milliseconds: wait));
     // Nothing gets a chance to finish its work.
     Process.killPid(pid, ProcessSignal.sigkill);
   });

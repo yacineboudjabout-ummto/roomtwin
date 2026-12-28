@@ -159,6 +159,11 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.items, schema.items.lightOn);
       },
     ),
-    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+    beforeOpen: (_) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+      // A crash loses what is not on the disk yet. This mode waits for the disk
+      // only once for each save, so that moment is shorter.
+      await customStatement('PRAGMA journal_mode = WAL');
+    },
   );
 }

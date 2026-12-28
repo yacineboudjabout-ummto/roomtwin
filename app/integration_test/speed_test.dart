@@ -76,6 +76,15 @@ void main() {
     await repository.saveDesign(id, design);
     await _waitFor(tester, find.text(name));
 
+    // Until this has finished, a crash can lose the last edit.
+    final saves = <double>[];
+    for (var i = 0; i < 20; i++) {
+      final watch = Stopwatch()..start();
+      await repository.saveDesign(id, design);
+      saves.add(watch.elapsedMicroseconds / 1000);
+    }
+    report('save an edit with 15 items: ${_spread(saves)} ms');
+
     // Opening a saved room, three times.
     final opened = <int>[];
     for (var i = 0; i < 3; i++) {
