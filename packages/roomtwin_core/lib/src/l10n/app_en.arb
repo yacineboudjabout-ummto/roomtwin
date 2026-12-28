@@ -1003,5 +1003,74 @@
         "type": "int"
       }
     }
-  }
+  },
+  "export": "Save or share",
+  "exportPdf": "PDF plan",
+  "exportPicture": "Picture",
+  "exportModel": "3D model",
+  "exportPdfHelp": "The plan at a scale of {scale}, and a list of all sizes. Print it at 100%.",
+  "@exportPdfHelp": {
+    "placeholders": {
+      "scale": {
+        "type": "String"
+      }
+    }
+  },
+  "exportPictureHelp": "The plan as a PNG picture. Easy to send, but not to scale.",
+  "exportModelHelp": "The room and furniture in true size, as a GLB file for 3D programs.",
+  "saveToPhone": "Save to phone",
+  "share": "Share",
+  "makingFile": "Making the file",
+  "fileSaved": "Saved: {name}",
+  "@fileSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailed": "The file could not be made or saved. Check that the phone has free space, then try again.",
+  "exportPrivacy": "The file holds the sizes of your room. RoomTwin sends it nowhere by itself.",
+  "planScale": "Scale",
+  "planDate": "Date",
+  "printHint": "Print at 100%. The bar must be {length} long on paper.",
+  "@printHint": {
+    "placeholders": {
+      "length": {
+        "type": "String"
+      }
+    }
+  },
+  "planNote": "For arranging furniture. Measure again before you build or cut anything.",
+  "pageOf": "Page {page} of {count}",
+  "@pageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "widthByHeight": "{width} × {height}",
+  "@widthByHeight": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      },
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "aboveFloor": "{height} above the floor",
+  "@aboveFloor": {
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "saveView": "Save this view"
 }

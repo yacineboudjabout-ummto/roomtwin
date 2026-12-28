@@ -2520,6 +2520,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{hours} h {minutes} min'**
   String hoursAndMinutes(int hours, int minutes);
+
+  /// No description provided for @export.
+  ///
+  /// In en, this message translates to:
+  /// **'Save or share'**
+  String get export;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF plan'**
+  String get exportPdf;
+
+  /// No description provided for @exportPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get exportPicture;
+
+  /// No description provided for @exportModel.
+  ///
+  /// In en, this message translates to:
+  /// **'3D model'**
+  String get exportModel;
+
+  /// No description provided for @exportPdfHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan at a scale of {scale}, and a list of all sizes. Print it at 100%.'**
+  String exportPdfHelp(String scale);
+
+  /// No description provided for @exportPictureHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan as a PNG picture. Easy to send, but not to scale.'**
+  String get exportPictureHelp;
+
+  /// No description provided for @exportModelHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The room and furniture in true size, as a GLB file for 3D programs.'**
+  String get exportModelHelp;
+
+  /// No description provided for @saveToPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to phone'**
+  String get saveToPhone;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @makingFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the file'**
+  String get makingFile;
+
+  /// No description provided for @fileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {name}'**
+  String fileSaved(String name);
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be made or saved. Check that the phone has free space, then try again.'**
+  String get exportFailed;
+
+  /// No description provided for @exportPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'The file holds the sizes of your room. RoomTwin sends it nowhere by itself.'**
+  String get exportPrivacy;
+
+  /// No description provided for @planScale.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale'**
+  String get planScale;
+
+  /// No description provided for @planDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get planDate;
+
+  /// No description provided for @printHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Print at 100%. The bar must be {length} long on paper.'**
+  String printHint(String length);
+
+  /// No description provided for @planNote.
+  ///
+  /// In en, this message translates to:
+  /// **'For arranging furniture. Measure again before you build or cut anything.'**
+  String get planNote;
+
+  /// No description provided for @pageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {count}'**
+  String pageOf(int page, int count);
+
+  /// No description provided for @widthByHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} × {height}'**
+  String widthByHeight(String width, String height);
+
+  /// No description provided for @aboveFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'{height} above the floor'**
+  String aboveFloor(String height);
+
+  /// No description provided for @saveView.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this view'**
+  String get saveView;
 }
 
 class _AppLocalizationsDelegate

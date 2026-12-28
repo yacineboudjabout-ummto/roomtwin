@@ -1444,4 +1444,83 @@ class AppLocalizationsAr extends AppLocalizations {
   String hoursAndMinutes(int hours, int minutes) {
     return '$hours س $minutes د';
   }
+
+  @override
+  String get export => 'حفظ أو مشاركة';
+
+  @override
+  String get exportPdf => 'مخطط PDF';
+
+  @override
+  String get exportPicture => 'صورة';
+
+  @override
+  String get exportModel => 'نموذج ثلاثي الأبعاد';
+
+  @override
+  String exportPdfHelp(String scale) {
+    return 'المخطط بمقياس $scale، مع قائمة بكل القياسات. اطبعه بحجم 100%.';
+  }
+
+  @override
+  String get exportPictureHelp =>
+      'المخطط كصورة PNG. يسهل إرسالها، لكنها ليست بمقياس محدد.';
+
+  @override
+  String get exportModelHelp =>
+      'الغرفة والأثاث بالحجم الحقيقي في ملف GLB لبرامج التصميم ثلاثي الأبعاد.';
+
+  @override
+  String get saveToPhone => 'حفظ على الهاتف';
+
+  @override
+  String get share => 'مشاركة';
+
+  @override
+  String get makingFile => 'جارٍ إنشاء الملف';
+
+  @override
+  String fileSaved(String name) {
+    return 'تم الحفظ: $name';
+  }
+
+  @override
+  String get exportFailed =>
+      'تعذر إنشاء الملف أو حفظه. تأكد من وجود مساحة فارغة في الهاتف ثم حاول مرة أخرى.';
+
+  @override
+  String get exportPrivacy =>
+      'يحتوي الملف على قياسات غرفتك. لا يرسله RoomTwin إلى أي مكان من تلقاء نفسه.';
+
+  @override
+  String get planScale => 'المقياس';
+
+  @override
+  String get planDate => 'التاريخ';
+
+  @override
+  String printHint(String length) {
+    return 'اطبع بحجم 100%. يجب أن يكون طول الشريط $length على الورق.';
+  }
+
+  @override
+  String get planNote => 'لترتيب الأثاث فقط. أعد القياس قبل البناء أو القص.';
+
+  @override
+  String pageOf(int page, int count) {
+    return 'صفحة $page من $count';
+  }
+
+  @override
+  String widthByHeight(String width, String height) {
+    return '$width × $height';
+  }
+
+  @override
+  String aboveFloor(String height) {
+    return 'على ارتفاع $height من الأرض';
+  }
+
+  @override
+  String get saveView => 'حفظ هذا المنظر';
 }

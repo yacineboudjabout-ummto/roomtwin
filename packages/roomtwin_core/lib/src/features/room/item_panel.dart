@@ -93,6 +93,19 @@ class ItemAnswer {
   final bool isProblem;
 }
 
+/// What else is wrong with where an item stands, in words.
+List<String> itemWarnings(
+  AppLocalizations l10n,
+  MeasureFormat format,
+  EngineFit fit,
+) => [
+  if (fit.blocksDoor != null) l10n.blocksDoor,
+  if (fit.coversWindow case final window?)
+    l10n.coversWindow(format.length(window.by, fit.uncertainty).value),
+  if (fit.sticksOut case final sticksOut?)
+    l10n.sticksOut(format.length(sticksOut, fit.uncertainty).value),
+];
+
 /// Everything about one item: does it fit, does it get in, and what to do.
 class ItemPanel extends ConsumerWidget {
   const ItemPanel({
@@ -128,16 +141,7 @@ class ItemPanel extends ConsumerWidget {
     final answer = ItemAnswer.of(l10n, format, design, fit);
     final isTight = answer.icon == Icons.compress;
     final wall = isTight ? fit.settledBy : null;
-    final window = fit.coversWindow;
-    final sticksOut = fit.sticksOut;
-    final warnings = [
-      if (fit.blocksDoor != null) l10n.blocksDoor,
-      if (window != null)
-        l10n.coversWindow(format.length(window.by, fit.uncertainty).value),
-      if (sticksOut != null)
-        l10n.sticksOut(format.length(sticksOut, fit.uncertainty).value),
-      ...glare,
-    ];
+    final warnings = [...itemWarnings(l10n, format, fit), ...glare];
     final changeLight = actions.changeLight;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

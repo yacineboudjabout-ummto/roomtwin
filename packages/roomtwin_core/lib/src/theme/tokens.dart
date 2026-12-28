@@ -41,6 +41,26 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
     itemGlow: Color(0xFFF6E3A8),
   );
 
+  /// For files and paper: the light colours on white, which saves ink.
+  static const paper = RoomTwinTokens(
+    background: Color(0xFFFFFFFF),
+    sheet: Color(0xFFFFFFFF),
+    ink: Color(0xFF1D2B2A),
+    pencil: Color(0xFF53625F),
+    action: Color(0xFF17594C),
+    onAction: Color(0xFFFFFFFF),
+    redline: Color(0xFFB3261E),
+    sceneBackground: Color(0xFFC6D1CE),
+    sceneWall: Color(0xFFFFFFFF),
+    sceneFloor: Color(0xFFA3B3AE),
+    itemFrame: Color(0xFF4A5654),
+    itemSurface: Color(0xFFCDB48E),
+    itemSoft: Color(0xFF7F9E96),
+    itemScreen: Color(0xFF1D2B2A),
+    itemLeaf: Color(0xFF4F8A5B),
+    itemGlow: Color(0xFFF6E3A8),
+  );
+
   static const dark = RoomTwinTokens(
     background: Color(0xFF12312B),
     sheet: Color(0xFF1B4039),

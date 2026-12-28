@@ -34,6 +34,8 @@ void main() {
             'viewPlan',
             'passage',
             'sizeOf',
+            'widthByHeight',
+            'planDate',
             'categoryTables',
             'latitude',
             'longitude',

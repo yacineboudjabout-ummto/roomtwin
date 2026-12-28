@@ -1443,4 +1443,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String hoursAndMinutes(int hours, int minutes) {
     return '$hours h $minutes min';
   }
+
+  @override
+  String get export => 'Save or share';
+
+  @override
+  String get exportPdf => 'PDF plan';
+
+  @override
+  String get exportPicture => 'Picture';
+
+  @override
+  String get exportModel => '3D model';
+
+  @override
+  String exportPdfHelp(String scale) {
+    return 'The plan at a scale of $scale, and a list of all sizes. Print it at 100%.';
+  }
+
+  @override
+  String get exportPictureHelp =>
+      'The plan as a PNG picture. Easy to send, but not to scale.';
+
+  @override
+  String get exportModelHelp =>
+      'The room and furniture in true size, as a GLB file for 3D programs.';
+
+  @override
+  String get saveToPhone => 'Save to phone';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get makingFile => 'Making the file';
+
+  @override
+  String fileSaved(String name) {
+    return 'Saved: $name';
+  }
+
+  @override
+  String get exportFailed =>
+      'The file could not be made or saved. Check that the phone has free space, then try again.';
+
+  @override
+  String get exportPrivacy =>
+      'The file holds the sizes of your room. RoomTwin sends it nowhere by itself.';
+
+  @override
+  String get planScale => 'Scale';
+
+  @override
+  String get planDate => 'Date';
+
+  @override
+  String printHint(String length) {
+    return 'Print at 100%. The bar must be $length long on paper.';
+  }
+
+  @override
+  String get planNote =>
+      'For arranging furniture. Measure again before you build or cut anything.';
+
+  @override
+  String pageOf(int page, int count) {
+    return 'Page $page of $count';
+  }
+
+  @override
+  String widthByHeight(String width, String height) {
+    return '$width × $height';
+  }
+
+  @override
+  String aboveFloor(String height) {
+    return '$height above the floor';
+  }
+
+  @override
+  String get saveView => 'Save this view';
 }

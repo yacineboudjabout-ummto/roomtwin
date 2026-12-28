@@ -1455,4 +1455,84 @@ class AppLocalizationsFr extends AppLocalizations {
   String hoursAndMinutes(int hours, int minutes) {
     return '$hours h $minutes min';
   }
+
+  @override
+  String get export => 'Enregistrer ou partager';
+
+  @override
+  String get exportPdf => 'Plan PDF';
+
+  @override
+  String get exportPicture => 'Image';
+
+  @override
+  String get exportModel => 'Modèle 3D';
+
+  @override
+  String exportPdfHelp(String scale) {
+    return 'Le plan à l’échelle $scale, avec la liste de toutes les dimensions. Imprimez-le à 100 %.';
+  }
+
+  @override
+  String get exportPictureHelp =>
+      'Le plan en image PNG. Facile à envoyer, mais pas à l’échelle.';
+
+  @override
+  String get exportModelHelp =>
+      'La pièce et les meubles en taille réelle, dans un fichier GLB pour logiciels 3D.';
+
+  @override
+  String get saveToPhone => 'Enregistrer sur le téléphone';
+
+  @override
+  String get share => 'Partager';
+
+  @override
+  String get makingFile => 'Création du fichier';
+
+  @override
+  String fileSaved(String name) {
+    return 'Enregistré : $name';
+  }
+
+  @override
+  String get exportFailed =>
+      'Le fichier n’a pas pu être créé ou enregistré. Vérifiez l’espace libre du téléphone, puis réessayez.';
+
+  @override
+  String get exportPrivacy =>
+      'Le fichier contient les dimensions de votre pièce. RoomTwin ne l’envoie nulle part de lui-même.';
+
+  @override
+  String get planScale => 'Échelle';
+
+  @override
+  String get planDate => 'Date';
+
+  @override
+  String printHint(String length) {
+    return 'Imprimez à 100 %. La barre doit mesurer $length sur le papier.';
+  }
+
+  @override
+  String get planNote =>
+      'Pour disposer des meubles. Mesurez à nouveau avant de construire ou de couper.';
+
+  @override
+  String pageOf(int page, int count) {
+    return 'Page $page sur $count';
+  }
+
+  @override
+  String widthByHeight(String width, String height) {
+    return '$width × $height';
+  }
+
+  @override
+  String aboveFloor(String height) {
+    return 'à $height du sol';
+  }
+
+  @override
+  String get saveView => 'Enregistrer cette vue';
 }
