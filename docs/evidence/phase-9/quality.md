@@ -1,8 +1,12 @@
 # Files, access and speed, checked
 
-2026-12-28. The targets of section 11 are for a phone. **They are not measured on a phone yet.**
+2026-12-28. The speed was measured on a POCO X4 GT (Android 14, 144 Hz). Lengths are not compared with a tape, and lost edits were only tested on the emulator.
 
 ![3D view, plan and lists on paper, sharing](screens.png)
+
+The look was changed afterwards (decision 0016):
+
+![First screen, plan at night, 3D, catalog, list in Arabic, scanning](look.png)
 
 ## Files
 
@@ -26,16 +30,19 @@ Nobody has used it with TalkBack yet.
 
 ## Speed
 
-| Target | Emulator on this computer | Phone |
+| Target | POCO X4 GT | Emulator here |
 |---|---|---|
-| Room with 15 items at 60 fps, never under 30 | 60 by day and with lamps | not measured |
-| Time slider under 50 ms | 25 ms, first move 348 ms | not measured |
-| Open a saved room under 2 s | 0.06 s, first 3D picture 1.4 s | not measured |
-| Three layouts for 10 items under 3 s | 0.4 to 0.5 s | not measured |
-| Nothing lost after a crash | see below | not measured |
-| Wall length within 3%, or 1% when corrected | no camera | not compared with a tape |
+| 3D with 15 items at 60 fps, never under 30 | 144 by day and with lamps, slowest second 141 | 60 (its limit) |
+| Dragging on the plan, the same target | 94, slowest second 73 | 60 (its limit) |
+| Time slider under 50 ms | middle 20 ms, 9 of 10 under 45 ms. **Worst 390 ms, and 2 of 30 gave no answer within a second** | middle 25 ms, worst 348 ms |
+| Open a saved room under 2 s | 0.03 to 0.15 s | 0.06 s |
+| First 3D picture | 1.4 s | 1.4 s |
+| Three layouts for 10 items under 3 s | 0.42 to 0.45 s | 0.4 to 0.5 s |
+| Save an edit | middle 3 ms, worst 8 ms | middle 2 ms, worst 7 ms |
+| Make a PDF, picture, 3D model | 2.0 s, 1.3 s, 5 ms | 0.7 s, 0.2 s, 2 ms |
+| Wall length within 3%, or 1% when corrected | not compared with a tape | no camera |
 
-The emulator uses the graphics card of this computer. Its numbers only show that the test works.
+One run, by `app/integration_test/speed_test.dart`. The slow slider answers are not explained. The first move after opening is always slow, probably because shaders are made then.
 
 ## Crash
 

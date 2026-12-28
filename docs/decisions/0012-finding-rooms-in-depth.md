@@ -30,6 +30,8 @@ The app never presents a guessed wall as measured.
 - A scan held too low gave an outline that left out part of the user's own path. An outline must now contain at least 80% of the way, and too little seen above 1.2 m asks the user to look higher.
 - The ceiling was a blur, not a layer: 276 cm, where marked corners gave 283 to 302 cm. A ceiling without a clear layer is now asked for instead.
 
+Joining pieces after a jump, and simpler outlines: see 0017.
+
 ## When there is no room
 
 "Mark corners instead" continues in the same scan with the same floor. The specification also asks to keep good walls when moving to corner marking. That is not done yet: it would need marks that snap to found walls.
