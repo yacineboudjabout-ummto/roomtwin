@@ -40,6 +40,8 @@
 
 ## Not checked
 
+The AI is left off for now. `npm run real` in `server` is ready for later: 13 questions in three languages, with traps.
+
 - A real answer from Claude: whether it understands wishes well in three languages, its speed and its cost.
 - The assistant on the phone.
 - A server on the internet.
