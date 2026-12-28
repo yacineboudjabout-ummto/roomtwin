@@ -136,7 +136,8 @@ fn daylight_fades_from_noon_to_night() {
 
 proptest! {
     #[test]
-    fn daylight_never_jumps(degrees in -20.0f64..90.0) {
+    fn daylight_never_jumps(degrees in -20.0f64..89.95) {
+        // Never beyond straight overhead, where the sun would sink again.
         let (a, b) = (daylight(degrees.to_radians()), daylight((degrees + 0.05).to_radians()));
         prop_assert!(b.sky_lux >= a.sky_lux && b.sun_lux >= a.sun_lux);
         prop_assert!(b.sky_lux < a.sky_lux * 1.1 + 200.0);
