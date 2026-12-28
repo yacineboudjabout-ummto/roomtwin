@@ -14,7 +14,7 @@ Each phase ends with a runnable app and evidence.
 | 6 Light | Sun angles match published values | Frame rate with shadows and lamps |
 | 7 Layouts (built) | Property tests: no hard rule is ever broken | Three results that are truly different |
 | 8 iOS | Blocked without a Mac | Skipped without one |
-| 9 Finish | Every quality target measured on a phone | Performance found too late |
+| 9 Finish (built, phone not measured) | Every quality target measured on a phone | Performance found too late |
 | 10 Assistant | App works fully with it off | Optional |
 
 Performance is measured on a real phone from Phase 2 onward, not only in Phase 9.

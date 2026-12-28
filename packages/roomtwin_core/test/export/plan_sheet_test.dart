@@ -70,6 +70,35 @@ void main() {
     });
   }
 
+  for (final (unit, metres) in [
+    (LengthUnit.centimetres, 1.0),
+    (LengthUnit.inches, 48 * 0.0254),
+  ]) {
+    testWidgets('the scale bar tells the truth in ${unit.name}', (
+      tester,
+    ) async {
+      final sheet = sheetOf(Design(room: rectangularRoom()), unit: unit);
+      final file = await tester.runAsync(
+        () => buildPdf(
+          sheet.pages,
+          title: 'Bedroom',
+          language: 'en',
+          created: DateTime.utc(2026),
+        ),
+      );
+      // Its parts are the only boxes 5 points high.
+      final parts = {
+        for (final line in _commands(file!))
+          if (line.split(' ') case [final x, _, final w, '5', 're'])
+            double.parse(x): double.parse(w),
+      };
+      expect(parts, hasLength(4));
+      final onPaper = parts.values.reduce((a, b) => a + b) / 72 * 0.0254;
+      // The last number beside the bar.
+      expect(onPaper * sheet.scale.ratio, closeTo(metres, 0.001));
+    });
+  }
+
   test('long lists continue on more pages', () {
     final design = Design(
       room: rectangularRoom(),
