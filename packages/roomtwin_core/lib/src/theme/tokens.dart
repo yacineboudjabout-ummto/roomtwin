@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The colours of the drafting table. See docs/decisions/0004.
+/// The colours of a blueprint: bright paper by day, the real thing by night.
+/// See docs/decisions/0016.
 @immutable
 class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
   const RoomTwinTokens({
@@ -10,6 +11,7 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
     required this.pencil,
     required this.action,
     required this.onAction,
+    required this.actionSoft,
     required this.redline,
     required this.sceneBackground,
     required this.sceneWall,
@@ -23,61 +25,64 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
   });
 
   static const light = RoomTwinTokens(
-    background: Color(0xFFE6ECEB),
-    sheet: Color(0xFFF7FAF9),
-    ink: Color(0xFF1D2B2A),
-    pencil: Color(0xFF53625F),
-    action: Color(0xFF17594C),
-    onAction: Color(0xFFF7FAF9),
-    redline: Color(0xFFB3261E),
-    sceneBackground: Color(0xFFC6D1CE),
-    sceneWall: Color(0xFFFFFFFF),
-    sceneFloor: Color(0xFFA3B3AE),
-    itemFrame: Color(0xFF4A5654),
-    itemSurface: Color(0xFFCDB48E),
-    itemSoft: Color(0xFF7F9E96),
-    itemScreen: Color(0xFF1D2B2A),
-    itemLeaf: Color(0xFF4F8A5B),
-    itemGlow: Color(0xFFF6E3A8),
+    background: Color(0xFFEEF2FC),
+    sheet: Color(0xFFFFFFFF),
+    ink: Color(0xFF16213F),
+    pencil: Color(0xFF56617F),
+    action: Color(0xFF2B46D6),
+    onAction: Color(0xFFFFFFFF),
+    actionSoft: Color(0xFFDEE5FF),
+    redline: Color(0xFFBE2338),
+    sceneBackground: Color(0xFFBFD0F7),
+    sceneWall: Color(0xFFFFFDF8),
+    sceneFloor: Color(0xFFC99C68),
+    itemFrame: Color(0xFF3E4A66),
+    itemSurface: Color(0xFFE0B27C),
+    itemSoft: Color(0xFF8E9CF0),
+    itemScreen: Color(0xFF16213F),
+    itemLeaf: Color(0xFF3FA66B),
+    itemGlow: Color(0xFFFFE6A3),
   );
 
   /// For files and paper: the light colours on white, which saves ink.
   static const paper = RoomTwinTokens(
     background: Color(0xFFFFFFFF),
     sheet: Color(0xFFFFFFFF),
-    ink: Color(0xFF1D2B2A),
-    pencil: Color(0xFF53625F),
-    action: Color(0xFF17594C),
+    ink: Color(0xFF16213F),
+    pencil: Color(0xFF56617F),
+    action: Color(0xFF2B46D6),
     onAction: Color(0xFFFFFFFF),
-    redline: Color(0xFFB3261E),
-    sceneBackground: Color(0xFFC6D1CE),
-    sceneWall: Color(0xFFFFFFFF),
-    sceneFloor: Color(0xFFA3B3AE),
-    itemFrame: Color(0xFF4A5654),
-    itemSurface: Color(0xFFCDB48E),
-    itemSoft: Color(0xFF7F9E96),
-    itemScreen: Color(0xFF1D2B2A),
-    itemLeaf: Color(0xFF4F8A5B),
-    itemGlow: Color(0xFFF6E3A8),
+    actionSoft: Color(0xFFDEE5FF),
+    redline: Color(0xFFBE2338),
+    sceneBackground: Color(0xFFBFD0F7),
+    sceneWall: Color(0xFFFFFDF8),
+    sceneFloor: Color(0xFFC99C68),
+    itemFrame: Color(0xFF3E4A66),
+    itemSurface: Color(0xFFE0B27C),
+    itemSoft: Color(0xFF8E9CF0),
+    itemScreen: Color(0xFF16213F),
+    itemLeaf: Color(0xFF3FA66B),
+    itemGlow: Color(0xFFFFE6A3),
   );
 
   static const dark = RoomTwinTokens(
-    background: Color(0xFF12312B),
-    sheet: Color(0xFF1B4039),
-    ink: Color(0xFFEDF4F1),
-    pencil: Color(0xFFA9C0B9),
-    action: Color(0xFF8FD6BF),
-    onAction: Color(0xFF12312B),
-    redline: Color(0xFFFFA79B),
-    sceneBackground: Color(0xFF12312B),
-    sceneWall: Color(0xFF5E9385),
-    sceneFloor: Color(0xFF7DAA9D),
-    itemFrame: Color(0xFF8FA39D),
-    itemSurface: Color(0xFFC2A67C),
-    itemSoft: Color(0xFF6FA294),
-    itemScreen: Color(0xFF0B1615),
-    itemLeaf: Color(0xFF63A873),
-    itemGlow: Color(0xFFFBE9B0),
+    background: Color(0xFF101B4B),
+    sheet: Color(0xFF1B2A6B),
+    ink: Color(0xFFF3F6FF),
+    pencil: Color(0xFFB4C0EC),
+    action: Color(0xFFA9BCFF),
+    onAction: Color(0xFF101B4B),
+    actionSoft: Color(0xFF2C3E8E),
+    redline: Color(0xFFFFA3A8),
+    sceneBackground: Color(0xFF101B4B),
+    sceneWall: Color(0xFF7F92DE),
+    sceneFloor: Color(0xFFC99C68),
+    itemFrame: Color(0xFFA3AFD6),
+    itemSurface: Color(0xFFD9AC76),
+    itemSoft: Color(0xFFA3AFFF),
+    itemScreen: Color(0xFF0A1130),
+    itemLeaf: Color(0xFF5CC48A),
+    itemGlow: Color(0xFFFFE9B0),
   );
 
   /// Behind the room.
@@ -89,6 +94,9 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
   final Color pencil;
   final Color action;
   final Color onAction;
+
+  /// Behind buttons and signs that are less important.
+  final Color actionSoft;
   final Color redline;
 
   /// The 3D room. Shading darkens these, so they are stronger than the flat
@@ -106,8 +114,8 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
   final Color itemGlow;
 
   /// Measurement uncertainty, and nothing else. Always a fill, never text.
-  Color get tape => const Color(0xFFF3C433);
-  Color get onTape => const Color(0xFF1D2B2A);
+  Color get tape => const Color(0xFFFFCB3D);
+  Color get onTape => const Color(0xFF16213F);
 
   static RoomTwinTokens of(BuildContext context) =>
       Theme.of(context).extension<RoomTwinTokens>()!;
@@ -126,6 +134,7 @@ class RoomTwinTokens extends ThemeExtension<RoomTwinTokens> {
       pencil: mix(pencil, other.pencil),
       action: mix(action, other.action),
       onAction: mix(onAction, other.onAction),
+      actionSoft: mix(actionSoft, other.actionSoft),
       redline: mix(redline, other.redline),
       sceneBackground: mix(sceneBackground, other.sceneBackground),
       sceneWall: mix(sceneWall, other.sceneWall),

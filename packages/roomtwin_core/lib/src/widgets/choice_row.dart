@@ -40,14 +40,12 @@ class ChoiceRow<T> extends StatelessWidget {
                 child: OutlinedButton(
                   onPressed: () => onSelected(value),
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: value == selected ? tokens.action : null,
+                    backgroundColor: value == selected
+                        ? tokens.action
+                        : tokens.actionSoft,
                     foregroundColor: value == selected
                         ? tokens.onAction
                         : tokens.ink,
-                    side: BorderSide(
-                      color: value == selected ? tokens.action : tokens.pencil,
-                      width: 1.5,
-                    ),
                   ),
                   child: Text(name),
                 ),

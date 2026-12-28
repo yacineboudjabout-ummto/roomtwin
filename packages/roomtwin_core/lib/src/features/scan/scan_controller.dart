@@ -95,6 +95,18 @@ class ScanController extends ChangeNotifier {
   FoundRoom? get found => _found;
   FoundRoom? _found;
 
+  /// The phone knows none of the marked corners any more, and shows no sign of
+  /// finding them again.
+  bool get isLostForLong => _lostFor > 6;
+  double _lostFor = 0;
+  double? _lostSince;
+
+  /// Gives up this scan and begins a new one.
+  Future<void> startOver() async {
+    await _close();
+    await start();
+  }
+
   /// Leaving now would lose work.
   bool get hasProgress =>
       _found != null || (latest.value?.$2.corners.isNotEmpty ?? false);
@@ -144,7 +156,7 @@ class ScanController extends ChangeNotifier {
         record: recorder != null,
         depthRecording: session.hasDepth ? recorder?.depthPath : null,
       );
-      _recorder = recorder;
+      _recorder = recorder?..describe(session.notes);
       latest.value = null;
       _frames = session.frames.listen(_onFrame, onError: _onCameraError);
       _isAutomatic = session.hasDepth;
@@ -177,7 +189,15 @@ class ScanController extends ChangeNotifier {
   void _onFrame(ScanFrame frame) {
     final scan = _scan;
     if (scan == null) return;
-    latest.value = (frame, scan.onReport(report: frame.report));
+    final view = scan.onReport(report: frame.report);
+    final now = frame.report.seconds;
+    if (view.hint == ScanHint.lost && view.corners.isNotEmpty) {
+      _lostFor = now - (_lostSince ??= now);
+    } else {
+      _lostSince = null;
+      _lostFor = 0;
+    }
+    latest.value = (frame, view);
     _recorder?.keep(scan);
   }
 
@@ -317,6 +337,8 @@ class ScanController extends ChangeNotifier {
     _searchProblem = null;
     _isAutomatic = false;
     _found = null;
+    _lostSince = null;
+    _lostFor = 0;
     _problemTimer?.cancel();
     problem = null;
     unawaited(_frames?.cancel());

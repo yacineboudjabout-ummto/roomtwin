@@ -5,11 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../engine/furniture_engine.dart';
 import '../../furniture/catalog.dart';
+import '../../furniture/category_look.dart';
 import '../../furniture/fit_text.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../model/design.dart';
 import '../../theme/tokens.dart';
 import '../../units/display_measure.dart';
+import '../../widgets/action_button.dart';
+import '../../widgets/action_grid.dart';
 import '../../widgets/measure_text.dart';
 
 /// How far one press moves furniture, in metres.
@@ -173,11 +176,29 @@ class _ItemPanelState extends ConsumerState<ItemPanel> {
     final wall = isTight ? fit.settledBy : null;
     final warnings = [...itemWarnings(l10n, format, fit), ...glare];
     final changeLight = actions.changeLight;
+    final category = categoryOf(item.catalogId);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(itemName(l10n, item), style: text.bodySmall),
-        AnswerLine(answer),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SignPatch(
+              category?.icon ?? Icons.chair_alt,
+              color: category?.tint(tokens),
+            ),
+            const SizedBox(width: Gap.m),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(itemName(l10n, item), style: text.bodySmall),
+                  AnswerLine(answer),
+                ],
+              ),
+            ),
+          ],
+        ),
         if (isTight)
           Text(
             wall == null ? l10n.fitTightHelp : l10n.fitTightWall(wall + 1),
@@ -241,10 +262,14 @@ class _ItemPanelState extends ConsumerState<ItemPanel> {
   /// For everyone who cannot drag, or wants to be exact.
   Widget _movePad(AppLocalizations l10n, MeasureFormat format) {
     Widget arrow(IconData icon, String label, int right, int down) =>
-        IconButton.outlined(
+        IconButton.filledTonal(
           tooltip: label,
           icon: Icon(icon),
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          style: IconButton.styleFrom(
+            backgroundColor: RoomTwinTokens.of(context).actionSoft,
+            foregroundColor: RoomTwinTokens.of(context).action,
+          ),
           onPressed: () => unawaited(widget.actions.move(right, down)),
         );
     final in3d = widget.isIn3d;
@@ -300,37 +325,32 @@ class _ItemPanelState extends ConsumerState<ItemPanel> {
     required bool isLocked,
     required int? wall,
     required Future<void> Function()? changeLight,
-  }) => Wrap(
-    spacing: Gap.s,
-    runSpacing: Gap.s,
-    children: [
-      if (wall != null)
-        FilledButton(
-          onPressed: () => unawaited(widget.onMeasureWall(wall)),
-          child: Text(l10n.measureWall(wall + 1)),
-        )
-      else
-        FilledButton(
-          onPressed: () => unawaited(widget.actions.editSize()),
-          child: Text(l10n.editSize),
-        ),
-      for (final (label, action) in [
-        if (changeLight != null) (l10n.changeLight, changeLight),
-        if (wall != null) (l10n.editSize, widget.actions.editSize),
-        if (!isLocked) ...[
-          (l10n.move, () async => setState(() => _isMoving = true)),
-          (l10n.rotate, widget.actions.rotate),
-        ],
-        (isLocked ? l10n.unlock : l10n.lock, widget.actions.toggleLock),
-        (l10n.duplicate, widget.actions.duplicate),
-        (l10n.remove, widget.actions.remove),
-      ])
-        OutlinedButton(
-          onPressed: () => unawaited(action()),
-          child: Text(label),
-        ),
+  }) => ActionGrid([
+    if (wall != null)
+      (
+        Icons.straighten,
+        l10n.measureWall(wall + 1),
+        () => widget.onMeasureWall(wall),
+      ),
+    (Icons.aspect_ratio, l10n.editSize, widget.actions.editSize),
+    if (changeLight != null)
+      (Icons.lightbulb_outline, l10n.changeLight, changeLight),
+    if (!isLocked) ...[
+      (
+        Icons.open_with,
+        l10n.move,
+        () async => setState(() => _isMoving = true),
+      ),
+      (Icons.rotate_90_degrees_cw, l10n.rotate, widget.actions.rotate),
     ],
-  );
+    (
+      isLocked ? Icons.lock_open : Icons.lock_outline,
+      isLocked ? l10n.unlock : l10n.lock,
+      widget.actions.toggleLock,
+    ),
+    (Icons.copy_all, l10n.duplicate, widget.actions.duplicate),
+    (Icons.delete_outline, l10n.remove, widget.actions.remove),
+  ]);
 }
 
 /// One answer: icon, words and the yellow margin tag.

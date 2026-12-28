@@ -33,6 +33,8 @@ void main() {
           );
         },
       );
+      await tester.ensureVisible(find.text('Office'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Office'));
       await tester.pumpAndSettle();
       final view = tester.state<PlanViewState>(find.byType(PlanView)).viewport;

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../engine/furniture_engine.dart';
 import '../model/item.dart';
 import '../theme/tokens.dart';
+import 'category_look.dart';
 import 'item_shapes.dart';
 
 /// A small drawing of an item, from the same shapes as the 3D view.
@@ -46,10 +47,11 @@ class _ThumbnailPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final category = categoryOf(item.catalogId);
     final points = <Offset>[];
     final colors = <Color>[];
     for (final EngineItemMesh(:role, :mesh) in ItemShapes.drawing(item)) {
-      final color = roleColor(role, tokens);
+      final color = roleColor(role, tokens, category);
       (double, double, double) at(Float32List values, int i) =>
           _view(values[i * 3], values[i * 3 + 1], values[i * 3 + 2]);
       // Every part is convex, so its visible triangles never overlap.

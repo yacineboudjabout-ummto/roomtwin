@@ -16,6 +16,11 @@ class ScanRecorder {
   /// Depth images are kept beside it, by the engine.
   String get depthPath => '$_path.depth';
 
+  /// Writes down which camera was used.
+  void describe(String notes) {
+    _written = _written.then((_) => _append(notes, '$_path.txt'));
+  }
+
   var _frames = 0;
   bool _isBroken = false;
 
@@ -38,14 +43,15 @@ class ScanRecorder {
   void _save(RoomScan scan) {
     final lines = scan.takeRecording();
     if (lines.isEmpty || _isBroken) return;
-    _written = _written.then((_) => _append(lines));
+    _written = _written.then((_) => _append(lines, _file.path));
   }
 
-  Future<void> _append(String lines) async {
+  Future<void> _append(String lines, String path) async {
     if (_isBroken) return;
     try {
-      await _file.create(recursive: true);
-      await _file.writeAsString(lines, mode: FileMode.append);
+      final file = File(path);
+      await file.create(recursive: true);
+      await file.writeAsString(lines, mode: FileMode.append);
     } on FileSystemException catch (error, stack) {
       // A gap would make the recording useless, so this ends it. The scan goes
       // on without.

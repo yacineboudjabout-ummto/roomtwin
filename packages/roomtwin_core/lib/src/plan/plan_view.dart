@@ -245,6 +245,7 @@ class PlanDrawing extends ConsumerWidget {
     this.selected,
     this.showHandles = true,
   }) : _isSketch = false,
+       hasGrid = true,
        showNames = true;
 
   /// Walls and furniture without measurements, for small sizes.
@@ -254,6 +255,7 @@ class PlanDrawing extends ConsumerWidget {
     required this.fits,
     super.key,
     this.showNames = false,
+    this.hasGrid = true,
   }) : view = null,
        selected = null,
        showHandles = false,
@@ -270,6 +272,7 @@ class PlanDrawing extends ConsumerWidget {
 
   /// Of the furniture.
   final bool showNames;
+  final bool hasGrid;
   final bool _isSketch;
 
   @override
@@ -307,6 +310,7 @@ class PlanDrawing extends ConsumerWidget {
           showHandles: showHandles,
           showDimensions: !_isSketch,
           showNames: showNames,
+          hasGrid: hasGrid,
           items: [
             for (final (index, item) in items.indexed)
               PlanItem(item, itemName(format.l10n, item), fits[index]),

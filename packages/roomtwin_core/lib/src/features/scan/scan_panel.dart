@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../engine/scan_engine.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/action_button.dart';
 import '../../widgets/measure_text.dart';
 import '../../widgets/problem_line.dart';
 import 'scan_controller.dart';
@@ -19,6 +20,8 @@ class ScanPanel extends StatelessWidget {
     required this.onUndo,
     required this.onTypeCeiling,
     required this.onFinish,
+    this.isLostForLong = false,
+    this.onStartOver,
     super.key,
   });
 
@@ -29,6 +32,10 @@ class ScanPanel extends StatelessWidget {
   final VoidCallback onMark;
   final VoidCallback onUndo;
   final VoidCallback onTypeCeiling;
+
+  /// Waiting longer will hardly help.
+  final bool isLostForLong;
+  final VoidCallback? onStartOver;
   final VoidCallback onFinish;
 
   @override
@@ -45,17 +52,27 @@ class ScanPanel extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: FilledButton(
-                onPressed: isFinished ? onFinish : onMark,
-                child: Text(
-                  isFinished
-                      ? l10n.createRoom
-                      : isClosed
-                      ? l10n.markCeiling
-                      : (view?.aim?.closes ?? false)
-                      ? l10n.closeRoom
-                      : l10n.markCorner,
-                ),
+              child: ActionButton(
+                icon: isLostForLong
+                    ? Icons.restart_alt
+                    : isFinished
+                    ? Icons.check
+                    : Icons.add_location_alt_outlined,
+                label: isLostForLong
+                    ? l10n.startOver
+                    : isFinished
+                    ? l10n.createRoom
+                    : isClosed
+                    ? l10n.markCeiling
+                    : (view?.aim?.closes ?? false)
+                    ? l10n.closeRoom
+                    : l10n.markCorner,
+                isMain: true,
+                onPressed: isLostForLong
+                    ? onStartOver
+                    : isFinished
+                    ? onFinish
+                    : onMark,
               ),
             ),
             const SizedBox(width: Gap.s),
@@ -80,7 +97,7 @@ class ScanPanel extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final view = this.view;
     final problem = this.problem;
-    return Column(
+    final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (problem != null)
@@ -89,7 +106,12 @@ class ScanPanel extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              hintText(l10n, view?.hint ?? ScanHint.moveSlowly),
+              isLostForLong
+                  ? l10n.hintNewStart
+                  : (view?.isElsewhere ?? false) &&
+                        view?.hint == ScanHint.pointAtCeiling
+                  ? l10n.hintRoomIsSafe
+                  : hintText(l10n, view?.hint ?? ScanHint.moveSlowly),
               style: text.titleMedium,
             ),
           ),
@@ -99,20 +121,12 @@ class ScanPanel extends StatelessWidget {
             child: Text(l10n.scanHot, style: text.bodyMedium),
           ),
         const SizedBox(height: Gap.m),
-        Row(
-          children: [
-            Expanded(child: _measure(l10n, text)),
-            if (view != null)
-              Semantics(
-                label: l10n.scanMap,
-                child: CustomPaint(
-                  size: const Size(88, 72),
-                  painter: ScanMapPainter(view: view, tokens: tokens),
-                ),
-              ),
-          ],
-        ),
+        _measure(l10n, text),
       ],
+    );
+    return _BesideMap(
+      words: column,
+      map: view == null ? null : ScanMapPainter(view: view, tokens: tokens),
     );
   }
 
@@ -176,54 +190,47 @@ class AutoScanPanel extends StatelessWidget {
     final found = this.found;
     final problem = this.problem;
     return _PanelFrame(
-      words: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (problem != null)
-            ProblemLine(scanProblemText(l10n, problem))
-          else
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                autoHintText(
-                  l10n,
-                  view?.hint,
-                  found,
-                  isDepthMissing: isDepthMissing,
-                  isTooLow: isTooLow,
-                ),
-                style: text.titleMedium,
-              ),
-            ),
-          if (isHot)
-            Padding(
-              padding: const EdgeInsets.only(top: Gap.xs),
-              child: Text(l10n.scanHot, style: text.bodyMedium),
-            ),
-          const SizedBox(height: Gap.m),
-          if (view != null && found != null)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Semantics(
-                label: l10n.scanMap,
-                child: CustomPaint(
-                  size: const Size(110, 84),
-                  painter: ScanMapPainter(
-                    view: view,
-                    found: found,
-                    tokens: tokens,
+      words: _BesideMap(
+        words: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (problem != null)
+              ProblemLine(scanProblemText(l10n, problem))
+            else
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  autoHintText(
+                    l10n,
+                    view?.hint,
+                    found,
+                    isDepthMissing: isDepthMissing,
+                    isTooLow: isTooLow,
                   ),
+                  style: text.titleMedium,
                 ),
               ),
-            )
-          else
-            Text(l10n.lookingForRoom, style: text.bodyMedium),
-        ],
+            if (isHot)
+              Padding(
+                padding: const EdgeInsets.only(top: Gap.xs),
+                child: Text(l10n.scanHot, style: text.bodyMedium),
+              ),
+            if (view == null || found == null) ...[
+              const SizedBox(height: Gap.s),
+              Text(l10n.tipEdges, style: text.bodyMedium),
+            ],
+          ],
+        ),
+        map: view == null || found == null
+            ? null
+            : ScanMapPainter(view: view, found: found, tokens: tokens),
       ),
       buttons: [
-        FilledButton(
+        ActionButton(
+          icon: Icons.check,
+          label: l10n.useThisRoom,
+          isMain: true,
           onPressed: found == null ? null : onFinish,
-          child: Text(l10n.useThisRoom),
         ),
         TextButton(
           onPressed: onMarkCorners,
@@ -234,7 +241,32 @@ class AutoScanPanel extends StatelessWidget {
   }
 }
 
-/// Keeps the point the phone aims at visible, and the buttons in reach.
+/// What to do, with the room so far next to it.
+class _BesideMap extends StatelessWidget {
+  const _BesideMap({required this.words, required this.map});
+
+  final Widget words;
+
+  /// Null while there is nothing to show.
+  final CustomPainter? map;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(child: words),
+      if (map != null) ...[
+        const SizedBox(width: Gap.m),
+        Semantics(
+          label: AppLocalizations.of(context).scanMap,
+          child: CustomPaint(size: const Size(104, 92), painter: map),
+        ),
+      ],
+    ],
+  );
+}
+
+/// Below the camera picture. The buttons stay in reach.
 class _PanelFrame extends StatelessWidget {
   const _PanelFrame({required this.words, required this.buttons});
 
@@ -242,37 +274,28 @@ class _PanelFrame extends StatelessWidget {
   final List<Widget> buttons;
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(
-      maxHeight: MediaQuery.sizeOf(context).height * 0.42,
-    ),
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: RoomTwinTokens.of(context).sheet,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.l, Gap.xl, Gap.l),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Large text scrolls. The buttons never move out of reach,
-              // because nobody can scroll while aiming.
-              Flexible(child: SingleChildScrollView(child: words)),
-              const SizedBox(height: Gap.m),
-              // Larger buttons would cover what the phone aims at.
-              MediaQuery.withClampedTextScaling(
-                maxScaleFactor: 1.5,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: buttons,
-                ),
+  Widget build(BuildContext context) => ColoredBox(
+    color: RoomTwinTokens.of(context).sheet,
+    child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Gap.xl, Gap.l, Gap.xl, Gap.m),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Large text scrolls. The buttons never move out of reach, because
+            // nobody can scroll while aiming.
+            Expanded(child: SingleChildScrollView(child: words)),
+            const SizedBox(height: Gap.s),
+            // Larger buttons would leave nothing for the words.
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.5,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: buttons,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     ),

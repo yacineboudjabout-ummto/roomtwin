@@ -27,10 +27,12 @@ import '../../plan/plan_view.dart';
 import '../../routing/router.dart';
 import '../../scene/room_scene_view.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/choice_row.dart';
+import '../../widgets/action_button.dart';
+import '../../widgets/action_grid.dart';
 import '../../widgets/form_sheet.dart';
 import '../../widgets/measure_text.dart';
 import '../../widgets/message_view.dart';
+import '../../widgets/mode_bar.dart';
 import '../../widgets/problem_text.dart';
 import '../../widgets/run_and_report.dart';
 import '../export/view_picture_sheet.dart';
@@ -606,21 +608,21 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
               itemBuilder: (_) => [
                 PopupMenuItem(
                   value: _MenuAction.layouts,
-                  child: Text(l10n.layouts),
+                  child: _MenuLine(Icons.auto_awesome, l10n.layouts),
                 ),
                 PopupMenuItem(
                   value: _MenuAction.export,
-                  child: Text(l10n.export),
+                  child: _MenuLine(Icons.ios_share, l10n.export),
                 ),
                 // The sample is named by the app, in every language.
                 if (project?.isSample == false)
                   PopupMenuItem(
                     value: _MenuAction.rename,
-                    child: Text(l10n.rename),
+                    child: _MenuLine(Icons.edit_outlined, l10n.rename),
                   ),
                 PopupMenuItem(
                   value: _MenuAction.delete,
-                  child: Text(l10n.deleteRoom),
+                  child: _MenuLine(Icons.delete_outline, l10n.deleteRoom),
                 ),
               ],
             ),
@@ -764,9 +766,9 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
           color: RoomTwinTokens.of(context).sheet,
           borderRadius: isBeside
               ? const BorderRadiusDirectional.only(
-                  topStart: Radius.circular(18),
+                  topStart: Radius.circular(28),
                 )
-              : const BorderRadius.vertical(top: Radius.circular(18)),
+              : const BorderRadius.vertical(top: Radius.circular(28)),
         ),
         child: SafeArea(
           top: false,
@@ -777,7 +779,7 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
               children: [
                 _dockContent(design, report, fits, name),
                 const SizedBox(height: Gap.l),
-                ChoiceRow(
+                ModeBar(
                   selected: _mode,
                   onSelected: (mode) => setState(() {
                     _mode = mode;
@@ -788,9 +790,9 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
                     _sceneOpened |= mode == _RoomMode.scene;
                   }),
                   options: {
-                    _RoomMode.plan: l10n.viewPlan,
-                    _RoomMode.scene: l10n.view3d,
-                    _RoomMode.list: l10n.viewList,
+                    _RoomMode.plan: (Icons.architecture, l10n.viewPlan),
+                    _RoomMode.scene: (Icons.view_in_ar, l10n.view3d),
+                    _RoomMode.list: (Icons.format_list_bulleted, l10n.viewList),
                   },
                 ),
               ],
@@ -835,13 +837,21 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
             _RoomMode.plan => l10n.planHint,
             _RoomMode.scene || _RoomMode.list => null,
           },
-          actions: {
+          actions: [
             if (_needsTape(room))
-              l10n.measureOneWall: () => _measureLongestWall(room, report),
-            l10n.addItem: _chooseItem,
+              (
+                Icons.straighten,
+                l10n.measureOneWall,
+                () => _measureLongestWall(room, report),
+              ),
+            (Icons.add, l10n.addItem, _chooseItem),
             if (design.items.isNotEmpty)
-              l10n.suggestLayouts: () async => _openLayouts(),
-          },
+              (
+                Icons.auto_awesome,
+                l10n.suggestLayouts,
+                () async => _openLayouts(),
+              ),
+          ],
         );
       case ItemTarget(:final index):
         return ItemPanel(
@@ -865,22 +875,40 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           hint: isGuess ? l10n.guessedWall : null,
-          actions: {
+          actions: [
             if (isGuess)
-              l10n.wallIsRight: () => _applyAndTell(
-                (room) => room.copyWith(
-                  guessedWalls: {...room.guessedWalls}..remove(wall),
+              (
+                Icons.check,
+                l10n.wallIsRight,
+                () => _applyAndTell(
+                  (room) => room.copyWith(
+                    guessedWalls: {...room.guessedWalls}..remove(wall),
+                  ),
                 ),
               ),
-            l10n.typeLength: () => _editWall(report, wall),
-            l10n.addOpening: () => _addOpening(report, wall),
-            l10n.addCorner: () => _addCorner(report, wall),
-          },
+            (Icons.straighten, l10n.typeLength, () => _editWall(report, wall)),
+            (
+              Icons.sensor_door_outlined,
+              l10n.addOpening,
+              () => _addOpening(report, wall),
+            ),
+            (
+              Icons.polyline_outlined,
+              l10n.addCorner,
+              () => _addCorner(report, wall),
+            ),
+          ],
         );
       case CornerTarget(index: final corner):
         return _DockPart(
           label: l10n.cornerNumber(corner + 1),
-          actions: {l10n.removeCorner: () => _removeCorner(corner)},
+          actions: [
+            (
+              Icons.delete_outline,
+              l10n.removeCorner,
+              () => _removeCorner(corner),
+            ),
+          ],
         );
       case OpeningTarget(:final index):
         final opening = room.openings[index];
@@ -891,10 +919,10 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
             typedUncertainty,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
-          actions: {
-            l10n.change: () => _editOpening(room, index),
-            l10n.remove: () => _removeOpening(index),
-          },
+          actions: [
+            (Icons.edit_outlined, l10n.change, () => _editOpening(room, index)),
+            (Icons.delete_outline, l10n.remove, () => _removeOpening(index)),
+          ],
         );
     }
   }
@@ -924,13 +952,15 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
             spacing: Gap.s,
             runSpacing: Gap.s,
             children: [
-              OutlinedButton(
+              ActionButton(
+                icon: Icons.add,
+                label: l10n.addItem,
                 onPressed: () => unawaited(_chooseItem()),
-                child: Text(l10n.addItem),
               ),
-              OutlinedButton(
+              ActionButton(
+                icon: Icons.photo_camera_outlined,
+                label: l10n.saveView,
                 onPressed: () => unawaited(_saveView(name)),
-                child: Text(l10n.saveView),
               ),
             ],
           ),
@@ -1020,19 +1050,35 @@ class _RoomScreenState extends ConsumerState<RoomScreen>
   }
 }
 
+class _MenuLine extends StatelessWidget {
+  const _MenuLine(this.icon, this.label);
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(icon, size: 21, color: RoomTwinTokens.of(context).action),
+      const SizedBox(width: Gap.m),
+      Flexible(child: Text(label)),
+    ],
+  );
+}
+
 /// What is selected, its size, and what can be done with it.
 class _DockPart extends StatelessWidget {
   const _DockPart({
     required this.label,
     this.measure,
     this.hint,
-    this.actions = const {},
+    this.actions = const [],
   });
 
   final String label;
   final Widget? measure;
   final String? hint;
-  final Map<String, Future<void> Function()> actions;
+  final List<GridAction> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -1051,24 +1097,7 @@ class _DockPart extends StatelessWidget {
         if (actions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: Gap.m),
-            child: Wrap(
-              spacing: Gap.s,
-              runSpacing: Gap.s,
-              children: [
-                for (final (index, MapEntry(key: name, value: action))
-                    in actions.entries.indexed)
-                  if (index == 0)
-                    FilledButton(
-                      onPressed: () => unawaited(action()),
-                      child: Text(name),
-                    )
-                  else
-                    OutlinedButton(
-                      onPressed: () => unawaited(action()),
-                      child: Text(name),
-                    ),
-              ],
-            ),
+            child: ActionGrid(actions),
           ),
       ],
     );

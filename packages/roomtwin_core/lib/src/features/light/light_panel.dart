@@ -9,6 +9,7 @@ import '../../light/room_day.dart';
 import '../../model/design.dart';
 import '../../theme/tokens.dart';
 import '../../units/digits.dart';
+import '../../widgets/action_button.dart';
 import 'light_texts.dart';
 
 /// Moves through the day in 3D, or asks where the room is.
@@ -62,13 +63,28 @@ class LightPanel extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.lightUnknownTitle, style: text.titleMedium),
-          const SizedBox(height: Gap.xs),
-          Text(l10n.lightUnknownBody, style: text.bodySmall),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SignPatch(Icons.wb_sunny_outlined),
+              const SizedBox(width: Gap.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.lightUnknownTitle, style: text.titleMedium),
+                    Text(l10n.lightUnknownBody, style: text.bodySmall),
+                  ],
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: Gap.m),
-          FilledButton(
+          ActionButton(
+            icon: hasPlace ? Icons.explore_outlined : Icons.place_outlined,
+            label: hasPlace ? l10n.setDirection : l10n.setPlace,
+            isMain: true,
             onPressed: hasPlace ? onDirection : onPlace,
-            child: Text(hasPlace ? l10n.setDirection : l10n.setPlace),
           ),
         ],
       );
@@ -219,11 +235,11 @@ class _Clock extends StatelessWidget {
           spacing: 6,
           runSpacing: Gap.xs,
           children: [
-            for (final (name, at) in [
-              (l10n.morning, day.morning),
-              (l10n.noon, day.noon),
-              (l10n.evening, day.evening),
-              (l10n.night, day.night),
+            for (final (icon, name, at) in [
+              (Icons.wb_twilight, l10n.morning, day.morning),
+              (Icons.wb_sunny_outlined, l10n.noon, day.noon),
+              (Icons.nights_stay_outlined, l10n.evening, day.evening),
+              (Icons.dark_mode_outlined, l10n.night, day.night),
             ])
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
@@ -231,7 +247,15 @@ class _Clock extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                 ),
                 onPressed: () => onChanged(at),
-                child: Text(name),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: 6),
+                    Icon(icon, size: 20),
+                    Text(name),
+                    const SizedBox(height: Gap.xs),
+                  ],
+                ),
               ),
           ],
         ),

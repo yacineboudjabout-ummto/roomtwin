@@ -22,8 +22,8 @@ ThemeData roomTwinTheme(RoomTwinTokens t, Brightness brightness) {
   final label = _text(16, FontWeight.w600, t.ink, 1.3);
   final title = _text(22, FontWeight.w700, t.ink, 1.3);
   final text = TextTheme(
-    displaySmall: _text(44, FontWeight.w700, t.ink, 1.15),
-    headlineSmall: _text(28, FontWeight.w700, t.ink, 1.25),
+    displaySmall: _text(34, FontWeight.w800, t.ink, 1.15),
+    headlineSmall: _text(28, FontWeight.w800, t.ink, 1.25),
     titleLarge: title,
     titleMedium: _text(18, FontWeight.w700, t.ink, 1.35),
     bodyLarge: body,
@@ -32,7 +32,7 @@ ThemeData roomTwinTheme(RoomTwinTokens t, Brightness brightness) {
     labelLarge: label,
     labelMedium: _text(14, FontWeight.w600, t.ink, 1.3),
   );
-  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
+  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
   const buttonSize = Size(48, 48);
   return ThemeData(
     brightness: brightness,
@@ -65,6 +65,7 @@ ThemeData roomTwinTheme(RoomTwinTokens t, Brightness brightness) {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: buttonSize,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         shape: shape,
         textStyle: label,
       ),
@@ -80,8 +81,10 @@ ThemeData roomTwinTheme(RoomTwinTokens t, Brightness brightness) {
       style: OutlinedButton.styleFrom(
         minimumSize: buttonSize,
         shape: shape,
-        foregroundColor: t.ink,
-        side: BorderSide(color: t.pencil, width: 1.5),
+        backgroundColor: t.actionSoft,
+        foregroundColor: t.action,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        side: BorderSide.none,
         textStyle: label,
       ),
     ),
@@ -92,19 +95,19 @@ ThemeData roomTwinTheme(RoomTwinTokens t, Brightness brightness) {
       helperStyle: small,
       errorStyle: _text(14, FontWeight.w400, t.redline, 1.4),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: t.pencil),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: t.pencil.withValues(alpha: 0.6)),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide(color: t.action, width: 2),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide(color: t.redline, width: 2),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide(color: t.redline, width: 2),
       ),
     ),
@@ -112,14 +115,19 @@ ThemeData roomTwinTheme(RoomTwinTokens t, Brightness brightness) {
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: t.background,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: t.sheet,
       titleTextStyle: title,
       contentTextStyle: body,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+    ),
+    listTileTheme: ListTileThemeData(iconColor: t.action),
+    sliderTheme: SliderThemeData(
+      inactiveTrackColor: t.actionSoft,
+      trackHeight: 6,
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: t.ink,

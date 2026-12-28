@@ -2730,6 +2730,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Licences'**
   String get licences;
+
+  /// No description provided for @startOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Start again'**
+  String get startOver;
+
+  /// No description provided for @hintNewStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone lost its place. Point back at the first corners, or start again.'**
+  String get hintNewStart;
+
+  /// No description provided for @hintRoomIsSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'The walls are measured. Now show the phone the ceiling, slowly, from the middle of the room.'**
+  String get hintRoomIsSafe;
+
+  /// No description provided for @tipEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep edges, furniture or corners in the picture. Plain walls and ceilings make the phone lose its place.'**
+  String get tipEdges;
 }
 
 class _AppLocalizationsDelegate

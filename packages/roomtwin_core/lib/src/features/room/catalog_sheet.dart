@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../furniture/catalog.dart';
+import '../../furniture/category_look.dart';
 import '../../furniture/item_thumbnail.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../model/item.dart';
 import '../../theme/tokens.dart';
 import '../../units/display_measure.dart';
+import '../../widgets/action_button.dart';
 import '../../widgets/measure_text.dart';
 
 /// What the user chose. A null entry means their own size.
@@ -60,14 +62,21 @@ class _CatalogSheetState extends State<_CatalogSheet> {
                   selected: category == _category,
                   child: OutlinedButton(
                     onPressed: () => setState(() => _category = category),
-                    style: category == _category
-                        ? OutlinedButton.styleFrom(
-                            backgroundColor: tokens.action,
-                            foregroundColor: tokens.onAction,
-                            side: BorderSide(color: tokens.action, width: 1.5),
-                          )
-                        : null,
-                    child: Text(categoryName(l10n, category)),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: category == _category
+                          ? tokens.action
+                          : category.tint(tokens),
+                      foregroundColor: category == _category
+                          ? tokens.onAction
+                          : tokens.ink,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(category.icon, size: 21),
+                        const SizedBox(width: Gap.s),
+                        Text(categoryName(l10n, category)),
+                      ],
+                    ),
                   ),
                 ),
             ],
@@ -126,6 +135,7 @@ class _EntryTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => _Tile(
     picture: ItemThumbnail(entry.toItem()),
+    pictureColor: entry.category.tint(RoomTwinTokens.of(context)),
     title: catalogName(AppLocalizations.of(context), entry.id),
     body: sizeText(MeasureFormat.watch(context, ref), entry.size),
     onTap: onTap,
@@ -138,12 +148,14 @@ class _Tile extends StatelessWidget {
     required this.body,
     required this.onTap,
     this.picture,
+    this.pictureColor,
   });
 
   final String title;
   final String body;
   final VoidCallback onTap;
   final Widget? picture;
+  final Color? pictureColor;
 
   @override
   Widget build(BuildContext context) {
@@ -152,23 +164,41 @@ class _Tile extends StatelessWidget {
     final picture = this.picture;
     return Material(
       color: tokens.sheet,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(Gap.m),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (picture != null) ...[
-                SizedBox(height: 84, width: double.infinity, child: picture),
-                const SizedBox(height: Gap.s),
-              ],
-              Text(title, style: text.labelLarge),
-              Text(body, style: text.bodySmall),
-            ],
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (picture != null)
+              Container(
+                height: 108,
+                color: pictureColor,
+                padding: const EdgeInsets.all(Gap.m),
+                child: picture,
+              ),
+            Padding(
+              padding: const EdgeInsets.all(Gap.m),
+              child: Row(
+                children: [
+                  if (picture == null) ...[
+                    const SignPatch(Icons.edit_outlined),
+                    const SizedBox(width: Gap.m),
+                  ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: text.labelLarge),
+                        Text(body, style: text.bodySmall),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

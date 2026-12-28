@@ -10,6 +10,7 @@ import 'package:vector_math/vector_math_64.dart' show Matrix4, Vector3;
 import '../data/providers.dart';
 import '../engine/furniture_engine.dart';
 import '../engine/room_engine.dart';
+import '../furniture/category_look.dart';
 import '../furniture/item_shapes.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../light/compass.dart';
@@ -328,7 +329,7 @@ class RoomSceneViewState extends ConsumerState<RoomSceneView> {
                 ))
                   _mesh(
                     mesh,
-                    roleColor(role, tokens),
+                    roleColor(role, tokens, categoryOf(item.catalogId)),
                     roughness: role == EngineRole.screen ? 0.25 : 0.85,
                   ),
               ],

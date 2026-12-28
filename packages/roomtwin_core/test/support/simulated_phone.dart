@@ -15,6 +15,9 @@ class SimulatedPhone {
   double seconds = 0;
   ScanTracking tracking = ScanTracking.good;
   bool seesFloor = true;
+
+  /// Height of a ceiling that the phone found by itself.
+  double? ceiling;
   bool isHot = false;
   final anchors = <int, ScanAnchor>{};
 
@@ -41,12 +44,15 @@ class SimulatedPhone {
         planes: [
           if (seesFloor)
             const ScanPlane(id: 1, facesUp: true, height: floor, area: 4),
+          if (ceiling case final height?)
+            ScanPlane(id: 2, facesUp: false, height: floor + height, area: 3),
         ],
         anchors: [...anchors.values],
         uprights: const [],
       ),
-      focalX: 2.8,
-      focalY: 1.4,
+      // The lens of a POCO X4 GT: a picture of three to four.
+      focalX: 1.98,
+      focalY: 1.485,
       isHot: isHot,
     );
   }

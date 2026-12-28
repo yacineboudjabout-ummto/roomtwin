@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,11 +38,20 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   @override
   void initState() {
     super.initState();
+    _scan.latest.addListener(_onImage);
     unawaited(_scan.check());
+  }
+
+  /// The camera says what shape its picture has.
+  void _onImage() {
+    final shape = _scan.latest.value?.$1.shape;
+    if (shape == null || (shape - _shape).abs() < 0.005) return;
+    setState(() => _knownShape = shape);
   }
 
   @override
   void dispose() {
+    _scan.latest.removeListener(_onImage);
     _scan
       ..removeListener(_onChanged)
       ..dispose();
@@ -161,6 +171,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         );
       case ScanStage.unsupported:
         return MessageView(
+          icon: Icons.no_photography_outlined,
           title: l10n.scanUnsupportedTitle,
           body: l10n.scanUnsupportedBody,
           actionLabel: l10n.drawRoom,
@@ -168,6 +179,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         );
       case ScanStage.needsInstall:
         return MessageView(
+          icon: Icons.extension_outlined,
           title: l10n.scanNeedsArTitle,
           body: l10n.scanNeedsArBody,
           actionLabel: l10n.install,
@@ -177,6 +189,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         );
       case ScanStage.cameraDenied:
         return MessageView(
+          icon: Icons.photo_camera_outlined,
           title: l10n.cameraDeniedTitle,
           body: l10n.cameraDeniedBody,
           actionLabel: l10n.allowCamera,
@@ -186,6 +199,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         );
       case ScanStage.cameraBlocked:
         return MessageView(
+          icon: Icons.photo_camera_outlined,
           title: l10n.cameraDeniedTitle,
           body: l10n.cameraBlockedBody,
           actionLabel: l10n.openPhoneSettings,
@@ -206,6 +220,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           _ => (l10n.scanFailedTitle, l10n.scanFailedBody),
         };
         return MessageView(
+          icon: Icons.error_outline,
           title: title,
           body: body,
           actionLabel: l10n.tryAgain,
@@ -220,11 +235,48 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   Widget _camera() {
     final tokens = RoomTwinTokens.of(context);
+    return ColoredBox(
+      color: tokens.sheet,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // All of the picture, and enough room for words and buttons below.
+          final height = constraints.maxHeight;
+          final larger = MediaQuery.textScalerOf(context)
+              .scale(10)
+              .clamp(10.0, 15.0);
+          final words = (height * 0.4).clamp(230.0, 320.0) * larger / 10;
+          final shape = _shape;
+          final picture = math.min(
+            constraints.maxWidth / shape,
+            math.max(height - words, height * 0.4),
+          );
+          return Column(
+            children: [
+              Container(
+                height: picture,
+                width: double.infinity,
+                color: Colors.black,
+                child: Center(
+                  child: AspectRatio(aspectRatio: shape, child: _picture()),
+                ),
+              ),
+              Expanded(child: _panel()),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// Three to four until the first image says better.
+  double get _shape => _knownShape ?? 0.75;
+  double? _knownShape;
+
+  Widget _picture() {
+    final tokens = RoomTwinTokens.of(context);
     return Stack(
       fit: StackFit.expand,
       children: [
-        // The picture keeps its size whatever the panel does, so its middle
-        // stays where the phone aims.
         _scan.session!.buildPreview(),
         ExcludeSemantics(
           child: ValueListenableBuilder(
@@ -243,35 +295,35 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   ),
           ),
         ),
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: ValueListenableBuilder(
-            valueListenable: _scan.latest,
-            builder: (context, latest, _) => _scan.isAutomatic
-                ? AutoScanPanel(
-                    view: latest?.$2,
-                    found: _scan.found,
-                    isDepthMissing: _scan.isDepthMissing,
-                    isTooLow: _scan.isTooLow,
-                    isHot: latest?.$1.isHot ?? false,
-                    problem: _scan.problem,
-                    onFinish: () => unawaited(_finishFound()),
-                    onMarkCorners: _scan.markCorners,
-                  )
-                : ScanPanel(
-                    view: latest?.$2,
-                    isHot: latest?.$1.isHot ?? false,
-                    problem: _scan.problem,
-                    onMark: _mark,
-                    onUndo: _scan.undo,
-                    onTypeCeiling: () => unawaited(_typeCeiling()),
-                    onFinish: () => unawaited(_save(_scan.finish())),
-                  ),
-          ),
-        ),
       ],
     );
   }
+
+  Widget _panel() => ValueListenableBuilder(
+    valueListenable: _scan.latest,
+    builder: (context, latest, _) => _scan.isAutomatic
+        ? AutoScanPanel(
+            view: latest?.$2,
+            found: _scan.found,
+            isDepthMissing: _scan.isDepthMissing,
+            isTooLow: _scan.isTooLow,
+            isHot: latest?.$1.isHot ?? false,
+            problem: _scan.problem,
+            onFinish: () => unawaited(_finishFound()),
+            onMarkCorners: _scan.markCorners,
+          )
+        : ScanPanel(
+            view: latest?.$2,
+            isHot: latest?.$1.isHot ?? false,
+            problem: _scan.problem,
+            isLostForLong: _scan.isLostForLong,
+            onMark: _mark,
+            onUndo: _scan.undo,
+            onTypeCeiling: () => unawaited(_typeCeiling()),
+            onFinish: () => unawaited(_save(_scan.finish())),
+            onStartOver: () => unawaited(_scan.startOver()),
+          ),
+  );
 }
 
 /// Stays visible on any camera picture.

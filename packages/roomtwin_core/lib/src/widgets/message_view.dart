@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/tokens.dart';
+import 'action_button.dart';
 
 /// Fills a screen that has nothing to show yet, with one way forward.
 class MessageView extends StatelessWidget {
   const MessageView({
     required this.title,
     super.key,
+    this.icon = Icons.meeting_room_outlined,
     this.body,
     this.actionLabel,
     this.onAction,
@@ -17,6 +19,7 @@ class MessageView extends StatelessWidget {
   });
 
   final String title;
+  final IconData icon;
   final String? body;
   final String? actionLabel;
   final VoidCallback? onAction;
@@ -38,7 +41,9 @@ class MessageView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: Gap.xxl),
+            const SizedBox(height: Gap.xl),
+            SignPatch(icon, size: 76),
+            const SizedBox(height: Gap.xl),
             Text(title, style: text.headlineSmall),
             if (body != null) ...[
               const SizedBox(height: Gap.s),

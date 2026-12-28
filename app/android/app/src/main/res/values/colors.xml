@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same as in lib/src/theme/tokens.dart of roomtwin_core. -->
+<resources>
+    <color name="launcher_background">#2B46D6</color>
+    <color name="page">#EEF2FC</color>
+</resources>

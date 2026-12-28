@@ -68,7 +68,9 @@ void main() {
         // The point the phone aims at is never covered.
         expect(
           tester.getRect(find.byType(ScanPanel)).top,
-          greaterThan(size.height / 2 + 24),
+          greaterThanOrEqualTo(
+            tester.getRect(find.byKey(const Key('camera'))).bottom,
+          ),
         );
         handle.dispose();
       });
@@ -98,6 +100,8 @@ void main() {
         );
         await tester.pump(const Duration(seconds: 2));
         await tester.pump();
+        // The button takes a moment to change its colour.
+        await tester.pump(const Duration(milliseconds: 400));
         await check(tester);
         await tester.tap(find.text(l10n.useThisRoom));
         await tester.pumpAndSettle();

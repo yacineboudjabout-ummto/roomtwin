@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/action_button.dart';
 
 /// Explains a scan before the camera opens. Names Google, because ARCore's
 /// terms ask for it.
@@ -26,30 +27,28 @@ class ScanIntro extends StatelessWidget {
       children: [
         Text(l10n.scanIntroTitle, style: text.headlineSmall),
         const SizedBox(height: Gap.xl),
-        for (final (index, step) in [
-          l10n.scanStep1,
-          l10n.scanStep2,
-          l10n.scanStep3,
-        ].indexed)
+        for (final (icon, step) in [
+          (Icons.directions_walk, l10n.scanStep1),
+          (Icons.add_location_alt_outlined, l10n.scanStep2),
+          (Icons.height, l10n.scanStep3),
+          (Icons.weekend_outlined, l10n.tipEdges),
+          (Icons.straighten, l10n.scanAccuracy),
+          (Icons.lock_outline, l10n.scanPrivacy),
+        ])
           Padding(
             padding: const EdgeInsets.only(bottom: Gap.l),
             child: MergeSemantics(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(minWidth: 28),
-                    child: Text('${index + 1}', style: text.titleMedium),
-                  ),
+                  SignPatch(icon),
+                  const SizedBox(width: Gap.l),
                   Expanded(child: Text(step, style: text.bodyLarge)),
                 ],
               ),
             ),
           ),
-        Text(l10n.scanAccuracy, style: text.bodyMedium),
         const SizedBox(height: Gap.s),
-        Text(l10n.scanPrivacy, style: text.bodyMedium),
-        const SizedBox(height: Gap.xl),
         Text(l10n.arNotice, style: text.bodySmall),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -76,7 +75,12 @@ class ScanIntro extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                FilledButton(onPressed: onStart, child: Text(l10n.startScan)),
+                ActionButton(
+                  icon: Icons.view_in_ar,
+                  label: l10n.startScan,
+                  isMain: true,
+                  onPressed: onStart,
+                ),
                 TextButton(onPressed: onDraw, child: Text(l10n.drawRoom)),
               ],
             ),

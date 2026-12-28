@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../engine/furniture_engine.dart';
+import '../furniture/category_look.dart';
 import '../furniture/item_shapes.dart';
 import '../model/item.dart';
 import '../model/room.dart';
@@ -33,6 +34,7 @@ class PlanPainter extends CustomPainter {
     this.showHandles = true,
     this.showDimensions = true,
     this.showNames = true,
+    this.hasGrid = true,
     this.items = const [],
     this.gapLabels = const [],
   });
@@ -51,6 +53,7 @@ class PlanPainter extends CustomPainter {
 
   /// Of the furniture.
   final bool showNames;
+  final bool hasGrid;
   final List<PlanItem> items;
 
   /// Distances around the selected item: left, right, back and front.
@@ -72,7 +75,7 @@ class PlanPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.clipRect(Offset.zero & size);
-    _grid(canvas, size);
+    if (hasGrid) _grid(canvas, size);
     final outline = Path()
       ..addPolygon([for (final c in room.corners) view.toScreen(c)], true);
     // Rooms are measured inside, so the wall lies outside the outline. The
@@ -331,11 +334,9 @@ class PlanPainter extends CustomPainter {
     final color = _itemColor(planItem, isSelected: isSelected);
     final line = _line(color, isSelected || inConflict ? 2.2 : 1.1);
     final fill = Paint()
-      ..color = Color.lerp(
-        tokens.sheet,
-        tokens.pencil,
-        isSelected ? 0.06 : 0.14,
-      )!;
+      ..color =
+          categoryOf(item.catalogId)?.tint(tokens) ??
+          Color.lerp(tokens.sheet, tokens.pencil, 0.14)!;
     canvas
       ..save()
       ..translate(

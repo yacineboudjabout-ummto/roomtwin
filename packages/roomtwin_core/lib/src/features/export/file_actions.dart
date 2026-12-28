@@ -7,6 +7,7 @@ import '../../data/providers.dart';
 import '../../export/room_file.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/action_button.dart';
 import '../../widgets/problem_line.dart';
 
 /// Makes a file when asked, then saves or shares it.
@@ -88,13 +89,16 @@ class _FileActionsState extends ConsumerState<FileActions> {
           spacing: Gap.s,
           runSpacing: Gap.s,
           children: [
-            FilledButton(
+            ActionButton(
+              icon: Icons.download,
+              label: l10n.saveToPhone,
+              isMain: true,
               onPressed: _busy ? null : () => unawaited(_save()),
-              child: Text(l10n.saveToPhone),
             ),
-            OutlinedButton(
+            ActionButton(
+              icon: Icons.ios_share,
+              label: l10n.share,
               onPressed: _busy ? null : () => unawaited(_share()),
-              child: Text(l10n.share),
             ),
           ],
         ),

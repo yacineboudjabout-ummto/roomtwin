@@ -62,6 +62,9 @@ class ScanFrame {
   final double focalX;
   final double focalY;
 
+  /// Width of the camera picture for a height of 1.
+  double get shape => focalY / focalX;
+
   /// The phone is about to slow down to protect itself.
   final bool isHot;
 }
@@ -99,7 +102,11 @@ abstract interface class ScanSession {
   /// engine, see `RoomScan.depthId`. Null stops it.
   Future<void> sendDepthTo(int? scan);
 
-  /// The camera picture. The middle of this widget is where the phone aims.
+  /// Which lenses the phone has, in words. For recordings of test builds.
+  String get notes;
+
+  /// The camera picture. The middle of this widget is where the phone aims. It
+  /// must have the shape that [ScanFrame.shape] says.
   Widget buildPreview();
 
   /// Follows a place, and reports it with every frame from now on.

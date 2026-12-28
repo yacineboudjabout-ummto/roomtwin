@@ -1567,4 +1567,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licences => 'Licences';
+
+  @override
+  String get startOver => 'Start again';
+
+  @override
+  String get hintNewStart =>
+      'The phone lost its place. Point back at the first corners, or start again.';
+
+  @override
+  String get hintRoomIsSafe =>
+      'The walls are measured. Now show the phone the ceiling, slowly, from the middle of the room.';
+
+  @override
+  String get tipEdges =>
+      'Keep edges, furniture or corners in the picture. Plain walls and ceilings make the phone lose its place.';
 }

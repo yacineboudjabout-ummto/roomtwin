@@ -10,6 +10,7 @@ import '../../plan/plan_view.dart';
 import '../../routing/router.dart';
 import '../../theme/tokens.dart';
 import '../../units/display_measure.dart';
+import '../../widgets/action_button.dart';
 import '../../widgets/choice_row.dart';
 import '../../widgets/length_field.dart';
 import '../../widgets/measure_text.dart';
@@ -127,14 +128,30 @@ class _NewRoomScreenState extends ConsumerState<NewRoomScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(Gap.xl, 0, Gap.xl, Gap.xxl),
           children: [
-            SizedBox(
-              height: 240,
+            Container(
+              // Large words need more room than a plan.
+              height: room == null ? null : 240,
+              constraints: const BoxConstraints(minHeight: 240),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: RoomTwinTokens.of(context).actionSoft,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              clipBehavior: Clip.antiAlias,
               child: room == null
-                  ? Center(
-                      child: Text(
-                        l10n.previewEmpty,
-                        textAlign: TextAlign.center,
-                        style: text.bodySmall,
+                  ? Padding(
+                      padding: const EdgeInsets.all(Gap.l),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SignPatch(Icons.architecture, size: 64),
+                          const SizedBox(height: Gap.m),
+                          Text(
+                            l10n.previewEmpty,
+                            textAlign: TextAlign.center,
+                            style: text.bodyMedium,
+                          ),
+                        ],
                       ),
                     )
                   : ExcludeSemantics(

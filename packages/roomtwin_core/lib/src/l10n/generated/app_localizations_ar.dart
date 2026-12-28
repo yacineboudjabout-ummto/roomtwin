@@ -1567,4 +1567,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get licences => 'التراخيص';
+
+  @override
+  String get startOver => 'ابدأ من جديد';
+
+  @override
+  String get hintNewStart =>
+      'فقد الهاتف مكانه. وجهه نحو الزوايا الأولى، أو ابدأ من جديد.';
+
+  @override
+  String get hintRoomIsSafe =>
+      'تم قياس الجدران. الآن وجه الهاتف نحو السقف ببطء من وسط الغرفة.';
+
+  @override
+  String get tipEdges =>
+      'أبقِ الحواف أو الأثاث أو الزوايا في الصورة. الجدران والأسقف الخالية تجعل الهاتف يفقد مكانه.';
 }

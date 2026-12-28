@@ -19,6 +19,7 @@ import '../../model/design.dart';
 import '../../plan/plan_view.dart';
 import '../../routing/router.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/action_button.dart';
 import '../../widgets/measure_text.dart';
 import '../../widgets/message_view.dart';
 import '../../widgets/problem_text.dart';
@@ -353,23 +354,28 @@ class _LayoutsScreenState extends ConsumerState<LayoutsScreen> {
       runSpacing: Gap.s,
       children: [
         if (chosen.id != _now)
-          FilledButton(
+          ActionButton(
+            icon: Icons.check,
+            label: l10n.useLayout,
+            isMain: true,
             onPressed: () => unawaited(_use(design, chosen)),
-            child: Text(l10n.useLayout),
           ),
         if (saved == null)
-          OutlinedButton(
+          ActionButton(
+            icon: Icons.bookmark_add_outlined,
+            label: l10n.keepLayout,
             onPressed: () => unawaited(_keep(chosen)),
-            child: Text(l10n.keepLayout),
           )
         else ...[
-          OutlinedButton(
+          ActionButton(
+            icon: Icons.edit_outlined,
+            label: l10n.rename,
             onPressed: () => unawaited(_rename(saved)),
-            child: Text(l10n.rename),
           ),
-          OutlinedButton(
+          ActionButton(
+            icon: Icons.delete_outline,
+            label: l10n.deleteLayout,
             onPressed: () => unawaited(_delete(saved)),
-            child: Text(l10n.deleteLayout),
           ),
         ],
       ],
@@ -468,7 +474,7 @@ class _Thumbnail extends StatelessWidget {
       onTap: onTap,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(16),
         child: Padding(
           padding: const EdgeInsets.all(Gap.xs),
           child: SizedBox(
@@ -478,15 +484,20 @@ class _Thumbnail extends StatelessWidget {
                 DecoratedBox(
                   position: DecorationPosition.foreground,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isChosen ? tokens.action : tokens.pencil,
                       width: isChosen ? 3 : 1,
                     ),
                   ),
-                  child: SizedBox(
+                  child: Container(
                     height: 80,
                     width: double.infinity,
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(
+                      color: tokens.actionSoft,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     child: child,
                   ),
                 ),

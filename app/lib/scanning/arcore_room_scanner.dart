@@ -61,6 +61,9 @@ class _ArCoreSession implements ScanSession {
   bool get hasDepth => _camera.hasDepth;
 
   @override
+  String get notes => _camera.notes;
+
+  @override
   Future<void> sendDepthTo(int? scan) => _host.sendDepthTo(scan);
 
   @override

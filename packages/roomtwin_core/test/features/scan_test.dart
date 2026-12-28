@@ -321,9 +321,10 @@ void main() {
     await tester.tap(find.text('Leave'));
     await tester.pumpAndSettle();
     // Files need real time, and the code waiting for them the test clock.
-    String saved() => folder
+    String saved([String ending = '.jsonl']) => folder
         .listSync()
         .whereType<File>()
+        .where((file) => file.path.endsWith(ending))
         .map((file) => file.readAsStringSync())
         .join();
     for (var i = 0; i < 50 && saved().isEmpty; i++) {
@@ -333,5 +334,52 @@ void main() {
       await tester.pump();
     }
     expect(saved(), contains('"mark"'));
+    expect(saved('.txt'), 'a lens');
+  });
+
+  testWidgets('a phone that lost its place for good offers a new start', (
+    tester,
+  ) async {
+    final scanner = FakeScanner();
+    await openScan(tester, scanner);
+    await start(tester);
+    await markCorner(tester, scanner, corners[0]);
+    await markCorner(tester, scanner, corners[1]);
+    final first = scanner.session!;
+    // Tracking is good again, but no mark is known any more.
+    scanner.phone.anchors.clear();
+    await first.play(tester, scanner.phone.atCorner(corners[2]));
+    expect(find.textContaining('Point back at where you were'), findsOneWidget);
+    expect(find.text('Start again'), findsNothing);
+    for (var i = 0; i < 15; i++) {
+      await first.play(tester, scanner.phone.atCorner(corners[2]));
+    }
+    expect(find.textContaining('or start again'), findsOneWidget);
+
+    await tester.tap(find.text('Start again'));
+    await tester.pumpAndSettle();
+    expect(first.stopped, isTrue);
+    expect(scanner.session, isNot(first));
+    await markCorner(tester, scanner, corners[0]);
+    expect(find.text('Start again'), findsNothing);
+  });
+
+  testWidgets('losing the way at the ceiling does not lose the room', (
+    tester,
+  ) async {
+    final scanner = FakeScanner();
+    await openScan(tester, scanner);
+    await start(tester);
+    await markAllCorners(tester, scanner);
+    scanner.phone.anchors.clear();
+    await scanner.session!.play(tester, scanner.phone.wander());
+    expect(find.textContaining('The walls are measured'), findsOneWidget);
+    expect(find.text('Start again'), findsNothing);
+    // The phone finds the ceiling by itself.
+    scanner.phone.ceiling = 2.6;
+    await scanner.session!.play(tester, scanner.phone.wander());
+    await tester.tap(find.text('Create room'));
+    await tester.pumpAndSettle();
+    expect(find.text('Floor area'), findsOneWidget);
   });
 }

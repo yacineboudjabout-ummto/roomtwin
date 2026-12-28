@@ -438,5 +438,9 @@
   "viewRight": "Tourner la vue à droite",
   "viewCloser": "Se rapprocher",
   "viewFurther": "S’éloigner",
-  "licences": "Licences logicielles"
+  "licences": "Licences logicielles",
+  "startOver": "Recommencer",
+  "hintNewStart": "Le téléphone a perdu sa position. Visez à nouveau les premiers coins, ou recommencez.",
+  "hintRoomIsSafe": "Les murs sont mesurés. Montrez maintenant le plafond, lentement, depuis le milieu de la pièce.",
+  "tipEdges": "Gardez des bords, des meubles ou des coins dans l’image. Les murs et plafonds unis font perdre sa position au téléphone."
 }

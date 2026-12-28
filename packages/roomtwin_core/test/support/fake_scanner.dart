@@ -74,6 +74,9 @@ class FakeSession implements ScanSession {
   @override
   final bool hasDepth;
 
+  @override
+  String get notes => 'a lens';
+
   /// The scan that would get the depth images.
   int? depthGoesTo;
 

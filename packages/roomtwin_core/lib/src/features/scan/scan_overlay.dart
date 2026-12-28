@@ -35,7 +35,11 @@ class ScanOverlayPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final camera = CameraView(frame, size);
-    final corners = [for (final c in view.corners) c.toVector()];
+    // Marks from an earlier world would float in the wrong place.
+    final corners = [
+      if (!view.isElsewhere)
+        for (final c in view.corners) c.toVector(),
+    ];
     final aim = showAim ? view.aim : null;
     final ceiling = view.ceiling;
     _foundWalls(canvas, camera);
@@ -48,12 +52,12 @@ class ScanOverlayPainter extends CustomPainter {
     for (var i = 0; i + 1 < corners.length; i++) {
       line(corners[i], corners[i + 1]);
     }
-    if (view.closed) {
+    if (view.closed && corners.isNotEmpty) {
       line(corners.last, corners.first);
     } else if (aim != null && corners.isNotEmpty) {
       line(corners.last, aim.point.toVector());
     }
-    if (ceiling != null) {
+    if (ceiling != null && corners.isNotEmpty) {
       final foot = corners[ceiling.corner];
       line(foot, foot + Vector3(0, ceiling.height, 0));
     }
@@ -162,6 +166,10 @@ class ScanMapPainter extends CustomPainter {
         for (final wall in walls) Offset(wall.from.x, wall.from.z),
     ];
     final all = [...corners, if (aim != null) Offset(aim.x, aim.z)];
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(16)),
+      Paint()..color = tokens.actionSoft,
+    );
     if (all.isEmpty) return;
     var bounds = Rect.fromPoints(all.first, all.first);
     for (final point in all) {
@@ -183,8 +191,8 @@ class ScanMapPainter extends CustomPainter {
         a,
         b,
         Paint()
-          ..color = isGuess ? tokens.pencil : tokens.ink
-          ..strokeWidth = isGuess ? 1 : 2.5
+          ..color = isGuess ? tokens.pencil : tokens.action
+          ..strokeWidth = isGuess ? 1.5 : 4
           ..strokeCap = StrokeCap.round,
       );
     }
@@ -202,7 +210,7 @@ class ScanMapPainter extends CustomPainter {
       canvas.drawCircle(to, 3, Paint()..color = tokens.pencil);
     }
     for (final corner in corners) {
-      canvas.drawCircle(place(corner), 3.5, Paint()..color = tokens.ink);
+      canvas.drawCircle(place(corner), 4.5, Paint()..color = tokens.ink);
     }
   }
 

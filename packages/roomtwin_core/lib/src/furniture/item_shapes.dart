@@ -4,6 +4,7 @@ import '../engine/furniture_engine.dart';
 import '../model/item.dart';
 import '../theme/tokens.dart';
 import 'catalog.dart';
+import 'category_look.dart';
 
 /// Shapes from the engine, remembered because they are drawn on every frame.
 /// They depend only on the kind and size of an item.
@@ -38,11 +39,15 @@ abstract final class ItemShapes {
 
 typedef _Key = (EngineItemKind, ItemSize);
 
-/// Muted materials, so the room and its measurements stay in front.
-Color roleColor(EngineRole role, RoomTwinTokens tokens) => switch (role) {
+/// Fabric has the colour of its [category].
+Color roleColor(
+  EngineRole role,
+  RoomTwinTokens tokens, [
+  CatalogCategory? category,
+]) => switch (role) {
   EngineRole.frame => tokens.itemFrame,
   EngineRole.surface => tokens.itemSurface,
-  EngineRole.soft => tokens.itemSoft,
+  EngineRole.soft => category?.color ?? tokens.itemSoft,
   EngineRole.screen => tokens.itemScreen,
   EngineRole.leaf => tokens.itemLeaf,
   EngineRole.glow => tokens.itemGlow,

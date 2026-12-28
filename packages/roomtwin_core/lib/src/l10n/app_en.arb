@@ -1093,5 +1093,9 @@
   "viewRight": "Turn the view right",
   "viewCloser": "Come closer",
   "viewFurther": "Go further away",
-  "licences": "Licences"
+  "licences": "Licences",
+  "startOver": "Start again",
+  "hintNewStart": "The phone lost its place. Point back at the first corners, or start again.",
+  "hintRoomIsSafe": "The walls are measured. Now show the phone the ceiling, slowly, from the middle of the room.",
+  "tipEdges": "Keep edges, furniture or corners in the picture. Plain walls and ceilings make the phone lose its place."
 }

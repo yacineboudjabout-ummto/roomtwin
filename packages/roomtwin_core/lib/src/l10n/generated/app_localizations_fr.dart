@@ -1579,4 +1579,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get licences => 'Licences logicielles';
+
+  @override
+  String get startOver => 'Recommencer';
+
+  @override
+  String get hintNewStart =>
+      'Le téléphone a perdu sa position. Visez à nouveau les premiers coins, ou recommencez.';
+
+  @override
+  String get hintRoomIsSafe =>
+      'Les murs sont mesurés. Montrez maintenant le plafond, lentement, depuis le milieu de la pièce.';
+
+  @override
+  String get tipEdges =>
+      'Gardez des bords, des meubles ou des coins dans l’image. Les murs et plafonds unis font perdre sa position au téléphone.';
 }

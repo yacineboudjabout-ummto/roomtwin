@@ -47,6 +47,16 @@ final projectsProvider = StreamProvider(
   (ref) => ref.watch(projectRepositoryProvider).watchProjects(),
 );
 
+/// For a picture of the room in the list. Every edit touches its project, so the
+/// list, and with it this, is read again.
+final roomPreviewProvider = FutureProvider.autoDispose.family((
+  Ref ref,
+  int id,
+) {
+  ref.watch(projectsProvider);
+  return ref.watch(projectRepositoryProvider).loadDesign(id);
+});
+
 final projectProvider = StreamProvider.autoDispose.family(
   (Ref ref, int id) => ref.watch(projectRepositoryProvider).watchProject(id),
 );
