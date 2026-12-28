@@ -172,6 +172,11 @@ impl Pieces {
         self.after_loss = why == Break::Lost;
     }
 
+    /// Number of pieces with something in them.
+    pub fn pieces(&self) -> usize {
+        self.done.len() + usize::from(!self.now.is_empty())
+    }
+
     /// Number of separate points in all pieces.
     pub fn len(&self) -> usize {
         self.done.iter().map(|p| p.map.len()).sum::<usize>() + self.now.len()

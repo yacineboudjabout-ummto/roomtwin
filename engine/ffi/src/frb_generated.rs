@@ -3289,6 +3289,7 @@ impl SseDecode for crate::api::scan::ScanView {
         let mut var_corners = <Vec<crate::api::scan::ScanPoint>>::sse_decode(deserializer);
         let mut var_closed = <bool>::sse_decode(deserializer);
         let mut var_floor = <Option<f64>>::sse_decode(deserializer);
+        let mut var_isElsewhere = <bool>::sse_decode(deserializer);
         return crate::api::scan::ScanView {
             hint: var_hint,
             aim: var_aim,
@@ -3296,6 +3297,7 @@ impl SseDecode for crate::api::scan::ScanView {
             corners: var_corners,
             closed: var_closed,
             floor: var_floor,
+            is_elsewhere: var_isElsewhere,
         };
     }
 }
@@ -4827,6 +4829,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::scan::ScanView {
             self.corners.into_into_dart().into_dart(),
             self.closed.into_into_dart().into_dart(),
             self.floor.into_into_dart().into_dart(),
+            self.is_elsewhere.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -6106,6 +6109,7 @@ impl SseEncode for crate::api::scan::ScanView {
         <Vec<crate::api::scan::ScanPoint>>::sse_encode(self.corners, serializer);
         <bool>::sse_encode(self.closed, serializer);
         <Option<f64>>::sse_encode(self.floor, serializer);
+        <bool>::sse_encode(self.is_elsewhere, serializer);
     }
 }
 

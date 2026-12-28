@@ -3005,8 +3005,8 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
   ScanView dco_decode_scan_view(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return ScanView(
       hint: dco_decode_scan_hint(arr[0]),
       aim: dco_decode_opt_box_autoadd_scan_aim(arr[1]),
@@ -3014,6 +3014,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
       corners: dco_decode_list_scan_point(arr[3]),
       closed: dco_decode_bool(arr[4]),
       floor: dco_decode_opt_box_autoadd_f_64(arr[5]),
+      isElsewhere: dco_decode_bool(arr[6]),
     );
   }
 
@@ -4605,6 +4606,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     var var_corners = sse_decode_list_scan_point(deserializer);
     var var_closed = sse_decode_bool(deserializer);
     var var_floor = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_isElsewhere = sse_decode_bool(deserializer);
     return ScanView(
       hint: var_hint,
       aim: var_aim,
@@ -4612,6 +4614,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
       corners: var_corners,
       closed: var_closed,
       floor: var_floor,
+      isElsewhere: var_isElsewhere,
     );
   }
 
@@ -6044,6 +6047,7 @@ class EngineLibraryApiImpl extends EngineLibraryApiImplPlatform
     sse_encode_list_scan_point(self.corners, serializer);
     sse_encode_bool(self.closed, serializer);
     sse_encode_opt_box_autoadd_f_64(self.floor, serializer);
+    sse_encode_bool(self.isElsewhere, serializer);
   }
 
   @protected

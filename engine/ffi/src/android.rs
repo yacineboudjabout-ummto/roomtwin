@@ -7,7 +7,7 @@ use glam::{DQuat, DVec2, DVec3};
 use jni_sys::{JNIEnv, jboolean, jdouble, jint, jlong, jobject};
 use reconstruct::DepthImage;
 
-use crate::depth::{push, unpadded};
+use crate::depth::{follow, push, unpadded};
 
 /// The memory behind a direct `ByteBuffer`.
 ///
@@ -29,6 +29,27 @@ unsafe fn bytes<'a>(env: *mut JNIEnv, buffer: jobject) -> Option<&'a [u8]> {
     let length = usize::try_from(length).ok()?;
     // SAFETY: the JVM guarantees `length` readable bytes at `start`.
     Some(unsafe { slice::from_raw_parts(start.cast(), length) })
+}
+
+/// Takes in where the camera is, with every camera image.
+#[unsafe(no_mangle)]
+#[allow(clippy::too_many_arguments)]
+pub extern "system" fn Java_dev_roomtwin_scanner_DepthLink_follow(
+    _env: *mut JNIEnv,
+    _class: jobject,
+    scan: jlong,
+    seconds: jdouble,
+    is_tracking: jboolean,
+    x: jdouble,
+    y: jdouble,
+    z: jdouble,
+    qx: jdouble,
+    qy: jdouble,
+    qz: jdouble,
+    qw: jdouble,
+) {
+    let camera = (DVec3::new(x, y, z), DQuat::from_xyzw(qx, qy, qz, qw));
+    follow(scan, seconds, is_tracking.then_some(camera));
 }
 
 /// Takes one depth image. False when the scan has ended or the image is damaged.

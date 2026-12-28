@@ -3,6 +3,8 @@ package dev.roomtwin.scanner
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -14,7 +16,10 @@ import android.view.WindowManager
 import androidx.annotation.RequiresApi
 import com.google.ar.core.Anchor
 import com.google.ar.core.Camera
+import com.google.ar.core.CameraConfigFilter
 import com.google.ar.core.Config
+import com.google.ar.core.Coordinates2d
+import com.google.ar.core.Frame
 import com.google.ar.core.Plane
 import com.google.ar.core.Pose
 import com.google.ar.core.Session
@@ -22,6 +27,7 @@ import com.google.ar.core.TrackingFailureReason
 import com.google.ar.core.TrackingState
 import com.google.ar.core.exceptions.CameraNotAvailableException
 import com.google.ar.core.exceptions.NotTrackingException
+import com.google.ar.core.exceptions.NotYetAvailableException
 import com.google.ar.core.exceptions.UnavailableException
 import io.flutter.view.TextureRegistry
 import java.util.concurrent.CountDownLatch
@@ -57,6 +63,7 @@ internal class ScanSession(
     private var nextPlaneId = 1L
     private var hasDepth = false
     private var depthScan: Long? = null
+    private var pictureView: PictureView? = null
 
     @Volatile
     private var isHot = false
@@ -97,7 +104,7 @@ internal class ScanSession(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) watchHeat()
         worker.post {
             val result = runCatching {
-                CameraMessage(textureId, hasDepth = open())
+                CameraMessage(textureId, hasDepth = open(), notes = cameraNotes())
             }.recoverCatching { throw it.toFlutterError() }
             main.post { callback(result) }
         }
@@ -190,6 +197,24 @@ internal class ScanSession(
         return hasDepth
     }
 
+    /** Which lenses there are and which ones ARCore offers. For recordings. */
+    private fun cameraNotes(): String {
+        val manager = activity.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+        val lenses = manager.cameraIdList.map { id ->
+            val about = manager.getCameraCharacteristics(id)
+            val focal = about[CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS]
+            val size = about[CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE]
+            val facing = about[CameraCharacteristics.LENS_FACING]
+            "lens $id: facing $facing, focal ${focal?.toList()}, sensor $size"
+        }
+        val session = session ?: return ""
+        val configs = session.getSupportedCameraConfigs(CameraConfigFilter(session)).map {
+            "config ${it.cameraId}: ${it.facingDirection}, image ${it.imageSize}, " +
+                "texture ${it.textureSize}, fps ${it.fpsRange}, depth ${it.depthSensorUsage}"
+        }
+        return (lenses + configs + "used: ${session.cameraConfig.imageSize}").joinToString("\n")
+    }
+
     private fun resume() = guarded {
         val session = session ?: return@guarded
         if (isRunning) return@guarded
@@ -212,26 +237,72 @@ internal class ScanSession(
         // The wait ends without a new image when the camera is slow.
         if (frame.timestamp != 0L && frame.timestamp != lastTimestamp) {
             lastTimestamp = frame.timestamp
-            if (renderer?.draw(frame) == true) {
+            val view = look(frame)
+            if (renderer?.draw(view) == true) {
                 main.post { if (!isStopped) producer.scheduleFrame() }
             }
             val camera = frame.camera
             val scan = depthScan
-            if (hasDepth && scan != null && camera.trackingState == TrackingState.TRACKING) {
-                DepthLink.send(scan, frame, camera)
+            if (hasDepth && scan != null) {
+                // Before the image, so an image after a jump is on the right side.
+                DepthLink.follow(scan, frame, camera)
+                if (camera.trackingState == TrackingState.TRACKING) {
+                    DepthLink.send(scan, frame, camera)
+                }
             }
-            onFrame(describe(session, camera))
+            onFrame(describe(session, camera, view))
         }
         worker.post(::nextImage)
     }
 
-    private fun describe(session: Session, camera: Camera): FrameMessage {
+    /** Works out what is on the screen, and fetches the small picture for it. */
+    private fun look(frame: Frame): PictureView {
+        val known = pictureView
+        val view = if (known == null || frame.hasDisplayGeometryChanged()) {
+            measureView(frame).also { pictureView = it }
+        } else {
+            known
+        }
+        if (view.needsImage) {
+            try {
+                frame.acquireCameraImage().use { renderer?.use(it) }
+            } catch (_: NotYetAvailableException) {
+                // The first images come without. The sharp picture is enough.
+            }
+        }
+        return view
+    }
+
+    private fun measureView(frame: Frame): PictureView {
+        fun place(from: Coordinates2d, x: Float, y: Float): FloatArray {
+            val at = FloatArray(2)
+            frame.transformCoordinates2d(
+                from, floatArrayOf(x, y), Coordinates2d.IMAGE_PIXELS, at,
+            )
+            return at
+        }
+        val screen = Coordinates2d.OPENGL_NORMALIZED_DEVICE_COORDINATES
+        val sharp = Coordinates2d.TEXTURE_NORMALIZED
+        val lens = frame.camera.imageIntrinsics
+        return PictureView(
+            middle = place(screen, 0f, 0f),
+            rightEdge = place(screen, 1f, 0f),
+            topEdge = place(screen, 0f, 1f),
+            sharpOrigin = place(sharp, 0f, 0f),
+            sharpRight = place(sharp, 1f, 0f),
+            sharpDown = place(sharp, 0f, 1f),
+            imageWidth = lens.imageDimensions[0],
+            imageHeight = lens.imageDimensions[1],
+            focal = lens.focalLength,
+            principal = lens.principalPoint,
+        )
+    }
+
+    private fun describe(session: Session, camera: Camera, view: PictureView): FrameMessage {
         val isTracking = camera.trackingState == TrackingState.TRACKING
         hasTracked = hasTracked || isTracking
         if (isTracking) placeWaitingAnchors(session)
         val pose = camera.displayOrientedPose
-        val lens = FloatArray(16)
-        camera.getProjectionMatrix(lens, 0, 0.1f, 100f)
         return FrameMessage(
             seconds = lastTimestamp / 1e9,
             tracking = trackingOf(camera),
@@ -242,10 +313,10 @@ internal class ScanSession(
             qy = pose.qy().toDouble(),
             qz = pose.qz().toDouble(),
             qw = pose.qw().toDouble(),
-            centreX = (lens[8] / lens[0]).toDouble(),
-            centreY = (lens[9] / lens[5]).toDouble(),
-            focalX = lens[0].toDouble(),
-            focalY = lens[5].toDouble(),
+            centreX = view.centreX.toDouble(),
+            centreY = view.centreY.toDouble(),
+            focalX = view.focalX.toDouble(),
+            focalY = view.focalY.toDouble(),
             planes = levelSurfaces(session),
             anchors = anchors
                 .filterValues { it.trackingState == TrackingState.TRACKING }

@@ -12,7 +12,7 @@ use std::{
 };
 
 use glam::{DQuat, DVec3};
-use reconstruct::{DepthImage, DepthMap, DepthWriter};
+use reconstruct::{Continuity, DepthImage, DepthWriter, Pieces};
 
 /// A camera that has not moved shows nothing new.
 const MOVED_M: f64 = 0.02;
@@ -23,8 +23,9 @@ const PAUSE_S: f64 = 0.08;
 
 /// The depth part of one scan.
 pub(crate) struct DepthStore {
-    pub(crate) map: DepthMap,
+    pub(crate) seen: Pieces,
     pub(crate) images: u32,
+    continuity: Continuity,
     recording: Option<DepthWriter<BufWriter<File>>>,
     /// Why the recording ended early.
     pub(crate) recording_problem: Option<String>,
@@ -34,8 +35,9 @@ pub(crate) struct DepthStore {
 impl DepthStore {
     pub(crate) fn new(recording: Option<&str>) -> Self {
         let mut store = Self {
-            map: DepthMap::new(),
+            seen: Pieces::new(),
             images: 0,
+            continuity: Continuity::default(),
             recording: None,
             recording_problem: None,
             last: None,
@@ -47,6 +49,14 @@ impl DepthStore {
             }
         }
         store
+    }
+
+    /// Takes in where the camera is, with every camera image. None without
+    /// tracking.
+    pub(crate) fn follow(&mut self, seconds: f64, camera: Option<(DVec3, DQuat)>) {
+        if let Some(why) = self.continuity.follow(seconds, camera) {
+            self.seen.start_piece(why);
+        }
     }
 
     pub(crate) fn add(&mut self, seconds: f64, image: &DepthImage<'_>) {
@@ -63,7 +73,7 @@ impl DepthStore {
         }
         self.last = Some((seconds, image.position, image.rotation));
         self.images += 1;
-        self.map.add(image);
+        self.seen.add(image);
         if let Some(recording) = &mut self.recording
             && let Err(error) = recording.write(seconds, image)
         {
@@ -111,6 +121,15 @@ pub(crate) fn push(id: i64, seconds: f64, image: &DepthImage<'_>) -> bool {
     store
         .map(|store| lock(&store).add(seconds, image))
         .is_some()
+}
+
+/// Tells the scan with this number where the camera is.
+#[cfg_attr(not(any(target_os = "android", test)), allow(dead_code))]
+pub(crate) fn follow(id: i64, seconds: f64, camera: Option<(DVec3, DQuat)>) {
+    let store = lock(&STORES).get(&id).cloned();
+    if let Some(store) = store {
+        lock(&store).follow(seconds, camera);
+    }
 }
 
 /// Copies one plane of a camera image, whose rows may have unused bytes at the
@@ -176,6 +195,26 @@ mod tests {
         store.add(1.01, &image(0.5));
         store.add(1.02, &image(0.9));
         assert_eq!(store.images, 2);
+    }
+
+    #[test]
+    fn a_jump_starts_a_new_piece() {
+        let (id, store) = open(DepthStore::new(None));
+        let camera = |x: f64| Some((DVec3::new(x, 0.0, 0.0), DQuat::IDENTITY));
+        for i in 0..10 {
+            let time = f64::from(i) / 30.0;
+            follow(id, time, camera(0.0));
+        }
+        push(id, 0.3, &image(0.0));
+        assert_eq!(lock(&store).seen.pieces(), 1);
+        follow(id, 0.34, camera(0.01));
+        push(id, 0.4, &image(0.05));
+        assert_eq!(lock(&store).seen.pieces(), 1);
+        follow(id, 0.37, camera(0.4));
+        push(id, 0.5, &image(0.4));
+        assert_eq!(lock(&store).seen.pieces(), 2);
+        close(id);
+        follow(id, 0.4, None);
     }
 
     #[test]

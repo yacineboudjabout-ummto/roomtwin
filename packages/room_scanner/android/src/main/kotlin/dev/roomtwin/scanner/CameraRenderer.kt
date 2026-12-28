@@ -1,5 +1,6 @@
 package dev.roomtwin.scanner
 
+import android.media.Image
 import android.opengl.EGL14
 import android.opengl.EGLConfig
 import android.opengl.EGLContext
@@ -8,8 +9,6 @@ import android.opengl.EGLSurface
 import android.opengl.GLES11Ext
 import android.opengl.GLES20
 import android.view.Surface
-import com.google.ar.core.Coordinates2d
-import com.google.ar.core.Frame
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
@@ -31,8 +30,14 @@ internal class CameraRenderer {
 
     private val program: Int
     private val corners = floats(-1f, -1f, 1f, -1f, -1f, 1f, 1f, 1f)
-    private val picture = floats(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f)
-    private var isPicturePlaced = false
+    private val sharpPlaces = floats(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f)
+    private val imagePlaces = floats(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f)
+
+    /** Brightness and the two colours of the small picture. */
+    private val imageTextures = IntArray(3)
+    private val imageScales = FloatArray(3)
+    private var hasImage = false
+    private var scratch: ByteBuffer = ByteBuffer.allocateDirect(0)
 
     /** ARCore puts the camera picture here. */
     val cameraTexture: Int
@@ -69,15 +74,12 @@ internal class CameraRenderer {
         )
         use(hidden)
 
-        val names = IntArray(1)
-        GLES20.glGenTextures(1, names, 0)
+        val names = IntArray(4)
+        GLES20.glGenTextures(4, names, 0)
         cameraTexture = names[0]
-        val target = GLES11Ext.GL_TEXTURE_EXTERNAL_OES
-        GLES20.glBindTexture(target, cameraTexture)
-        GLES20.glTexParameteri(target, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
-        GLES20.glTexParameteri(target, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
-        GLES20.glTexParameteri(target, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
-        GLES20.glTexParameteri(target, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+        names.copyInto(imageTextures, startIndex = 1)
+        makeSmooth(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, cameraTexture)
+        imageTextures.forEach { makeSmooth(GLES20.GL_TEXTURE_2D, it) }
         program = link(VERTEX_SHADER, FRAGMENT_SHADER)
     }
 
@@ -91,7 +93,6 @@ internal class CameraRenderer {
         use(window)
         this.width = width
         this.height = height
-        isPicturePlaced = false
     }
 
     /** Lets go of the surface from [show]. */
@@ -102,43 +103,90 @@ internal class CameraRenderer {
         window = EGL14.EGL_NO_SURFACE
     }
 
-    /** Draws the picture of [frame]. False when there is nothing to draw on. */
-    fun draw(frame: Frame): Boolean {
-        if (window == EGL14.EGL_NO_SURFACE) return false
-        if (!isPicturePlaced || frame.hasDisplayGeometryChanged()) {
-            corners.rewind()
-            picture.rewind()
-            frame.transformCoordinates2d(
-                Coordinates2d.OPENGL_NORMALIZED_DEVICE_COORDINATES,
-                corners,
-                Coordinates2d.TEXTURE_NORMALIZED,
-                picture,
+    /** Brightness or one colour of a picture. */
+    class Plane(val buffer: ByteBuffer, val rowStride: Int, val pixelStride: Int)
+
+    /** Takes over the small picture. [image] may be closed afterwards. */
+    fun use(image: Image) = use(
+        image.width,
+        image.height,
+        image.planes.map { Plane(it.buffer, it.rowStride, it.pixelStride) },
+    )
+
+    internal fun use(width: Int, height: Int, planes: List<Plane>) {
+        GLES20.glPixelStorei(GLES20.GL_UNPACK_ALIGNMENT, 1)
+        planes.forEachIndexed { index, plane ->
+            val rows = if (index == 0) height else height / 2
+            val columns = if (index == 0) width else width / 2
+            // Colours often share their rows, so every second byte is another.
+            val isPaired = plane.pixelStride == 2
+            val format = if (isPaired) GLES20.GL_LUMINANCE_ALPHA else GLES20.GL_LUMINANCE
+            val stored = plane.rowStride / plane.pixelStride
+            // The last row is often cut short, and OpenGL would read past its end.
+            val size = plane.rowStride * rows
+            if (scratch.capacity() < size) scratch = ByteBuffer.allocateDirect(size)
+            scratch.clear()
+            plane.buffer.rewind()
+            scratch.put(plane.buffer)
+            scratch.rewind()
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, imageTextures[index])
+            GLES20.glTexImage2D(
+                GLES20.GL_TEXTURE_2D, 0, format, stored, rows, 0,
+                format, GLES20.GL_UNSIGNED_BYTE, scratch,
             )
-            isPicturePlaced = true
+            imageScales[index] = columns.toFloat() / stored
         }
+        hasImage = true
+    }
+
+    /** Draws what [view] shows. False when there is nothing to draw on. */
+    fun draw(view: PictureView): Boolean {
+        if (window == EGL14.EGL_NO_SURFACE) return false
+        paint(view, width, height)
+        // Fails when Flutter has just taken the surface back. A new one follows.
+        return EGL14.eglSwapBuffers(display, window)
+    }
+
+    /** Fills the current surface. */
+    internal fun paint(view: PictureView, width: Int, height: Int) {
         corners.rewind()
-        picture.rewind()
+        sharpPlaces.replace(view.sharpCorners())
+        imagePlaces.replace(view.imageCorners())
         GLES20.glViewport(0, 0, width, height)
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         GLES20.glUseProgram(program)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, cameraTexture)
-        val corner = GLES20.glGetAttribLocation(program, "corner")
-        val place = GLES20.glGetAttribLocation(program, "place")
-        GLES20.glVertexAttribPointer(corner, 2, GLES20.GL_FLOAT, false, 0, corners)
-        GLES20.glVertexAttribPointer(place, 2, GLES20.GL_FLOAT, false, 0, picture)
-        GLES20.glEnableVertexAttribArray(corner)
-        GLES20.glEnableVertexAttribArray(place)
+        uniform("sharp") { GLES20.glUniform1i(it, 0) }
+        imageTextures.forEachIndexed { index, texture ->
+            GLES20.glActiveTexture(GLES20.GL_TEXTURE1 + index)
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texture)
+            uniform("image$index") { GLES20.glUniform1i(it, 1 + index) }
+        }
+        GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
+        uniform("scales") { GLES20.glUniform3fv(it, 1, imageScales, 0) }
+        uniform("wide") { GLES20.glUniform1f(it, if (view.needsImage && hasImage) 1f else 0f) }
+        for ((name, values) in listOf(
+            "corner" to corners,
+            "sharpPlace" to sharpPlaces,
+            "imagePlace" to imagePlaces,
+        )) {
+            val place = GLES20.glGetAttribLocation(program, name)
+            GLES20.glVertexAttribPointer(place, 2, GLES20.GL_FLOAT, false, 0, values)
+            GLES20.glEnableVertexAttribArray(place)
+        }
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
-        // Fails when Flutter has just taken the surface back. A new one follows.
-        return EGL14.eglSwapBuffers(display, window)
     }
+
+    private inline fun uniform(name: String, set: (Int) -> Unit) =
+        set(GLES20.glGetUniformLocation(program, name))
 
     fun release() {
         hide()
         GLES20.glDeleteProgram(program)
         GLES20.glDeleteTextures(1, intArrayOf(cameraTexture), 0)
+        GLES20.glDeleteTextures(3, imageTextures, 0)
         EGL14.eglMakeCurrent(
             display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT,
         )
@@ -146,6 +194,18 @@ internal class CameraRenderer {
         EGL14.eglDestroyContext(display, context)
         // The display is shared with Flutter, so it stays open.
         EGL14.eglReleaseThread()
+    }
+
+    private fun makeSmooth(target: Int, texture: Int) {
+        GLES20.glBindTexture(target, texture)
+        for ((name, value) in listOf(
+            GLES20.GL_TEXTURE_WRAP_S to GLES20.GL_CLAMP_TO_EDGE,
+            GLES20.GL_TEXTURE_WRAP_T to GLES20.GL_CLAMP_TO_EDGE,
+            GLES20.GL_TEXTURE_MIN_FILTER to GLES20.GL_LINEAR,
+            GLES20.GL_TEXTURE_MAG_FILTER to GLES20.GL_LINEAR,
+        )) {
+            GLES20.glTexParameteri(target, name, value)
+        }
     }
 
     private fun use(surface: EGLSurface) {
@@ -176,6 +236,12 @@ internal class CameraRenderer {
         return program
     }
 
+    private fun FloatBuffer.replace(values: FloatArray) {
+        rewind()
+        put(values)
+        rewind()
+    }
+
     private fun floats(vararg values: Float): FloatBuffer =
         ByteBuffer.allocateDirect(values.size * 4)
             .order(ByteOrder.nativeOrder())
@@ -188,21 +254,49 @@ internal class CameraRenderer {
     private companion object {
         const val VERTEX_SHADER = """
             attribute vec2 corner;
-            attribute vec2 place;
-            varying vec2 at;
+            attribute vec2 sharpPlace;
+            attribute vec2 imagePlace;
+            varying vec2 onSharp;
+            varying vec2 onImage;
             void main() {
                 gl_Position = vec4(corner, 0.0, 1.0);
-                at = place;
+                onSharp = sharpPlace;
+                onImage = imagePlace;
             }
         """
 
-        // The extension line must be the very first one.
+        // The extension line must be the very first one. The colours are those
+        // of JPEG, as Android defines them for camera pictures. The two pictures
+        // melt into each other over a twentieth of their size.
         const val FRAGMENT_SHADER = "#extension GL_OES_EGL_image_external : require\n" + """
-            precision mediump float;
-            uniform samplerExternalOES camera;
-            varying vec2 at;
+            precision highp float;
+            uniform samplerExternalOES sharp;
+            uniform sampler2D image0;
+            uniform sampler2D image1;
+            uniform sampler2D image2;
+            uniform vec3 scales;
+            uniform float wide;
+            varying vec2 onSharp;
+            varying vec2 onImage;
+
+            vec3 small(vec2 at) {
+                float y = texture2D(image0, vec2(at.x * scales.x, at.y)).r;
+                float u = texture2D(image1, vec2(at.x * scales.y, at.y)).r - 0.5;
+                float v = texture2D(image2, vec2(at.x * scales.z, at.y)).r - 0.5;
+                return vec3(y + 1.402 * v, y - 0.344 * u - 0.714 * v, y + 1.772 * u);
+            }
+
             void main() {
-                gl_FragColor = vec4(texture2D(camera, at).rgb, 1.0);
+                vec3 color = texture2D(sharp, clamp(onSharp, 0.0, 1.0)).rgb;
+                if (wide > 0.5) {
+                    vec2 inside = min(onSharp, 1.0 - onSharp);
+                    // An edge that both pictures share needs no melting.
+                    vec2 shared = step(abs(onSharp - onImage), vec2(0.001));
+                    inside = max(inside, shared);
+                    float share = smoothstep(0.0, 0.05, min(inside.x, inside.y));
+                    color = mix(small(onImage), color, share);
+                }
+                gl_FragColor = vec4(color, 1.0);
             }
         """
     }

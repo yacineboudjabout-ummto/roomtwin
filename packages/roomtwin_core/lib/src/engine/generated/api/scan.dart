@@ -488,6 +488,10 @@ class ScanView {
   final bool closed;
   final double? floor;
 
+  /// The phone counts from somewhere else since the outline was complete, so
+  /// `corners` cannot be drawn on the camera picture.
+  final bool isElsewhere;
+
   const ScanView({
     required this.hint,
     this.aim,
@@ -495,6 +499,7 @@ class ScanView {
     required this.corners,
     required this.closed,
     this.floor,
+    required this.isElsewhere,
   });
 
   @override
@@ -504,7 +509,8 @@ class ScanView {
       ceiling.hashCode ^
       corners.hashCode ^
       closed.hashCode ^
-      floor.hashCode;
+      floor.hashCode ^
+      isElsewhere.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -516,5 +522,6 @@ class ScanView {
           ceiling == other.ceiling &&
           corners == other.corners &&
           closed == other.closed &&
-          floor == other.floor;
+          floor == other.floor &&
+          isElsewhere == other.isElsewhere;
 }

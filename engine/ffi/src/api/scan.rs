@@ -10,7 +10,7 @@ use capture::{
 use flutter_rust_bridge::frb;
 use geometry::{RoomShape, TYPED_M};
 use glam::{DQuat, DVec2, DVec3};
-use reconstruct::{DepthMap, Found, Surroundings, WallFound};
+use reconstruct::{Found, Pieces, Surroundings, WallFound};
 
 use crate::depth::{self, DepthStore, lock};
 
@@ -136,6 +136,9 @@ pub struct ScanView {
     pub corners: Vec<ScanPoint>,
     pub closed: bool,
     pub floor: Option<f64>,
+    /// The phone counts from somewhere else since the outline was complete, so
+    /// `corners` cannot be drawn on the camera picture.
+    pub is_elsewhere: bool,
 }
 
 /// Why a mark was not accepted.
@@ -193,7 +196,7 @@ impl Drop for RoomScan {
 /// Everything seen at one moment, to look for the room in the background.
 #[frb(opaque)]
 pub struct DepthSnapshot {
-    map: DepthMap,
+    seen: Pieces,
     around: Surroundings,
 }
 
@@ -219,7 +222,7 @@ pub struct FoundRoom {
 /// Looks for the room. Takes a moment, so it runs on another thread.
 pub fn find_room(snapshot: &DepthSnapshot) -> Result<FoundRoom, EngineFailure> {
     let floor = snapshot.around.floor;
-    let found = reconstruct::find_room(&snapshot.map, &snapshot.around)?;
+    let found = snapshot.seen.find_room(&snapshot.around)?;
     Ok(FoundRoom {
         walls: found
             .corners
@@ -298,7 +301,7 @@ impl RoomScan {
     pub fn snapshot(&self) -> Option<DepthSnapshot> {
         Some(DepthSnapshot {
             around: self.scan.surroundings()?,
-            map: lock(&self.depth).map.clone(),
+            seen: lock(&self.depth).seen.clone(),
         })
     }
 
@@ -323,6 +326,7 @@ impl RoomScan {
             corners: view.corners.into_iter().map(Into::into).collect(),
             closed: view.closed,
             floor: view.floor,
+            is_elsewhere: view.is_elsewhere,
         }
     }
 

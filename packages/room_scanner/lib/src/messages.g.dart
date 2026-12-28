@@ -485,15 +485,22 @@ class UprightMessage {
 }
 
 class CameraMessage {
-  CameraMessage({required this.textureId, required this.hasDepth});
+  CameraMessage({
+    required this.textureId,
+    required this.hasDepth,
+    required this.notes,
+  });
 
   int textureId;
 
   /// Depth images are sent to the measuring engine.
   bool hasDepth;
 
+  /// Which lenses the phone has and which ones ARCore offers, for recordings.
+  String notes;
+
   List<Object?> _toList() {
-    return <Object?>[textureId, hasDepth];
+    return <Object?>[textureId, hasDepth, notes];
   }
 
   Object encode() {
@@ -505,6 +512,7 @@ class CameraMessage {
     return CameraMessage(
       textureId: result[0]! as int,
       hasDepth: result[1]! as bool,
+      notes: result[2]! as String,
     );
   }
 
@@ -518,7 +526,8 @@ class CameraMessage {
       return true;
     }
     return _deepEquals(textureId, other.textureId) &&
-        _deepEquals(hasDepth, other.hasDepth);
+        _deepEquals(hasDepth, other.hasDepth) &&
+        _deepEquals(notes, other.notes);
   }
 
   @override
@@ -527,7 +536,7 @@ class CameraMessage {
 
   @override
   String toString() {
-    return 'CameraMessage(textureId: $textureId, hasDepth: $hasDepth)';
+    return 'CameraMessage(textureId: $textureId, hasDepth: $hasDepth, notes: $notes)';
   }
 }
 

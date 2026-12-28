@@ -724,20 +724,24 @@ data class UprightMessage (
 data class CameraMessage (
   val textureId: Long,
   /** Depth images are sent to the measuring engine. */
-  val hasDepth: Boolean
+  val hasDepth: Boolean,
+  /** Which lenses the phone has and which ones ARCore offers, for recordings. */
+  val notes: String
 )
  {
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): CameraMessage {
       val textureId = pigeonVar_list[0] as Long
       val hasDepth = pigeonVar_list[1] as Boolean
-      return CameraMessage(textureId, hasDepth)
+      val notes = pigeonVar_list[2] as String
+      return CameraMessage(textureId, hasDepth, notes)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       textureId,
       hasDepth,
+      notes,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -748,17 +752,18 @@ data class CameraMessage (
       return true
     }
     val other = other as CameraMessage
-    return MessagesPigeonUtils.deepEquals(this.textureId, other.textureId) && MessagesPigeonUtils.deepEquals(this.hasDepth, other.hasDepth)
+    return MessagesPigeonUtils.deepEquals(this.textureId, other.textureId) && MessagesPigeonUtils.deepEquals(this.hasDepth, other.hasDepth) && MessagesPigeonUtils.deepEquals(this.notes, other.notes)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + MessagesPigeonUtils.deepHash(this.textureId)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.hasDepth)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.notes)
     return result
   }
   override fun toString(): String {
-    return "CameraMessage(textureId=$textureId, hasDepth=$hasDepth)"
+    return "CameraMessage(textureId=$textureId, hasDepth=$hasDepth, notes=$notes)"
   }
 }
 

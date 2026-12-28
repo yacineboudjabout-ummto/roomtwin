@@ -43,12 +43,15 @@ class UprightMessage {
 }
 
 class CameraMessage {
-  CameraMessage(this.textureId, this.hasDepth);
+  CameraMessage(this.textureId, this.hasDepth, this.notes);
 
   int textureId;
 
   /// Depth images are sent to the measuring engine.
   bool hasDepth;
+
+  /// Which lenses the phone has and which ones ARCore offers, for recordings.
+  String notes;
 }
 
 class AnchorMessage {

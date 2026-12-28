@@ -3,6 +3,7 @@ package dev.roomtwin.scanner
 import android.util.Log
 import com.google.ar.core.Camera
 import com.google.ar.core.Frame
+import com.google.ar.core.TrackingState
 import com.google.ar.core.exceptions.NotYetAvailableException
 import java.nio.ByteBuffer
 
@@ -83,6 +84,38 @@ internal object DepthLink {
             notReady++
         }
     }
+
+    /** Tells a scan where the camera is, with every camera image. */
+    fun follow(scan: Long, frame: Frame, camera: Camera) {
+        val pose = camera.pose
+        follow(
+            scan,
+            frame.timestamp / 1e9,
+            camera.trackingState == TrackingState.TRACKING,
+            pose.tx().toDouble(),
+            pose.ty().toDouble(),
+            pose.tz().toDouble(),
+            pose.qx().toDouble(),
+            pose.qy().toDouble(),
+            pose.qz().toDouble(),
+            pose.qw().toDouble(),
+        )
+    }
+
+    @Suppress("LongParameterList")
+    @JvmStatic
+    private external fun follow(
+        scan: Long,
+        seconds: Double,
+        isTracking: Boolean,
+        x: Double,
+        y: Double,
+        z: Double,
+        qx: Double,
+        qy: Double,
+        qz: Double,
+        qw: Double,
+    )
 
     @Suppress("LongParameterList")
     @JvmStatic
